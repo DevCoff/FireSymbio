@@ -1,0 +1,381 @@
+{
+  "goBinaryBytes": 5148672,
+  "goBinaryMb": 4.91,
+  "startup": {
+    "node": {
+      "medianMs": 67.82,
+      "p95Ms": 73.55
+    },
+    "go": {
+      "medianMs": 10.33,
+      "p95Ms": 203.94
+    }
+  },
+  "scales": [
+    {
+      "scale": 10,
+      "exactOutputMatchDet": true,
+      "exactOutputMatchCmp": true,
+      "node": {
+        "detQuality": {
+          "chars": 601,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "cmpQuality": {
+          "chars": 293,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "procDet": {
+          "medianMs": 1.87,
+          "p95Ms": 2.1,
+          "heapMb": 6.9,
+          "rssMb": 46.6
+        },
+        "procCmp": {
+          "medianMs": 1.72,
+          "p95Ms": 2,
+          "heapMb": 7.1,
+          "rssMb": 47
+        },
+        "cliDet": {
+          "medianMs": 75.13,
+          "p95Ms": 79.89
+        },
+        "cliCmp": {
+          "medianMs": 76.16,
+          "p95Ms": 92.57
+        }
+      },
+      "go": {
+        "detQuality": {
+          "chars": 601,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "cmpQuality": {
+          "chars": 293,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "procDet": {
+          "medianMs": 2.97,
+          "p95Ms": 3.52
+        },
+        "procCmp": {
+          "medianMs": 3,
+          "p95Ms": 3.38
+        },
+        "mem": {
+          "heapAllocMb": 1.06,
+          "sysMb": 12.71
+        },
+        "cliDet": {
+          "medianMs": 13.35,
+          "p95Ms": 21.43
+        },
+        "cliCmp": {
+          "medianMs": 13.28,
+          "p95Ms": 15.84
+        }
+      }
+    },
+    {
+      "scale": 50,
+      "exactOutputMatchDet": true,
+      "exactOutputMatchCmp": true,
+      "node": {
+        "detQuality": {
+          "chars": 601,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "cmpQuality": {
+          "chars": 293,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "procDet": {
+          "medianMs": 2.13,
+          "p95Ms": 2.75,
+          "heapMb": 7.3,
+          "rssMb": 48.1
+        },
+        "procCmp": {
+          "medianMs": 2.02,
+          "p95Ms": 2.4,
+          "heapMb": 7.3,
+          "rssMb": 48.9
+        },
+        "cliDet": {
+          "medianMs": 78.55,
+          "p95Ms": 80.99
+        },
+        "cliCmp": {
+          "medianMs": 76.49,
+          "p95Ms": 78.44
+        }
+      },
+      "go": {
+        "detQuality": {
+          "chars": 601,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "cmpQuality": {
+          "chars": 293,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "procDet": {
+          "medianMs": 3.43,
+          "p95Ms": 4
+        },
+        "procCmp": {
+          "medianMs": 3.57,
+          "p95Ms": 5.19
+        },
+        "mem": {
+          "heapAllocMb": 2.91,
+          "sysMb": 17.53
+        },
+        "cliDet": {
+          "medianMs": 13.82,
+          "p95Ms": 23.37
+        },
+        "cliCmp": {
+          "medianMs": 14,
+          "p95Ms": 15.55
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "exactOutputMatchDet": true,
+      "exactOutputMatchCmp": true,
+      "node": {
+        "detQuality": {
+          "chars": 602,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "cmpQuality": {
+          "chars": 294,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "procDet": {
+          "medianMs": 2.58,
+          "p95Ms": 3.03,
+          "heapMb": 8.2,
+          "rssMb": 48.5
+        },
+        "procCmp": {
+          "medianMs": 2.57,
+          "p95Ms": 2.92,
+          "heapMb": 8.2,
+          "rssMb": 48.8
+        },
+        "cliDet": {
+          "medianMs": 79.69,
+          "p95Ms": 82.68
+        },
+        "cliCmp": {
+          "medianMs": 83.02,
+          "p95Ms": 129.43
+        }
+      },
+      "go": {
+        "detQuality": {
+          "chars": 602,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "cmpQuality": {
+          "chars": 294,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "procDet": {
+          "medianMs": 4.22,
+          "p95Ms": 5.27
+        },
+        "procCmp": {
+          "medianMs": 4.11,
+          "p95Ms": 6.16
+        },
+        "mem": {
+          "heapAllocMb": 1.08,
+          "sysMb": 18.04
+        },
+        "cliDet": {
+          "medianMs": 20.51,
+          "p95Ms": 34.12
+        },
+        "cliCmp": {
+          "medianMs": 15.46,
+          "p95Ms": 18.4
+        }
+      }
+    },
+    {
+      "scale": 500,
+      "exactOutputMatchDet": true,
+      "exactOutputMatchCmp": true,
+      "node": {
+        "detQuality": {
+          "chars": 602,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "cmpQuality": {
+          "chars": 294,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "procDet": {
+          "medianMs": 8.31,
+          "p95Ms": 10.46,
+          "heapMb": 11.3,
+          "rssMb": 55.9
+        },
+        "procCmp": {
+          "medianMs": 6.54,
+          "p95Ms": 7.35,
+          "heapMb": 13.5,
+          "rssMb": 59.6
+        },
+        "cliDet": {
+          "medianMs": 84.71,
+          "p95Ms": 91.2
+        },
+        "cliCmp": {
+          "medianMs": 82.72,
+          "p95Ms": 94.39
+        }
+      },
+      "go": {
+        "detQuality": {
+          "chars": 602,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "cmpQuality": {
+          "chars": 294,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "procDet": {
+          "medianMs": 9.64,
+          "p95Ms": 14.75
+        },
+        "procCmp": {
+          "medianMs": 10.34,
+          "p95Ms": 11.3
+        },
+        "mem": {
+          "heapAllocMb": 2.92,
+          "sysMb": 18.81
+        },
+        "cliDet": {
+          "medianMs": 23.07,
+          "p95Ms": 33.43
+        },
+        "cliCmp": {
+          "medianMs": 22.71,
+          "p95Ms": 24.05
+        }
+      }
+    },
+    {
+      "scale": 1000,
+      "exactOutputMatchDet": true,
+      "exactOutputMatchCmp": true,
+      "node": {
+        "detQuality": {
+          "chars": 603,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "cmpQuality": {
+          "chars": 295,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "procDet": {
+          "medianMs": 10.63,
+          "p95Ms": 13.52,
+          "heapMb": 14.1,
+          "rssMb": 62.6
+        },
+        "procCmp": {
+          "medianMs": 10.39,
+          "p95Ms": 14.44,
+          "heapMb": 20.4,
+          "rssMb": 75.2
+        },
+        "cliDet": {
+          "medianMs": 92.73,
+          "p95Ms": 99.88
+        },
+        "cliCmp": {
+          "medianMs": 93.85,
+          "p95Ms": 95.09
+        }
+      },
+      "go": {
+        "detQuality": {
+          "chars": 603,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "cmpQuality": {
+          "chars": 295,
+          "precision": 1,
+          "recall": 1,
+          "irrelevant": 0
+        },
+        "procDet": {
+          "medianMs": 17.67,
+          "p95Ms": 22.93
+        },
+        "procCmp": {
+          "medianMs": 16.83,
+          "p95Ms": 18.48
+        },
+        "mem": {
+          "heapAllocMb": 3.48,
+          "sysMb": 18.83
+        },
+        "cliDet": {
+          "medianMs": 29.21,
+          "p95Ms": 37.49
+        },
+        "cliCmp": {
+          "medianMs": 29.54,
+          "p95Ms": 32.49
+        }
+      }
+    }
+  ]
+}

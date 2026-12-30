@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: MPL-2.0
+package i18n
+
+const mainHelpPTBR = `FireSymbio CLI (núcleo experimental em Go) | firesymbio <comando> [opções]
+
+Comandos principais (nomes mantidos em inglês):
+  init <id> <pasta>                Associa um ID a uma pasta explícita (somente leitura)
+  decide <id> "<texto>" --why "<m>" Registra decisão vigente (--tags, --ref, --replaces)
+  context <id> "<tarefa>"          Seleciona decisões vigentes (--max-chars, --compact, --no-aliases)
+  alias <id> <termo> "<a,b>"       Configura sinônimos locais do projeto (offline)
+  check <id>                       Verifica referências sem alterar arquivos (--format)
+
+Opções globais:
+  -h, --help                       Exibe ajuda geral ou por comando (ex.: firesymbio context --help)
+  --lang en|pt-BR                  Define o idioma da ajuda e das mensagens da CLI
+
+Exemplo rápido:
+  firesymbio init loja ./exemplo
+  firesymbio decide loja "Descontar só itens confirmados" --why "Preservar adições" --tags "carrinho" --ref "src/carrinho.js"
+  firesymbio context loja "Corrigir carrinho" --max-chars 600
+  firesymbio check loja
+
+Comandos legados v0.2.0 (compatibilidade JSON v1, isolados da base v2):
+  analisar [pasta] | iniciar <id> [pasta] | importar <id> <arquivo.json>
+  atualizar <id> | registrar <id> "<nota>" | contexto <id> | gerar <id> [--modo revisar]
+
+Códigos de saída do check: 0 = referências válidas, 2 = referências quebradas/inválidas, 1 = erro de uso/armazenamento.`
+
+var commandHelpPTBR = map[string]string{
+	"init": `Uso: firesymbio init <id> <pasta> [--lang en|pt-BR]
+
+Associa um identificador em minúsculas a uma pasta explícita em modo somente leitura.
+Lê apenas nomes na raiz e grava metadados fora da pasta analisada.
+
+Exemplo:
+  firesymbio init loja ./meu-projeto`,
+
+	"decide": `Uso: firesymbio decide <id> "<decisão>" --why "<motivo>" [opções]
+
+Registra uma decisão vigente com identificador estável (DEC-001, ...).
+
+Opções:
+  --why "<motivo>"     Justificativa obrigatória da decisão
+  --tags "a,b"         Tags separadas por vírgula para seleção determinística
+  --ref "<caminho>"    Caminho relativo dentro da raiz (repetível; bloqueia segredos/travessia)
+  --replaces <DEC-ID>  Substitui decisão vigente no mesmo projeto preservando histórico
+  --lang en|pt-BR      Idioma das mensagens da CLI
+
+Exemplo:
+  firesymbio decide loja "Descontar só itens confirmados" --why "Preservar adições" --tags "carrinho,checkout" --ref "src/carrinho.js"`,
+
+	"context": `Uso: firesymbio context <id> "<tarefa>" [opções]
+
+Seleciona decisões vigentes por termos normalizados, tags e aliases do projeto.
+Adapta automaticamente para formato compacto quando --max-chars for restrito, sem cortar decisões no meio.
+
+Opções:
+  --max-chars <N>      Limite de Unicode code points do conteúdo (sem contar a quebra de linha final do stdout; padrão: 1500, mínimo: 120)
+  --compact            Força saída compacta
+  --no-aliases         Desativa expansão por aliases locais do projeto
+  --format text|json   Formato de saída (padrão: text; contrato JSON permanece estável)
+  --lang en|pt-BR      Idioma das mensagens da CLI
+
+Exemplo:
+  firesymbio context loja "Corrigir confirmação do carrinho" --max-chars 300`,
+
+	"alias": `Uso: firesymbio alias <id> <termo> "<alias1,alias2>" [--lang en|pt-BR]
+
+Configura sinônimos locais ao projeto (1 salto, offline, sem dicionário global).
+
+Exemplo:
+  firesymbio alias loja carrinho "cesta,cart"`,
+
+	"check": `Uso: firesymbio check <id> [--format text|json] [--lang en|pt-BR]
+
+Verifica se a pasta raiz e todas as referências de decisões vigentes existem dentro da raiz.
+Somente leitura: nunca modifica arquivos do projeto nem o JSON armazenado.
+
+Códigos de saída:
+  0  Todas as referências vigentes existem na raiz (não comprova validade semântica)
+  2  Raiz ausente, arquivo ausente, referência bloqueada ou link escapando da raiz
+  1  Erro de uso, validação ou arquivo corrompido
+
+Exemplo:
+  firesymbio check loja`,
+}

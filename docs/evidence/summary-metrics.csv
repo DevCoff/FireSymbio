@@ -1,0 +1,6 @@
+scale,full_history_chars,manual_general_chars,manual_task_chars,fs_detailed_chars,fs_compact_chars,node_warm_med_ms,go_warm_med_ms,node_os_peak_rss_mb,go_os_peak_rss_mb,node_os_peak_commit_mb,go_os_peak_commit_mb
+10,1280,801,210,601,293,107.83,26.78,43,7.34,56.75,44.67
+50,6125,3965,210,601,293,109.78,26.81,43.03,7.53,56.75,44.91
+100,12175,7912,210,602,294,110.21,27.53,43.33,7.8,57.31,45.2
+500,61363,39839,210,602,294,114.18,32.54,45.26,9.56,58.47,46.96
+1000,122863,79764,210,603,295,118.94,38.48,49.21,11.91,59.56,49.24

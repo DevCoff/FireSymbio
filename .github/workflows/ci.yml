@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: MPL-2.0
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-test:
+    name: Native test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Setup Node.js (temporary equivalence reference)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify Go formatting
+        shell: bash
+        run: |
+          unformatted=$(gofmt -l cmd internal tests/equivalence)
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted Go files:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Run go vet
+        timeout-minutes: 5
+        run: go vet ./...
+
+      - name: Run native Go unit tests (no Node.js required)
+        timeout-minutes: 5
+        run: go test -v ./cmd/... ./internal/... ./tests/experiments/ir_compare/...
+
+      - name: Run Go equivalence and integration tests
+        timeout-minutes: 5
+        run: go test -v ./tests/equivalence/...
+
+      - name: Run Go race detector (Linux)
+        if: runner.os == 'Linux'
+        timeout-minutes: 5
+        run: go test -race ./...
+
+      - name: Run Node.js reference and external protocol runner tests
+        shell: bash
+        timeout-minutes: 5
+        run: |
+          ext=""
+          if [ "${RUNNER_OS}" = "Windows" ]; then ext=".exe"; fi
+          mkdir -p dist
+          go build -o "dist/firesymbio${ext}" ./cmd/firesymbio
+          node --test tests/legacy.test.mjs tests/poc-flow.test.mjs tests/poc-security.test.mjs tests/poc-reliability.test.mjs tests/poc-relevance.test.mjs tests/protocol-runner.test.mjs
+
+  cross-compile-check:
+    name: Cross-compilation check (compile-only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Verify cross-compilation for 5 targets (compile-only, not native execution)
+        shell: bash
+        run: |
+          mkdir -p /tmp/firesymbio-cross
+          for target in windows/amd64 linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
+            os="${target%/*}"
+            arch="${target#*/}"
+            ext=""
+            if [ "$os" = "windows" ]; then ext=".exe"; fi
+            echo "Compiling $os/$arch (compile-only verification)..."
+            CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -o "/tmp/firesymbio-cross/firesymbio-${os}-${arch}${ext}" ./cmd/firesymbio
+          done
+          ls -lh /tmp/firesymbio-cross

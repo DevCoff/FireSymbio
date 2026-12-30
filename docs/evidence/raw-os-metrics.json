@@ -1,0 +1,118 @@
+{
+    "metric":  "Windows psapi.dll GetProcessMemoryInfo: PeakWorkingSetSize (Peak OS RSS) \u0026 PeakPagefileUsage (Peak Commit)",
+    "startup":  {
+                    "node":  {
+                                 "coldMs":  90.99,
+                                 "coldPeakRssMb":  41.04,
+                                 "warmMedianMs":  90.49,
+                                 "warmP95Ms":  94.53,
+                                 "warmPeakRssMedMb":  40.99,
+                                 "warmPeakCommitMb":  23.98
+                             },
+                    "go":  {
+                               "coldMs":  215.76,
+                               "coldPeakRssMb":  6.76,
+                               "warmMedianMs":  23.78,
+                               "warmP95Ms":  24.91,
+                               "warmPeakRssMedMb":  6.8,
+                               "warmPeakCommitMb":  44.49
+                           }
+                },
+    "scales":  [
+                   {
+                       "scale":  10,
+                       "node":  {
+                                    "coldMs":  108.83,
+                                    "coldPeakRssMb":  43.03,
+                                    "warmMedianMs":  107.83,
+                                    "warmP95Ms":  113.46,
+                                    "warmPeakRssMedMb":  43,
+                                    "warmPeakCommitMb":  56.75
+                                },
+                       "go":  {
+                                  "coldMs":  35.25,
+                                  "coldPeakRssMb":  7.29,
+                                  "warmMedianMs":  26.78,
+                                  "warmP95Ms":  27.47,
+                                  "warmPeakRssMedMb":  7.34,
+                                  "warmPeakCommitMb":  44.67
+                              }
+                   },
+                   {
+                       "scale":  50,
+                       "node":  {
+                                    "coldMs":  109.26,
+                                    "coldPeakRssMb":  43.01,
+                                    "warmMedianMs":  109.78,
+                                    "warmP95Ms":  114.45,
+                                    "warmPeakRssMedMb":  43.03,
+                                    "warmPeakCommitMb":  56.75
+                                },
+                       "go":  {
+                                  "coldMs":  35.95,
+                                  "coldPeakRssMb":  7.66,
+                                  "warmMedianMs":  26.81,
+                                  "warmP95Ms":  28.11,
+                                  "warmPeakRssMedMb":  7.53,
+                                  "warmPeakCommitMb":  44.91
+                              }
+                   },
+                   {
+                       "scale":  100,
+                       "node":  {
+                                    "coldMs":  111.6,
+                                    "coldPeakRssMb":  43.36,
+                                    "warmMedianMs":  110.21,
+                                    "warmP95Ms":  119.18,
+                                    "warmPeakRssMedMb":  43.33,
+                                    "warmPeakCommitMb":  57.31
+                                },
+                       "go":  {
+                                  "coldMs":  35.92,
+                                  "coldPeakRssMb":  7.8,
+                                  "warmMedianMs":  27.53,
+                                  "warmP95Ms":  29,
+                                  "warmPeakRssMedMb":  7.8,
+                                  "warmPeakCommitMb":  45.2
+                              }
+                   },
+                   {
+                       "scale":  500,
+                       "node":  {
+                                    "coldMs":  114.48,
+                                    "coldPeakRssMb":  45.5,
+                                    "warmMedianMs":  114.18,
+                                    "warmP95Ms":  148.19,
+                                    "warmPeakRssMedMb":  45.26,
+                                    "warmPeakCommitMb":  58.47
+                                },
+                       "go":  {
+                                  "coldMs":  42.57,
+                                  "coldPeakRssMb":  9.51,
+                                  "warmMedianMs":  32.54,
+                                  "warmP95Ms":  32.89,
+                                  "warmPeakRssMedMb":  9.56,
+                                  "warmPeakCommitMb":  46.96
+                              }
+                   },
+                   {
+                       "scale":  1000,
+                       "node":  {
+                                    "coldMs":  143.09,
+                                    "coldPeakRssMb":  49.1,
+                                    "warmMedianMs":  118.94,
+                                    "warmP95Ms":  132.58,
+                                    "warmPeakRssMedMb":  49.21,
+                                    "warmPeakCommitMb":  59.56
+                                },
+                       "go":  {
+                                  "coldMs":  44.75,
+                                  "coldPeakRssMb":  11.65,
+                                  "warmMedianMs":  38.48,
+                                  "warmP95Ms":  60.91,
+                                  "warmPeakRssMedMb":  11.91,
+                                  "warmPeakCommitMb":  49.24
+                              }
+                   }
+               ]
+}
