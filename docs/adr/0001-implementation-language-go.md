@@ -2,7 +2,7 @@
 
 [Português (Brasil)](0001-implementation-language-go.pt-BR.md)
 
-- **Status:** Proposed (owner-approved direction; pending review before closing Issue `#9`)
+- **Status:** Accepted (approved by the project owner after Stage 01B; Issue `#9` remains open on GitHub until final merge/review)
 - **Date:** 2026-12-29
 - **Related Issues:** `Refs #9, #8, #13, #15, #23, #66, #72`
 
@@ -10,18 +10,18 @@
 
 FireSymbio is an offline-first, zero-cost, security-conscious CLI designed for developers across Windows, Linux, and macOS, including beginners.
 
-Stages 01A and 01B validated the core workflow (`init`, `decide`, `context`, `alias`, `check` plus legacy `v1` compatibility) using a reversible zero-dependency Node.js ESM prototype.
+Stages 01A and 01B validated the core workflow (`init`, `decide`, `context`, `alias`, `check` plus legacy `v1` compatibility) using a reversible zero-dependency Node.js ESM prototype. Stage 01C implemented the first Go core (`go1.27.5 windows/amd64`, zero external dependencies) and verified byte-for-byte functional equivalence against Node.js.
 
-### Measured Evidence (Node.js v24.22.3 PoC) vs. Estimates
+### Measured Evidence vs. Earlier Estimates
 
-- **Measured (Node.js PoC, Windows):**
-  - Bare CLI startup (`--help`): **71.65 ms** median / **105.86 ms** p95.
-  - In-process selection + ref check + formatting: **1.80 ms** (10 decisions) to **10.70 ms** (1,000 decisions) median.
-  - End-to-end CLI invocation: **77.20 ms** (10) to **98.23 ms** (1,000) median — **89% to 97% of latency is runtime startup**, not selection logic.
-  - Memory (in-process Node.js RSS): **46.8 MB** (10) to **76.8 MB** (1,000).
-- **Estimates for Go (not yet measured locally — `go` is not installed on the current workstation):**
-  - Expected cold startup: ~5–15 ms; static binary with low baseline RSS (~5–15 MB).
-  - These remain estimates until verified with a real local benchmark once Go is installed.
+- **Stage 01B estimates (prior to installing Go):**
+  - Estimated Go cold startup ~5–15 ms and low baseline memory (~5–15 MB).
+- **Stage 01C measured results (same Windows x64 machine, Node.js v24.22.3 vs. Go 1.27.5):**
+  - Direct CLI startup (`--help`, 15 runs): Node.js **72.61 ms** median (**78.31 ms** p95) vs. Go **10.78 ms** median (**210.89 ms** p95 due to first-run Windows binary scan).
+  - End-to-end CLI (`context`, 11 runs): Node.js **80.58–96.11 ms** median vs. Go **14.03–30.42 ms** median (Go is **3.1x–6.2x faster** end-to-end across 10–1,000 decisions).
+  - In-process selection + ref check + formatting (15 runs): Node.js **2.01–11.64 ms** median vs. Go **2.81–17.66 ms** median (Node.js V8 `JSON.parse` + JIT was faster in-process than Go's reflection-based `encoding/json` + `regexp.Split`).
+  - Memory: Node.js **7.0–22.1 MB** heap / **46.2–77.3 MB** RSS vs. Go **0.98–3.07 MB** HeapAlloc / **16.96–18.59 MB** Sys.
+  - Standalone static binary (`CGO_ENABLED=0`): **4.89 MB** (`windows/amd64`), **4.54–4.83 MB** on Linux/macOS targets.
 
 ## Decision
 
