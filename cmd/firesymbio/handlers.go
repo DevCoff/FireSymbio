@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -9,6 +10,17 @@ import (
 	"github.com/DevCoff/FireSymbio/internal/decisions"
 	"github.com/DevCoff/FireSymbio/internal/selector"
 )
+
+func marshalPrettyJSON(v any) (string, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(v); err != nil {
+		return "", err
+	}
+	return strings.TrimSuffix(buf.String(), "\n"), nil
+}
 
 type contextJSONOutput struct {
 	ID           string   `json:"id"`
@@ -107,11 +119,11 @@ func formatContextJSON(res selector.SelectionResult, rendered selector.RenderedC
 		LegacyV1Only: res.LegacyV1Only, SelectedIDs: selectedIDs, OmittedIDs: omittedIDs,
 		BrokenRefIDs: brokenIDs, CharCount: utf8.RuneCountInString(rendered.Text), Output: rendered.Text,
 	}
-	b, err := json.MarshalIndent(payload, "", "  ")
+	out, err := marshalPrettyJSON(payload)
 	if err != nil {
 		return "", 1, err
 	}
-	return string(b), 0, nil
+	return out, 0, nil
 }
 
 func runAlias(p parsedArgs) (string, int, error) {
@@ -134,11 +146,11 @@ func runCheck(p parsedArgs) (string, int, error) {
 		return "", 1, err
 	}
 	if p.strings["format"] == "json" {
-		b, err := json.MarshalIndent(report, "", "  ")
+		out, err := marshalPrettyJSON(report)
 		if err != nil {
 			return "", 1, err
 		}
-		return string(b), report.ExitCode, nil
+		return out, report.ExitCode, nil
 	}
 	return decisions.FormatCheckReport(report), report.ExitCode, nil
 }

@@ -132,11 +132,14 @@ func writeAtomicJSON(dest string, payload any, allowOverwrite bool) error {
 	if !allowOverwrite && fileExists(dest) {
 		return fmt.Errorf("ID already exists. Choose another ID.")
 	}
-	encoded, err := json.MarshalIndent(payload, "", "  ")
-	if err != nil {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(payload); err != nil {
 		return err
 	}
-	encoded = append(encoded, '\n')
+	encoded := buf.Bytes()
 	suffix, err := randomHex(8)
 	if err != nil {
 		return err

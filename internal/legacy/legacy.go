@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -8,6 +9,17 @@ import (
 	"github.com/DevCoff/FireSymbio/internal/project"
 	"github.com/DevCoff/FireSymbio/internal/storage"
 )
+
+func marshalPrettyJSON(v any) (string, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", "  ")
+	if err := enc.Encode(v); err != nil {
+		return "", err
+	}
+	return strings.TrimSuffix(buf.String(), "\n"), nil
+}
 
 const defaultLimits = "Somente leitura. Sem alteração de arquivos."
 
@@ -143,8 +155,7 @@ func Run(cmd string, positionals []string, opts map[string]string) (string, erro
 		if err != nil {
 			return "", err
 		}
-		b, err := json.MarshalIndent(info, "", "  ")
-		return string(b), err
+		return marshalPrettyJSON(info)
 	}
 	if id == "" {
 		return "", fmt.Errorf("Informe o ID do contexto.")
@@ -170,8 +181,7 @@ func executeStatefulLegacy(cmd, id, arg string, opts map[string]string) (string,
 		return "", err
 	}
 	if cmd == "contexto" {
-		b, err := json.MarshalIndent(data, "", "  ")
-		return string(b), err
+		return marshalPrettyJSON(data)
 	}
 	if cmd == "gerar" {
 		return GeneratePrompt(data, opts["modo"])
