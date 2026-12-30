@@ -1,17 +1,36 @@
 // SPDX-License-Identifier: MPL-2.0
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, unlinkSync, writeFileSync, rmSync } from 'node:fs';
+import {
+  lstatSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, unlinkSync, writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runeLength } from '../src/format-context.mjs';
+import {
+  MAX_PROTOCOL_BYTES, assertTempBaseConfined, resolveConfinedPath, validateProtocol,
+} from './protocol-guard.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DEFAULT_PROTOCOL_PATH = join(ROOT, 'docs', 'evidence', 'independent-protocol.json');
 
-function resolveProtocolPath() {
-  const idx = process.argv.indexOf('--protocol');
-  if (idx !== -1 && process.argv[idx + 1]) return process.argv[idx + 1];
-  return DEFAULT_PROTOCOL_PATH;
+function resolveProtocolPath(argv) {
+  const idx = argv.indexOf('--protocol');
+  if (idx === -1) return DEFAULT_PROTOCOL_PATH;
+  const target = argv[idx + 1];
+  if (!target || target.startsWith('--')) throw new Error('Missing file path after --protocol.');
+  return resolve(target);
+}
+
+function loadValidatedProtocol(protocolPath) {
+  const st = statSync(protocolPath);
+  if (!st.isFile()) throw new Error('Protocol path must point to a regular file.');
+  if (st.size > MAX_PROTOCOL_BYTES) {
+    throw new Error(`Protocol file exceeds maximum allowed size (${MAX_PROTOCOL_BYTES} bytes).`);
+  }
+  const protocol = JSON.parse(readFileSync(protocolPath, 'utf8'));
+  validateProtocol(protocol);
+  return protocol;
 }
 
 function resolveBinary() {
@@ -27,30 +46,37 @@ function runCmd(runner, home, cwd, args) {
   return { status: res.status, stdout: (res.stdout || '').trimEnd(), stderr: (res.stderr || '').trimEnd() };
 }
 
-function seedDomain(base, home, runner, domain) {
-  const dir = join(base, domain.id);
+function seedDomain(domainsRoot, home, runner, domain) {
+  const dir = join(domainsRoot, domain.id);
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, 'README.md'), domain.readme);
-  writeFileSync(join(dir, 'AGENTS.md'), domain.agents);
+  const realDir = realpathSync(dir);
+  writeFileSync(join(realDir, 'README.md'), domain.readme);
+  writeFileSync(join(realDir, 'AGENTS.md'), domain.agents);
   for (const rel of domain.files) {
-    const full = join(dir, rel);
-    mkdirSync(join(full, '..'), { recursive: true });
+    const full = resolveConfinedPath(realDir, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    resolveConfinedPath(realDir, rel);
     writeFileSync(full, `// synthetic ${rel}\n`);
   }
   const mustOk = (args) => {
-    const r = runCmd(runner, home, base, args);
+    const r = runCmd(runner, home, domainsRoot, args);
     if (r.status !== 0) throw new Error(`Setup failed (${args.join(' ')}): ${r.stderr}`);
   };
-  mustOk(['init', domain.id, dir]);
+  mustOk(['init', domain.id, realDir]);
   for (const d of domain.decisions) {
-    const args = ['decide', domain.id, d.summary, '--why', d.why, '--tags', d.tags, '--ref', d.ref];
+    const args = ['decide', domain.id, d.summary, '--why', d.why, '--tags', d.tags];
+    if (d.ref) args.push('--ref', d.ref);
     if (d.replaces) args.push('--replaces', d.replaces);
     mustOk(args);
   }
   for (const [term, list] of Object.entries(domain.aliases || {})) {
     mustOk(['alias', domain.id, term, list.join(',')]);
   }
-  for (const delRel of domain.deleteAfterSeed || []) unlinkSync(join(dir, delRel));
+  for (const delRel of domain.deleteAfterSeed || []) {
+    const delFull = resolveConfinedPath(realDir, delRel);
+    if (lstatSync(delFull).isSymbolicLink()) throw new Error(`Refusing to unlink link: ${delRel}`);
+    unlinkSync(delFull);
+  }
   return JSON.parse(readFileSync(join(home, 'projects', `${domain.id}.json`), 'utf8'));
 }
 
@@ -99,39 +125,39 @@ function summarizeSplit(rows) {
   return acc;
 }
 
-function main() {
-  const includeBlind = process.argv.includes('--include-blind');
-  const protocolPath = resolveProtocolPath();
-  const protocol = JSON.parse(readFileSync(protocolPath, 'utf8'));
+export function runProtocolEvaluation(protocolPath, includeBlind) {
+  const protocol = loadValidatedProtocol(protocolPath);
   const runner = resolveBinary();
   const base = mkdtempSync(join(tmpdir(), 'fs-eval-'));
+  const domainsRoot = join(base, 'domains');
   const home = join(base, 'store');
+  mkdirSync(domainsRoot, { recursive: true });
+  mkdirSync(home, { recursive: true });
   try {
     const stores = {};
     const baselines = {};
     for (const [key, domain] of Object.entries(protocol.domains)) {
-      stores[key] = seedDomain(base, home, runner, domain);
+      stores[key] = seedDomain(domainsRoot, home, runner, domain);
       baselines[key] = buildBaselines(domain, stores[key]);
     }
     const tasks = protocol.tasks.filter((t) => includeBlind || t.split === 'public');
     const rows = tasks.map((task) => {
       const dom = protocol.domains[task.domain];
       const baseText = baselines[task.domain];
-      const res = runCmd(runner, home, base, ['context', dom.id, task.prompt, '--max-chars', '1500', '--format', 'json']);
+      const res = runCmd(runner, home, domainsRoot, ['context', dom.id, task.prompt, '--max-chars', '1500', '--format', 'json']);
       if (res.status !== 0) throw new Error(`Context failed on ${task.id}: ${res.stderr}`);
       const parsed = JSON.parse(res.stdout);
-      const metrics = scoreSelected(parsed.selectedIds, task.expected);
       return {
         id: task.id, split: task.split, domain: task.domain, category: task.category,
         prompt: task.prompt, expectBrokenRef: task.expectBrokenRef,
         baselineChars: {
-          noContext: baseText.noContext.length,
-          readmeAgents: baseText.readmeAgents.length,
-          fullHistory: baseText.fullHistory.length,
-          manualMd: baseText.manualMd.length,
+          noContext: runeLength(baseText.noContext),
+          readmeAgents: runeLength(baseText.readmeAgents),
+          fullHistory: runeLength(baseText.fullHistory),
+          manualMd: runeLength(baseText.manualMd),
         },
         firesymbio: {
-          ...metrics,
+          ...scoreSelected(parsed.selectedIds, task.expected),
           selectedIds: parsed.selectedIds,
           brokenRefFlagged: parsed.brokenRefIds.length > 0,
           chars: parsed.charCount,
@@ -140,18 +166,24 @@ function main() {
     });
     const publicRows = rows.filter((r) => r.split === 'public');
     const blindRows = rows.filter((r) => r.split === 'blind');
-    console.log(JSON.stringify({
+    return {
       protocolVersion: protocol.protocolVersion,
+      charMetric: 'unicode-code-points',
       includeBlind,
       summary: {
         public: summarizeSplit(publicRows),
         ...(includeBlind ? { blind: summarizeSplit(blindRows) } : {}),
       },
       tasks: rows,
-    }, null, 2));
+    };
   } finally {
+    assertTempBaseConfined(base, tmpdir());
     rmSync(base, { recursive: true, force: true });
   }
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const includeBlind = process.argv.includes('--include-blind');
+  const protocolPath = resolveProtocolPath(process.argv);
+  console.log(JSON.stringify(runProtocolEvaluation(protocolPath, includeBlind), null, 2));
+}
