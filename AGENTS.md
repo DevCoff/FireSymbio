@@ -5,6 +5,7 @@ Concise working rules for human contributors and AI assistants. Keep this file s
 ## Architecture & Language
 
 - **Primary language:** Go (`ADR-0001`), standard library first, zero unnecessary dependencies.
+- **Simplicity & maintainability:** Keep responsibilities clear and architecture proportional to real problems; justify added complexity and avoid unnecessary fragmentation.
 - **Node.js prototype (`firesymbio.mjs`):** temporary equivalence reference only; do not maintain two permanent implementations.
 - **License:** Source code is under `MPL-2.0` (`ADR-0002`). Add `SPDX-License-Identifier: MPL-2.0` to new source files. Do not modify `LICENSE`.
 
