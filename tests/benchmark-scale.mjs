@@ -133,6 +133,30 @@ function measureCli(args, env, rounds = 9) {
   return { medianMs: percentile(times, 50), p95Ms: percentile(times, 95) };
 }
 
+async function runScale(scale, home, proj, env) {
+  const id = `loja-${scale}`;
+  const decisions = buildDecisions(scale);
+  const record = {
+    version: 2, id, name: 'loja', rootPath: proj,
+    createdAt: '2026-12-29T00:00:00.000Z', signals: ['Node.js'], guides: [], decisions,
+  };
+  writeFileSync(join(home, 'projects', `${id}.json`), JSON.stringify(record));
+  const allIds = decisions.map((d) => d.id);
+  const baseOuts = buildBaselines(decisions);
+  const { output: detOut, ...detMetrics } = await measureInProcess(id, false);
+  const { output: cmpOut, ...cmpMetrics } = await measureInProcess(id, true);
+  const detCli = measureCli(['context', id, TASK, '--max-chars', '1500'], env, 9);
+  const cmpCli = measureCli(['context', id, TASK, '--max-chars', '1500', '--compact'], env, 9);
+  return {
+    scale,
+    fullHistory: scoreOutput(baseOuts.fullHistory, allIds),
+    manualGeneral: scoreOutput(baseOuts.manualGeneral, allIds),
+    manualTask: scoreOutput(baseOuts.manualTask, allIds),
+    fireDetailed: { ...scoreOutput(detOut, allIds), proc: detMetrics, cli: detCli },
+    fireCompact: { ...scoreOutput(cmpOut, allIds), proc: cmpMetrics, cli: cmpCli },
+  };
+}
+
 async function main() {
   const base = mkdtempSync(join(tmpdir(), 'fs-scale-'));
   const home = join(base, 'store');
@@ -148,31 +172,7 @@ async function main() {
   try {
     const startup = measureCli(['--help'], env, 11);
     const results = [];
-    for (const scale of SCALES) {
-      const id = `loja-${scale}`;
-      const decisions = buildDecisions(scale);
-      const record = {
-        version: 2, id, name: 'loja', rootPath: proj,
-        createdAt: '2026-12-29T00:00:00.000Z', signals: ['Node.js'], guides: [], decisions,
-      };
-      writeFileSync(join(home, 'projects', `${id}.json`), JSON.stringify(record));
-      const allIds = decisions.map((d) => d.id);
-      const baseOuts = buildBaselines(decisions);
-      const detProc = await measureInProcess(id, false);
-      const cmpProc = await measureInProcess(id, true);
-      const detCli = measureCli(['context', id, TASK, '--max-chars', '1500'], env, 9);
-      const cmpCli = measureCli(['context', id, TASK, '--max-chars', '1500', '--compact'], env, 9);
-      const { output: detOut, ...detMetrics } = detProc;
-      const { output: cmpOut, ...cmpMetrics } = cmpProc;
-      results.push({
-        scale,
-        fullHistory: scoreOutput(baseOuts.fullHistory, allIds),
-        manualGeneral: scoreOutput(baseOuts.manualGeneral, allIds),
-        manualTask: scoreOutput(baseOuts.manualTask, allIds),
-        fireDetailed: { ...scoreOutput(detOut, allIds), proc: detMetrics, cli: detCli },
-        fireCompact: { ...scoreOutput(cmpOut, allIds), proc: cmpMetrics, cli: cmpCli },
-      });
-    }
+    for (const scale of SCALES) results.push(await runScale(scale, home, proj, env));
     console.log(JSON.stringify({ startupCliBaseline: startup, scales: results }, null, 2));
   } finally {
     rmSync(base, { recursive: true, force: true });
