@@ -16,11 +16,12 @@ As Etapas 01A e 01B validaram o fluxo principal (`init`, `decide`, `context`, `a
 
 - **Estimativas da Etapa 01B (antes da instalação do Go):**
   - Inicialização estimada de ~5–15 ms e memória base baixa (~5–15 MB).
-- **Resultados medidos na Etapa 01C (mesma máquina Windows x64, Node.js v24.22.3 vs. Go 1.27.5):**
-  - Inicialização direta (`--help`, 15 rodadas): Node.js **72,61 ms** mediana (**78,31 ms** p95) vs. Go **10,78 ms** mediana (**210,89 ms** p95 pelo pico da primeira execução/varredura do binário no Windows).
-  - Execução completa da CLI (`context`, 11 rodadas): Node.js **80,58–96,11 ms** mediana vs. Go **14,03–30,42 ms** mediana (Go é **3,1x a 6,2x mais rápido** de ponta a ponta entre 10 e 1.000 decisões).
-  - Processamento interno (15 rodadas): Node.js **2,01–11,64 ms** mediana vs. Go **2,81–17,66 ms** mediana (o `JSON.parse` C++ + JIT do V8 foi mais rápido em memória que `encoding/json` por reflexão + `regexp.Split` do Go).
-  - Memória: Node.js **7,0–22,1 MB** heap / **46,2–77,3 MB** RSS vs. Go **0,98–3,07 MB** HeapAlloc / **16,96–18,59 MB** Sys.
+- **Métricas corrigidas pelo SO na Etapa 01D (mesma máquina Windows x64, `psapi.dll!GetProcessMemoryInfo` para ambos os processos):**
+  - Inicialização fria (1ª execução `--help`): Node.js **96,60 ms** vs. Go **207,71 ms** (medição observada na 1ª execução de cópia nova do binário).
+  - Inicialização aquecida (`--help`, 15 rodadas): Node.js **89,25 ms** mediana (**96,06 ms** p95) vs. Go **23,77 ms** mediana (**24,35 ms** p95).
+  - Execução aquecida ponta a ponta (`context --compact`, 10–1.000 decisões, 11 rodadas): Node.js **96,90–105,60 ms** mediana vs. Go **25,50–37,04 ms** mediana (**2,9x–3,8x mais rápido**).
+  - Pico de Working Set medido pelo SO (Peak OS RSS): Node.js **40,99–44,87 MB** vs. Go **6,78–11,85 MB** (**3,8x–6,0x menor**).
+  - Pico de Commit privado medido pelo SO (`PeakPagefileUsage`): Node.js **23,99 MB** (`--help`) / **56,15–58,40 MB** (`context`) vs. Go **44,47 MB** (`--help`) / **44,66–49,26 MB** (`context`).
   - Binário estático único (`CGO_ENABLED=0`): **4,89 MB** (`windows/amd64`), **4,54–4,83 MB** em alvos Linux/macOS.
 
 ## Decisão

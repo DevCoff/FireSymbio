@@ -16,11 +16,12 @@ Stages 01A and 01B validated the core workflow (`init`, `decide`, `context`, `al
 
 - **Stage 01B estimates (prior to installing Go):**
   - Estimated Go cold startup ~5–15 ms and low baseline memory (~5–15 MB).
-- **Stage 01C measured results (same Windows x64 machine, Node.js v24.22.3 vs. Go 1.27.5):**
-  - Direct CLI startup (`--help`, 15 runs): Node.js **72.61 ms** median (**78.31 ms** p95) vs. Go **10.78 ms** median (**210.89 ms** p95 due to first-run Windows binary scan).
-  - End-to-end CLI (`context`, 11 runs): Node.js **80.58–96.11 ms** median vs. Go **14.03–30.42 ms** median (Go is **3.1x–6.2x faster** end-to-end across 10–1,000 decisions).
-  - In-process selection + ref check + formatting (15 runs): Node.js **2.01–11.64 ms** median vs. Go **2.81–17.66 ms** median (Node.js V8 `JSON.parse` + JIT was faster in-process than Go's reflection-based `encoding/json` + `regexp.Split`).
-  - Memory: Node.js **7.0–22.1 MB** heap / **46.2–77.3 MB** RSS vs. Go **0.98–3.07 MB** HeapAlloc / **16.96–18.59 MB** Sys.
+- **Stage 01D corrected OS-level metrics (same Windows x64 machine, `psapi.dll!GetProcessMemoryInfo` for both processes):**
+  - Cold startup run #1 (`--help`): Node.js **96.60 ms** vs. Go **207.71 ms** (observed first-run measurement on a fresh binary copy).
+  - Warm startup (`--help`, 15 runs): Node.js **89.25 ms** median (**96.06 ms** p95) vs. Go **23.77 ms** median (**24.35 ms** p95).
+  - Warm end-to-end CLI (`context --compact`, 10–1,000 decisions, 11 runs): Node.js **96.90–105.60 ms** median vs. Go **25.50–37.04 ms** median (**2.9x–3.8x faster**).
+  - External OS Peak Working Set (Peak OS RSS): Node.js **40.99–44.87 MB** vs. Go **6.78–11.85 MB** (**3.8x–6.0x lower**).
+  - External OS Peak Commit (`PeakPagefileUsage`): Node.js **23.99 MB** (`--help`) / **56.15–58.40 MB** (`context`) vs. Go **44.47 MB** (`--help`) / **44.66–49.26 MB** (`context`).
   - Standalone static binary (`CGO_ENABLED=0`): **4.89 MB** (`windows/amd64`), **4.54–4.83 MB** on Linux/macOS targets.
 
 ## Decision
