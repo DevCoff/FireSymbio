@@ -52,36 +52,54 @@ func sortCandidates(candidates []Candidate) {
 	})
 }
 
-func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded string, q QuerySignals, aliasTokens map[string]string, checkRefs bool) (int, []Candidate) {
-	chains := buildSupersededChains(rec.Decisions)
-	candidates := []Candidate{}
-	activeCount := 0
-	for _, dec := range rec.Decisions {
-		if dec.Status != "active" {
+func pruneRelativeNoise(candidates []Candidate) []Candidate {
+	maxScore := 0
+	for _, c := range candidates {
+		if c.Score > maxScore {
+			maxScore = c.Score
+		}
+	}
+	if maxScore < 6 {
+		return candidates
+	}
+	kept := make([]Candidate, 0, len(candidates))
+	for _, c := range candidates {
+		if len(c.MatchedReplaces) == 0 && c.Score*100 < maxScore*35 {
 			continue
 		}
-		activeCount++
-		sb := scoreDecision(dec, chains[dec.ID], taskFolded, q, aliasTokens)
+		kept = append(kept, c)
+	}
+	return kept
+}
+
+func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded string, q QuerySignals, aliasTokens map[string]string, checkRefs bool) (int, []Candidate) {
+	chains := buildSupersededChains(rec.Decisions)
+	docs, bodyDF := prepareActiveTokens(rec.Decisions)
+	activeCount := len(docs)
+	candidates := []Candidate{}
+	for _, td := range docs {
+		sb := scoreDecision(td, chains[td.dec.ID], taskFolded, q, aliasTokens, bodyDF, activeCount)
 		if sb.score < minRelevanceScore {
 			continue
 		}
 		refChecks := []security.RefCheck{}
 		broken := []security.RefCheck{}
 		if checkRefs {
-			refChecks = decisions.InspectDecisionRefs(realRoot, dec)
+			refChecks = decisions.InspectDecisionRefs(realRoot, td.dec)
 			for _, rc := range refChecks {
 				if rc.Status != "ok" {
 					broken = append(broken, rc)
 				}
 			}
 		}
-		flags := security.DetectSuspiciousText(dec.Decision + " " + dec.Why)
+		flags := security.DetectSuspiciousText(td.dec.Decision + " " + td.dec.Why)
 		candidates = append(candidates, Candidate{
-			Decision: dec, Score: sb.score, MatchedTags: sb.tags, MatchedTerms: sb.terms,
+			Decision: td.dec, Score: sb.score, MatchedTags: sb.tags, MatchedTerms: sb.terms,
 			MatchedAliases: sb.aliases, MatchedReplaces: sb.replaces,
 			RefChecks: refChecks, BrokenRefs: broken, SuspiciousFlags: flags,
 		})
 	}
+	candidates = pruneRelativeNoise(candidates)
 	sortCandidates(candidates)
 	return activeCount, candidates
 }

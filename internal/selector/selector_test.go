@@ -248,3 +248,27 @@ func TestExplicitTechnicalTagsAndAcronymsWithoutStopwordNoise(t *testing.T) {
 		}
 	}
 }
+
+func TestUbiquitousTermDampeningAndRelativeCutoffPreservesContradictions(t *testing.T) {
+	rec := storage.ProjectRecord{
+		Version: 2, ID: "grid", RootPath: t.TempDir(),
+		Decisions: []storage.Decision{
+			{ID: "DEC-001", Decision: "Buffer telemetry in SQLite WAL for 24h during outage", Why: "Edge durability", Tags: []string{"wal", "edge", "outage"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-002", Decision: "Never persist edge telemetry on gateway flash during outage", Why: "Tamper safety", Tags: []string{"flash", "edge", "outage"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-003", Decision: "Compact telemetry streams after 72h TTL", Why: "Storage cap", Tags: []string{"ttl", "rollup"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-004", Decision: "Clamp telemetry gateway payloads to 1280-byte MTU", Why: "IPv6 safety", Tags: []string{"mtu", "ipv6"}, Refs: []string{}, Status: "active"},
+		},
+	}
+	// Query targeting WAL/outage edge contradiction must keep BOTH conflicting decisions (DEC-001 & DEC-002)
+	// while pruning DEC-003/DEC-004 that only share the ubiquitous domain word "telemetry".
+	sel := EvaluateRecord(rec, "", "Resolve edge telemetry outage persistence conflict", true)
+	if len(sel.Candidates) != 2 {
+		t.Fatalf("expected exactly the 2 conflicting edge/outage decisions, got %+v", sel.Candidates)
+	}
+	if sel.Candidates[0].Decision.ID != "DEC-001" && sel.Candidates[1].Decision.ID != "DEC-001" {
+		t.Fatalf("missing DEC-001 in %+v", sel.Candidates)
+	}
+	if sel.Candidates[0].Decision.ID != "DEC-002" && sel.Candidates[1].Decision.ID != "DEC-002" {
+		t.Fatalf("missing DEC-002 in %+v", sel.Candidates)
+	}
+}

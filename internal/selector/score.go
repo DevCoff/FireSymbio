@@ -17,6 +17,13 @@ type scoreBreakdown struct {
 	replaces []string
 }
 
+type tokenizedDecision struct {
+	dec     storage.Decision
+	summary map[string]struct{}
+	why     map[string]struct{}
+	refs    map[string]struct{}
+}
+
 func buildSupersededChains(list []storage.Decision) map[string][]storage.Decision {
 	byID := make(map[string]storage.Decision, len(list))
 	for _, d := range list {
@@ -48,6 +55,41 @@ func buildSupersededChains(list []storage.Decision) map[string][]storage.Decisio
 	return chains
 }
 
+func prepareActiveTokens(list []storage.Decision) ([]tokenizedDecision, map[string]int) {
+	docs := make([]tokenizedDecision, 0, len(list))
+	bodyDF := map[string]int{}
+	for _, d := range list {
+		if d.Status != "active" {
+			continue
+		}
+		td := tokenizedDecision{
+			dec:     d,
+			summary: Tokenize(d.Decision),
+			why:     Tokenize(d.Why),
+			refs:    Tokenize(RefBasenames(d.Refs)),
+		}
+		seen := make(map[string]struct{}, len(td.summary)+len(td.why)+len(td.refs))
+		for tok := range td.summary {
+			seen[tok] = struct{}{}
+		}
+		for tok := range td.why {
+			seen[tok] = struct{}{}
+		}
+		for tok := range td.refs {
+			seen[tok] = struct{}{}
+		}
+		for tok := range seen {
+			bodyDF[tok]++
+		}
+		docs = append(docs, td)
+	}
+	return docs, bodyDF
+}
+
+func isUbiquitousTerm(tok string, bodyDF map[string]int, activeCount int) bool {
+	return activeCount >= 4 && bodyDF[tok]*5 >= activeCount*3
+}
+
 func matchTags(tags []string, taskFolded string, q QuerySignals, aliasTokens map[string]string, corroborated bool) ([]string, map[string]struct{}, int) {
 	matchedTags := []string{}
 	matchedAliases := map[string]struct{}{}
@@ -73,21 +115,30 @@ func matchTags(tags []string, taskFolded string, q QuerySignals, aliasTokens map
 	return matchedTags, matchedAliases, score
 }
 
-func scoreDirectTerms(taskTokens, summary, why, refs map[string]struct{}) (int, []string) {
+func scoreDirectTerms(taskTokens, summary, why, refs map[string]struct{}, bodyDF map[string]int, activeCount int) (int, []string) {
 	score := 0
 	matched := []string{}
 	for token := range taskTokens {
+		ubiq := isUbiquitousTerm(token, bodyDF, activeCount)
 		hit := false
 		if _, ok := summary[token]; ok {
-			score += 2
+			if ubiq {
+				score += 1
+			} else {
+				score += 2
+			}
 			hit = true
 		}
-		if _, ok := why[token]; ok {
+		if _, ok := why[token]; ok && !ubiq {
 			score += 1
 			hit = true
 		}
 		if _, ok := refs[token]; ok {
-			score += 2
+			if ubiq {
+				score += 1
+			} else {
+				score += 2
+			}
 			hit = true
 		}
 		if hit {
@@ -98,7 +149,7 @@ func scoreDirectTerms(taskTokens, summary, why, refs map[string]struct{}) (int, 
 	return score, matched
 }
 
-func scoreSupersededBridge(oldList []storage.Decision, taskTokens, activeMatched map[string]struct{}) (int, []string) {
+func scoreSupersededBridge(oldList []storage.Decision, taskTokens, activeMatched map[string]struct{}, bodyDF map[string]int, activeCount int) (int, []string) {
 	score := 0
 	bridged := map[string]struct{}{}
 	for _, old := range oldList {
@@ -111,7 +162,7 @@ func scoreSupersededBridge(oldList []storage.Decision, taskTokens, activeMatched
 			if _, ok := oldTags[tok]; ok {
 				score += 2
 				bridged[old.ID] = struct{}{}
-			} else if _, ok := oldSum[tok]; ok {
+			} else if _, ok := oldSum[tok]; ok && !isUbiquitousTerm(tok, bodyDF, activeCount) {
 				score += 1
 				bridged[old.ID] = struct{}{}
 			}
@@ -125,12 +176,9 @@ func scoreSupersededBridge(oldList []storage.Decision, taskTokens, activeMatched
 	return score, out
 }
 
-func scoreDecision(dec storage.Decision, replaced []storage.Decision, taskFolded string, q QuerySignals, aliasTokens map[string]string) scoreBreakdown {
-	summary := Tokenize(dec.Decision)
-	why := Tokenize(dec.Why)
-	refs := Tokenize(RefBasenames(dec.Refs))
-	directScore, matchedTerms := scoreDirectTerms(q.Tokens, summary, why, refs)
-	matchedTags, matchedAliases, score := matchTags(dec.Tags, taskFolded, q, aliasTokens, directScore > 0)
+func scoreDecision(td tokenizedDecision, replaced []storage.Decision, taskFolded string, q QuerySignals, aliasTokens map[string]string, bodyDF map[string]int, activeCount int) scoreBreakdown {
+	directScore, matchedTerms := scoreDirectTerms(q.Tokens, td.summary, td.why, td.refs, bodyDF, activeCount)
+	matchedTags, matchedAliases, score := matchTags(td.dec.Tags, taskFolded, q, aliasTokens, directScore > 0)
 	score += directScore
 
 	activeMatched := map[string]struct{}{}
@@ -143,12 +191,12 @@ func scoreDecision(dec storage.Decision, replaced []storage.Decision, taskFolded
 
 	// Aliases match tags and summary only (never parent directory segments of refs).
 	for aliasTerm, origin := range aliasTokens {
-		if _, ok := summary[aliasTerm]; ok {
+		if _, ok := td.summary[aliasTerm]; ok && !isUbiquitousTerm(aliasTerm, bodyDF, activeCount) {
 			score += 1
 			matchedAliases[origin+"->"+aliasTerm] = struct{}{}
 		}
 	}
-	bridgeScore, bridgedIDs := scoreSupersededBridge(replaced, q.Tokens, activeMatched)
+	bridgeScore, bridgedIDs := scoreSupersededBridge(replaced, q.Tokens, activeMatched, bodyDF, activeCount)
 	score += bridgeScore
 
 	aliasList := make([]string, 0, len(matchedAliases))

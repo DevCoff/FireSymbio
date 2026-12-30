@@ -48,9 +48,14 @@ async function runContext(positionals, values) {
   const result = await selectContext(id, task, { useAliases });
   const rendered = renderContextResult(result, maxChars, { compact });
   if (values.format === 'json') {
+    const status = result.legacyV1Only ? 'legacy_v1_only'
+      : !result.candidates.length ? 'no_match'
+      : !rendered.selected.length && rendered.omitted.length ? 'omitted_by_budget'
+      : rendered.omitted.length ? 'partial' : 'complete';
     console.log(JSON.stringify({
       id: result.id,
       task: result.task,
+      status,
       maxChars,
       compact,
       requestedCompact: compact,
