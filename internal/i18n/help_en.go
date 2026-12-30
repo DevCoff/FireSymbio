@@ -5,10 +5,13 @@ const mainHelpEN = `FireSymbio CLI (experimental Go core) | firesymbio <command>
 
 Primary commands:
   init <id> <dir>                  Register project ID for an explicit folder (read-only)
-  decide <id> "<text>" --why "<r>" Record an active decision (--tags, --ref, --replaces)
-  context <id> "<task>"            Select active decisions for a task (--max-chars, --compact, --no-aliases)
-  alias <id> <term> "<a,b>"        Configure project-local synonym aliases (offline)
-  check <id>                       Verify references without modifying files (--format)
+  decide [id] "<text>" --why "<r>" Record an active decision (--tags, --ref, --replaces)
+  context [id] "<task>"            Select active decisions for a task (--max-chars, --compact, --no-aliases)
+  list [id]                        List decisions (--all, --superseded, --tag, --format)
+  show [id] <DEC-ID>               Show decision details and replacement history (--format)
+  alias [id] <term> "<a,b>"        Configure project-local synonym aliases (offline)
+  check [id]                       Verify references without modifying files (--format)
+  (Omit [id] when running inside a registered project folder or subdirectory.)
 
 Global options:
   -h, --help                       Show main help or per-command help (e.g. firesymbio context --help)
@@ -82,5 +85,31 @@ Exit codes:
   1  Command usage, validation or corrupted store error
 
 Example:
-  firesymbio check loja`,
+  firesymbio check loja
+  firesymbio check`,
+
+	"list": `Usage: firesymbio list [id] [--all|--superseded] [--tag <tag>] [--format text|json] [--lang en|pt-BR]
+
+List recorded project decisions in deterministic order. Defaults to active decisions only.
+Omit [id] when running inside a registered project directory or subdirectory.
+
+Options:
+  --all                Include both active and superseded decisions
+  --superseded         Show superseded decisions only
+  --tag <tag>          Filter by tag (case- and accent-insensitive)
+  --format text|json   Output format (default: text)
+  --lang en|pt-BR      CLI message language
+
+Examples:
+  firesymbio list
+  firesymbio list --all --tag security --format json`,
+
+	"show": `Usage: firesymbio show [id] <DEC-ID> [--format text|json] [--lang en|pt-BR]
+
+Show full decision details, rationale, tags, references, status, and replacement chain.
+Omit [id] when running inside a registered project directory or subdirectory.
+
+Examples:
+  firesymbio show DEC-001
+  firesymbio show loja DEC-002 --format json`,
 }

@@ -24,8 +24,8 @@ func TestPerCommandHelpAndBilingualLangSupport(t *testing.T) {
 		t.Fatalf("unexpected PT-BR main help: %s", ptHelp.stdout)
 	}
 
-	// Individual command --help works for all 5 primary commands in EN and pt-BR.
-	for _, cmd := range []string{"init", "decide", "context", "alias", "check"} {
+	// Individual command --help works for all 7 primary commands in EN and pt-BR.
+	for _, cmd := range []string{"init", "decide", "context", "list", "show", "alias", "check"} {
 		rEn := runCLI(goBin, nil, home, base, cmd, "--help")
 		if rEn.code != 0 || !strings.Contains(rEn.stdout, "Usage: firesymbio "+cmd) {
 			t.Fatalf("missing EN help for %s: %s", cmd, rEn.stdout)
