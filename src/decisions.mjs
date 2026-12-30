@@ -63,7 +63,7 @@ function findReplacementTarget(decisions, replaceId) {
 export async function initProject(id, folder) {
   const safeId = validateId(id);
   const realRoot = await resolveProjectDir(folder);
-  assertStoreOutside(realRoot);
+  await assertStoreOutside(realRoot);
   const info = await scanRoot(realRoot);
   const record = {
     version: 2,

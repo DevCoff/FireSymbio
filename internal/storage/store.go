@@ -63,12 +63,35 @@ func ProjectPath(id string) (string, error) {
 	return filepath.Join(root, "projects", safeID+".json"), nil
 }
 
+func canonicalizePath(target string) string {
+	clean := filepath.Clean(target)
+	if resolved, err := filepath.EvalSymlinks(clean); err == nil {
+		return resolved
+	}
+	suffix := []string{}
+	cursor := clean
+	for {
+		parent := filepath.Dir(cursor)
+		if parent == cursor {
+			return clean
+		}
+		suffix = append([]string{filepath.Base(cursor)}, suffix...)
+		cursor = parent
+		if resolved, err := filepath.EvalSymlinks(cursor); err == nil {
+			parts := append([]string{resolved}, suffix...)
+			return filepath.Join(parts...)
+		}
+	}
+}
+
 func AssertStoreOutside(realProjectRoot string) error {
 	storeRoot, err := GetStoreRoot()
 	if err != nil {
 		return err
 	}
-	if security.IsWithinRoot(realProjectRoot, storeRoot, true) {
+	canonicalStore := canonicalizePath(storeRoot)
+	if security.IsWithinRoot(realProjectRoot, canonicalStore, true) ||
+		security.IsWithinRoot(realProjectRoot, storeRoot, true) {
 		return fmt.Errorf("Storage directory must be outside the analyzed project folder.")
 	}
 	return nil

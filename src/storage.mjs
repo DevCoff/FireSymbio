@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
-import { access, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { access, mkdir, readFile, realpath, unlink, writeFile } from 'node:fs/promises';
+import { basename, dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
 import { renameWithRetry, withFileLock } from './lock.mjs';
@@ -20,9 +20,27 @@ export function projectPath(id) {
   return join(getStoreRoot(), 'projects', `${validateId(id)}.json`);
 }
 
-export function assertStoreOutside(realProjectRoot) {
+async function canonicalizePath(target) {
+  let cursor = resolve(target);
+  const suffix = [];
+  while (true) {
+    try {
+      const real = await realpath(cursor);
+      return join(real, ...suffix);
+    } catch {
+      const parent = dirname(cursor);
+      if (parent === cursor) return resolve(target);
+      suffix.unshift(basename(cursor));
+      cursor = parent;
+    }
+  }
+}
+
+export async function assertStoreOutside(realProjectRoot) {
   const storeRoot = getStoreRoot();
-  if (isWithinRoot(realProjectRoot, storeRoot, true)) {
+  const canonicalStore = await canonicalizePath(storeRoot);
+  if (isWithinRoot(realProjectRoot, canonicalStore, true)
+    || isWithinRoot(realProjectRoot, storeRoot, true)) {
     throw new Error('Storage directory must be outside the analyzed project folder.');
   }
 }
