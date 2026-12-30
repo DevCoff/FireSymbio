@@ -59,6 +59,8 @@ test('rejects malicious traversal, reserved IDs, duplicates and undeclared delet
       ['delete-traversal.json', makeValidProtocol({ domains: { demo: { ...makeValidProtocol().domains.demo, deleteAfterSeed: ['../../sentinel.txt'] } } })],
       ['delete-undeclared.json', makeValidProtocol({ domains: { demo: { ...makeValidProtocol().domains.demo, deleteAfterSeed: ['src/other.js'] } } })],
       ['dup-task.json', makeValidProtocol({ tasks: [makeValidProtocol().tasks[0], makeValidProtocol().tasks[0]] })],
+      ['bad-maxchars-low.json', makeValidProtocol({ tasks: [{ ...makeValidProtocol().tasks[0], maxChars: 50 }] })],
+      ['bad-maxchars-str.json', makeValidProtocol({ tasks: [{ ...makeValidProtocol().tasks[0], maxChars: '200' }] })],
       ['bad-schema.json', { protocolVersion: 123, domains: {}, tasks: [] }],
     ];
     for (const [name, payload] of badCases) {
@@ -106,6 +108,17 @@ test('measures Unicode code points uniformly across baselines and FireSymbio out
     assert.ok(row.baselineChars.fullHistory > 0);
     assert.ok(row.baselineChars.manualMd > 0);
     assert.deepEqual(row.firesymbio.selectedIds, ['DEC-001']);
+    assert.equal(row.maxChars, 1500);
+    assert.equal(row.firesymbio.status, 'complete');
+
+    // Per-task tight budget (maxChars: 200) is honored and bounded.
+    const budgetedPath = join(scratch, 'budgeted-protocol.json');
+    const budgeted = makeValidProtocol({ tasks: [{ ...proto.tasks[0], maxChars: 200 }] });
+    writeFileSync(budgetedPath, JSON.stringify(budgeted));
+    const budOut = runProtocolEvaluation(budgetedPath, false);
+    assert.equal(budOut.tasks[0].maxChars, 200);
+    assert.ok(budOut.tasks[0].firesymbio.chars <= 200);
+    assert.deepEqual(budOut.tasks[0].firesymbio.selectedIds, ['DEC-001']);
 
     // Verify JS formatter never cuts emoji surrogate pairs in headers.
     const rendered = renderContextResult({

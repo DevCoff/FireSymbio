@@ -138,6 +138,11 @@ export function validateProtocol(protocol) {
     if (typeof t.expectBrokenRef !== 'boolean') {
       throw new Error(`Invalid protocol: expectBrokenRef must be boolean on ${t.id}.`);
     }
+    if (t.maxChars !== undefined) {
+      if (!Number.isInteger(t.maxChars) || t.maxChars < 120 || t.maxChars > 50000) {
+        throw new Error(`Invalid protocol: maxChars must be integer 120..50000 on ${t.id}.`);
+      }
+    }
   }
 }
 

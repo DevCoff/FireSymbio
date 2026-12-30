@@ -1,4 +1,4 @@
-﻿{
+{
   "protocolVersion": "1.0.0",
   "dataset": "docs/evidence/independent-protocol.json",
   "goVersion": "go1.27.5",
@@ -17,8 +17,8 @@
       "precision": 1,
       "recall": 1,
       "f1": 1,
-      "avgMicros": 139.5,
-      "allocBytes": 509464
+      "avgMicros": 102.375,
+      "allocBytes": 509320
     },
     {
       "strategy": "B_LexicalProd",
@@ -32,8 +32,8 @@
       "precision": 0.9523809523809523,
       "recall": 1,
       "f1": 0.975609756097561,
-      "avgMicros": 132.0625,
-      "allocBytes": 398840
+      "avgMicros": 170.625,
+      "allocBytes": 581880
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -47,8 +47,8 @@
       "precision": 0.95,
       "recall": 0.95,
       "f1": 0.9500000000000001,
-      "avgMicros": 130.1875,
-      "allocBytes": 743352
+      "avgMicros": 112.875,
+      "allocBytes": 743336
     },
     {
       "strategy": "A_Frozen436",
@@ -62,8 +62,8 @@
       "precision": 0.8333333333333334,
       "recall": 0.625,
       "f1": 0.7142857142857143,
-      "avgMicros": 134.875,
-      "allocBytes": 268512
+      "avgMicros": 151.375,
+      "allocBytes": 268496
     },
     {
       "strategy": "B_LexicalProd",
@@ -77,8 +77,8 @@
       "precision": 1,
       "recall": 0.5,
       "f1": 0.6666666666666666,
-      "avgMicros": 132,
-      "allocBytes": 204456
+      "avgMicros": 150.5,
+      "allocBytes": 293008
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -92,7 +92,7 @@
       "precision": 1,
       "recall": 0.5,
       "f1": 0.6666666666666666,
-      "avgMicros": 132,
+      "avgMicros": 139.125,
       "allocBytes": 361456
     },
     {
@@ -107,8 +107,8 @@
       "precision": 0.9615384615384616,
       "recall": 0.8928571428571429,
       "f1": 0.9259259259259259,
-      "avgMicros": 86.375,
-      "allocBytes": 739088
+      "avgMicros": 92.20833333333333,
+      "allocBytes": 738944
     },
     {
       "strategy": "B_LexicalProd",
@@ -122,8 +122,8 @@
       "precision": 0.96,
       "recall": 0.8571428571428571,
       "f1": 0.9056603773584904,
-      "avgMicros": 87.75,
-      "allocBytes": 564440
+      "avgMicros": 104,
+      "allocBytes": 798960
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -137,7 +137,7 @@
       "precision": 0.9583333333333334,
       "recall": 0.8214285714285714,
       "f1": 0.8846153846153847,
-      "avgMicros": 139.5,
+      "avgMicros": 115.54166666666667,
       "allocBytes": 1104792
     },
     {
@@ -145,30 +145,30 @@
       "split": "public",
       "budget": 260,
       "tasks": 16,
-      "exact": 14,
-      "tp": 17,
+      "exact": 15,
+      "tp": 19,
       "fp": 0,
-      "fn": 3,
+      "fn": 1,
       "precision": 1,
-      "recall": 0.85,
-      "f1": 0.9189189189189189,
-      "avgMicros": 103.9375,
-      "allocBytes": 611416
+      "recall": 0.95,
+      "f1": 0.9743589743589743,
+      "avgMicros": 102.6875,
+      "allocBytes": 622952
     },
     {
       "strategy": "B_LexicalProd",
       "split": "public",
       "budget": 260,
       "tasks": 16,
-      "exact": 13,
-      "tp": 17,
+      "exact": 14,
+      "tp": 19,
       "fp": 1,
-      "fn": 3,
-      "precision": 0.9444444444444444,
-      "recall": 0.85,
-      "f1": 0.8947368421052632,
-      "avgMicros": 133.125,
-      "allocBytes": 510280
+      "fn": 1,
+      "precision": 0.95,
+      "recall": 0.95,
+      "f1": 0.9500000000000001,
+      "avgMicros": 138.25,
+      "allocBytes": 667664
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -176,14 +176,14 @@
       "budget": 260,
       "tasks": 16,
       "exact": 13,
-      "tp": 17,
+      "tp": 18,
       "fp": 1,
-      "fn": 3,
-      "precision": 0.9444444444444444,
-      "recall": 0.85,
-      "f1": 0.8947368421052632,
-      "avgMicros": 168.6875,
-      "allocBytes": 841760
+      "fn": 2,
+      "precision": 0.9473684210526315,
+      "recall": 0.9,
+      "f1": 0.9230769230769231,
+      "avgMicros": 101.6875,
+      "allocBytes": 852368
     },
     {
       "strategy": "A_Frozen436",
@@ -197,8 +197,8 @@
       "precision": 0.8333333333333334,
       "recall": 0.625,
       "f1": 0.7142857142857143,
-      "avgMicros": 134.25,
-      "allocBytes": 306048
+      "avgMicros": 140.75,
+      "allocBytes": 304696
     },
     {
       "strategy": "B_LexicalProd",
@@ -212,8 +212,8 @@
       "precision": 1,
       "recall": 0.5,
       "f1": 0.6666666666666666,
-      "avgMicros": 130.625,
-      "allocBytes": 198560
+      "avgMicros": 117.125,
+      "allocBytes": 286488
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -227,38 +227,38 @@
       "precision": 1,
       "recall": 0.5,
       "f1": 0.6666666666666666,
-      "avgMicros": 131.125,
-      "allocBytes": 389648
+      "avgMicros": 157,
+      "allocBytes": 389560
     },
     {
       "strategy": "A_Frozen436",
       "split": "all",
       "budget": 260,
       "tasks": 24,
-      "exact": 19,
-      "tp": 22,
+      "exact": 20,
+      "tp": 24,
       "fp": 1,
-      "fn": 6,
-      "precision": 0.9565217391304348,
-      "recall": 0.7857142857142857,
-      "f1": 0.8627450980392156,
-      "avgMicros": 109.5,
-      "allocBytes": 875712
+      "fn": 4,
+      "precision": 0.96,
+      "recall": 0.8571428571428571,
+      "f1": 0.9056603773584904,
+      "avgMicros": 113.625,
+      "allocBytes": 886968
     },
     {
       "strategy": "B_LexicalProd",
       "split": "all",
       "budget": 260,
       "tasks": 24,
-      "exact": 18,
-      "tp": 21,
+      "exact": 19,
+      "tp": 23,
       "fp": 1,
-      "fn": 7,
-      "precision": 0.9545454545454546,
-      "recall": 0.75,
-      "f1": 0.84,
-      "avgMicros": 108.29166666666667,
-      "allocBytes": 705232
+      "fn": 5,
+      "precision": 0.9583333333333334,
+      "recall": 0.8214285714285714,
+      "f1": 0.8846153846153847,
+      "avgMicros": 115.125,
+      "allocBytes": 988104
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -266,14 +266,14 @@
       "budget": 260,
       "tasks": 24,
       "exact": 18,
-      "tp": 21,
+      "tp": 22,
       "fp": 1,
-      "fn": 7,
-      "precision": 0.9545454545454546,
-      "recall": 0.75,
-      "f1": 0.84,
-      "avgMicros": 131.41666666666666,
-      "allocBytes": 1229088
+      "fn": 6,
+      "precision": 0.9565217391304348,
+      "recall": 0.7857142857142857,
+      "f1": 0.8627450980392156,
+      "avgMicros": 137.70833333333334,
+      "allocBytes": 1239592
     },
     {
       "strategy": "A_Frozen436",
@@ -287,8 +287,8 @@
       "precision": 1,
       "recall": 1,
       "f1": 1,
-      "avgMicros": 102.25,
-      "allocBytes": 635272
+      "avgMicros": 103.625,
+      "allocBytes": 635952
     },
     {
       "strategy": "B_LexicalProd",
@@ -302,8 +302,8 @@
       "precision": 0.9523809523809523,
       "recall": 1,
       "f1": 0.975609756097561,
-      "avgMicros": 128.75,
-      "allocBytes": 496784
+      "avgMicros": 119.25,
+      "allocBytes": 717672
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -317,8 +317,8 @@
       "precision": 0.95,
       "recall": 0.95,
       "f1": 0.9500000000000001,
-      "avgMicros": 129.5625,
-      "allocBytes": 851080
+      "avgMicros": 131.8125,
+      "allocBytes": 851336
     },
     {
       "strategy": "A_Frozen436",
@@ -332,8 +332,8 @@
       "precision": 0.8333333333333334,
       "recall": 0.625,
       "f1": 0.7142857142857143,
-      "avgMicros": 135.625,
-      "allocBytes": 301688
+      "avgMicros": 140.625,
+      "allocBytes": 301720
     },
     {
       "strategy": "B_LexicalProd",
@@ -347,8 +347,8 @@
       "precision": 1,
       "recall": 0.5,
       "f1": 0.6666666666666666,
-      "avgMicros": 64.875,
-      "allocBytes": 189560
+      "avgMicros": 138.875,
+      "allocBytes": 315496
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -362,8 +362,8 @@
       "precision": 1,
       "recall": 0.5,
       "f1": 0.6666666666666666,
-      "avgMicros": 131.625,
-      "allocBytes": 381552
+      "avgMicros": 138.625,
+      "allocBytes": 381896
     },
     {
       "strategy": "A_Frozen436",
@@ -377,8 +377,8 @@
       "precision": 0.9615384615384616,
       "recall": 0.8928571428571429,
       "f1": 0.9259259259259259,
-      "avgMicros": 87.70833333333333,
-      "allocBytes": 896472
+      "avgMicros": 93.29166666666667,
+      "allocBytes": 896648
     },
     {
       "strategy": "B_LexicalProd",
@@ -392,8 +392,8 @@
       "precision": 0.96,
       "recall": 0.8571428571428571,
       "f1": 0.9056603773584904,
-      "avgMicros": 109.125,
-      "allocBytes": 720312
+      "avgMicros": 119.91666666666667,
+      "allocBytes": 992160
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -407,8 +407,8 @@
       "precision": 0.9583333333333334,
       "recall": 0.8214285714285714,
       "f1": 0.8846153846153847,
-      "avgMicros": 136.70833333333334,
-      "allocBytes": 1230816
+      "avgMicros": 111.70833333333333,
+      "allocBytes": 1230536
     },
     {
       "strategy": "A_Frozen436",
@@ -422,8 +422,8 @@
       "precision": 1,
       "recall": 1,
       "f1": 1,
-      "avgMicros": 103.8125,
-      "allocBytes": 599216
+      "avgMicros": 100.625,
+      "allocBytes": 599360
     },
     {
       "strategy": "B_LexicalProd",
@@ -437,8 +437,8 @@
       "precision": 0.9523809523809523,
       "recall": 1,
       "f1": 0.975609756097561,
-      "avgMicros": 97.8125,
-      "allocBytes": 496824
+      "avgMicros": 97.625,
+      "allocBytes": 642560
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -452,8 +452,8 @@
       "precision": 0.95,
       "recall": 0.95,
       "f1": 0.9500000000000001,
-      "avgMicros": 134.8125,
-      "allocBytes": 825624
+      "avgMicros": 95.0625,
+      "allocBytes": 825344
     },
     {
       "strategy": "A_Frozen436",
@@ -467,8 +467,8 @@
       "precision": 0.8333333333333334,
       "recall": 0.625,
       "f1": 0.7142857142857143,
-      "avgMicros": 70.25,
-      "allocBytes": 296224
+      "avgMicros": 190.625,
+      "allocBytes": 296256
     },
     {
       "strategy": "B_LexicalProd",
@@ -482,8 +482,8 @@
       "precision": 1,
       "recall": 0.5,
       "f1": 0.6666666666666666,
-      "avgMicros": 64.75,
-      "allocBytes": 226944
+      "avgMicros": 0,
+      "allocBytes": 315496
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -497,7 +497,7 @@
       "precision": 1,
       "recall": 0.5,
       "f1": 0.6666666666666666,
-      "avgMicros": 140,
+      "avgMicros": 0,
       "allocBytes": 381896
     },
     {
@@ -512,8 +512,8 @@
       "precision": 0.9615384615384616,
       "recall": 0.8928571428571429,
       "f1": 0.9259259259259259,
-      "avgMicros": 114.125,
-      "allocBytes": 854416
+      "avgMicros": 0,
+      "allocBytes": 854248
     },
     {
       "strategy": "B_LexicalProd",
@@ -527,8 +527,8 @@
       "precision": 0.96,
       "recall": 0.8571428571428571,
       "f1": 0.9056603773584904,
-      "avgMicros": 129.29166666666666,
-      "allocBytes": 682776
+      "avgMicros": 289.6666666666667,
+      "allocBytes": 917048
     },
     {
       "strategy": "C_BM25_Experimental",
@@ -542,8 +542,8 @@
       "precision": 0.9583333333333334,
       "recall": 0.8214285714285714,
       "f1": 0.8846153846153847,
-      "avgMicros": 150.41666666666666,
-      "allocBytes": 1204840
+      "avgMicros": 0,
+      "allocBytes": 1205632
     }
   ]
 }

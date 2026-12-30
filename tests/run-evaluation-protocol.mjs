@@ -109,6 +109,7 @@ function summarizeSplit(rows) {
     s.omitted += r.firesymbio.omitted;
     s.brokenExpected += r.expectBrokenRef ? 1 : 0;
     s.brokenFlagged += r.expectBrokenRef && r.firesymbio.brokenRefFlagged ? 1 : 0;
+    s.budgetOmissions += r.firesymbio.omittedIds.length;
     s.chars.readmeAgents += r.baselineChars.readmeAgents;
     s.chars.fullHistory += r.baselineChars.fullHistory;
     s.chars.manualMd += r.baselineChars.manualMd;
@@ -116,7 +117,7 @@ function summarizeSplit(rows) {
     return s;
   }, {
     tasks: rows.length, recovered: 0, expected: 0, irrelevant: 0, omitted: 0,
-    brokenExpected: 0, brokenFlagged: 0,
+    brokenExpected: 0, brokenFlagged: 0, budgetOmissions: 0,
     chars: { readmeAgents: 0, fullHistory: 0, manualMd: 0, firesymbio: 0 },
   });
   const returned = acc.recovered + acc.irrelevant;
@@ -144,12 +145,13 @@ export function runProtocolEvaluation(protocolPath, includeBlind) {
     const rows = tasks.map((task) => {
       const dom = protocol.domains[task.domain];
       const baseText = baselines[task.domain];
-      const res = runCmd(runner, home, domainsRoot, ['context', dom.id, task.prompt, '--max-chars', '1500', '--format', 'json']);
+      const maxChars = task.maxChars ?? 1500;
+      const res = runCmd(runner, home, domainsRoot, ['context', dom.id, task.prompt, '--max-chars', String(maxChars), '--format', 'json']);
       if (res.status !== 0) throw new Error(`Context failed on ${task.id}: ${res.stderr}`);
       const parsed = JSON.parse(res.stdout);
       return {
         id: task.id, split: task.split, domain: task.domain, category: task.category,
-        prompt: task.prompt, expectBrokenRef: task.expectBrokenRef,
+        prompt: task.prompt, maxChars, expectBrokenRef: task.expectBrokenRef,
         baselineChars: {
           noContext: runeLength(baseText.noContext),
           readmeAgents: runeLength(baseText.readmeAgents),
@@ -158,7 +160,9 @@ export function runProtocolEvaluation(protocolPath, includeBlind) {
         },
         firesymbio: {
           ...scoreSelected(parsed.selectedIds, task.expected),
+          status: parsed.status,
           selectedIds: parsed.selectedIds,
+          omittedIds: parsed.omittedIds || [],
           brokenRefFlagged: parsed.brokenRefIds.length > 0,
           chars: parsed.charCount,
         },
