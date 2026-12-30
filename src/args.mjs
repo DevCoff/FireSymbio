@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import { parseArgs } from 'node:util';
 
 export const HELP_TEXT = `FireSymbio PoC (01A) | node firesymbio.mjs <command>

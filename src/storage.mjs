@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import { access, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';

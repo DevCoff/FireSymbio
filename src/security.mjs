@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import { lstat, realpath } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve } from 'node:path';
 

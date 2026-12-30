@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import { sanitizeInlineText } from './security.mjs';
 import { updateProject } from './storage.mjs';
 

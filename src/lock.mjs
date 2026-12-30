@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import { mkdir, rename, unlink, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 

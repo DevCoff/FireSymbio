@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 ﻿# Measures Node.js vs Go using the SAME Windows OS kernel process memory counters
 # (PeakWorkingSetSize / PeakPagefileUsage via psapi.dll!GetProcessMemoryInfo)
 # and explicitly separates cold run #1 from warm runs (median & p95).

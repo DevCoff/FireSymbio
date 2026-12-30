@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 package i18n
 
 const mainHelpEN = `FireSymbio CLI (experimental Go core) | firesymbio <command> [options]

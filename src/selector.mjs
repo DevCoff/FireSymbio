@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import { detectSuspiciousText, sanitizeInlineText } from './security.mjs';
 import { resolveProjectDir } from './project.mjs';
 import { inspectDecisionRefs } from './decisions.mjs';

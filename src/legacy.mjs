@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import { scanRoot } from './project.mjs';
 import { readLegacy, saveLegacy } from './storage.mjs';
 

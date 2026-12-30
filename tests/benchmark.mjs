@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MPL-2.0
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

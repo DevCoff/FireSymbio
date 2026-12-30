@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: MPL-2.0
 import { setProjectAlias } from './src/aliases.mjs';
 import { HELP_TEXT, parseCliArgs, validatePocOptions } from './src/args.mjs';
 import { addDecision, checkProject, formatCheckReport, initProject } from './src/decisions.mjs';
