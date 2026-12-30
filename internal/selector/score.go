@@ -48,15 +48,19 @@ func buildSupersededChains(list []storage.Decision) map[string][]storage.Decisio
 	return chains
 }
 
-func matchTags(tags []string, taskFolded string, taskTokens map[string]struct{}, aliasTokens map[string]string) ([]string, map[string]struct{}, int) {
+func matchTags(tags []string, taskFolded string, q QuerySignals, aliasTokens map[string]string, corroborated bool) ([]string, map[string]struct{}, int) {
 	matchedTags := []string{}
 	matchedAliases := map[string]struct{}{}
 	score := 0
 	for _, tag := range tags {
 		foldedTag := security.FoldText(tag)
 		tagStem := StemToken(foldedTag)
-		_, direct := taskTokens[tagStem]
-		if direct || (strings.Contains(foldedTag, " ") && strings.Contains(taskFolded, foldedTag)) {
+		_, direct := q.Tokens[tagStem]
+		_, upperHit := q.UpperTerms[foldedTag]
+		_, rawHit := q.RawTerms[foldedTag]
+		soleHit := q.SoleTerm != "" && q.SoleTerm == foldedTag
+		phraseHit := strings.Contains(foldedTag, " ") && strings.Contains(taskFolded, foldedTag)
+		if direct || phraseHit || upperHit || soleHit || (corroborated && rawHit) {
 			matchedTags = append(matchedTags, tag)
 			score += 5
 		} else if origin, viaAlias := aliasTokens[tagStem]; viaAlias {
@@ -121,12 +125,12 @@ func scoreSupersededBridge(oldList []storage.Decision, taskTokens, activeMatched
 	return score, out
 }
 
-func scoreDecision(dec storage.Decision, replaced []storage.Decision, taskFolded string, taskTokens map[string]struct{}, aliasTokens map[string]string) scoreBreakdown {
-	matchedTags, matchedAliases, score := matchTags(dec.Tags, taskFolded, taskTokens, aliasTokens)
+func scoreDecision(dec storage.Decision, replaced []storage.Decision, taskFolded string, q QuerySignals, aliasTokens map[string]string) scoreBreakdown {
 	summary := Tokenize(dec.Decision)
 	why := Tokenize(dec.Why)
 	refs := Tokenize(RefBasenames(dec.Refs))
-	directScore, matchedTerms := scoreDirectTerms(taskTokens, summary, why, refs)
+	directScore, matchedTerms := scoreDirectTerms(q.Tokens, summary, why, refs)
+	matchedTags, matchedAliases, score := matchTags(dec.Tags, taskFolded, q, aliasTokens, directScore > 0)
 	score += directScore
 
 	activeMatched := map[string]struct{}{}
@@ -144,7 +148,7 @@ func scoreDecision(dec storage.Decision, replaced []storage.Decision, taskFolded
 			matchedAliases[origin+"->"+aliasTerm] = struct{}{}
 		}
 	}
-	bridgeScore, bridgedIDs := scoreSupersededBridge(replaced, taskTokens, activeMatched)
+	bridgeScore, bridgedIDs := scoreSupersededBridge(replaced, q.Tokens, activeMatched)
 	score += bridgeScore
 
 	aliasList := make([]string, 0, len(matchedAliases))

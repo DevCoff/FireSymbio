@@ -65,6 +65,70 @@ func StemToken(token string) string {
 	return token
 }
 
+// QuerySignals holds raw terms, uppercase technical acronyms/symbols, and sole-term fallback
+// so explicit technical tags (e.g. LOS, IT, C, R) survive stopword filtering without causing noise.
+type QuerySignals struct {
+	Tokens     map[string]struct{}
+	RawTerms   map[string]struct{}
+	UpperTerms map[string]struct{}
+	SoleTerm   string
+}
+
+var taskVerbs = map[string]struct{}{
+	"validar": {}, "corrigir": {}, "ajustar": {}, "revisar": {}, "manter": {},
+	"evitar": {}, "atualizar": {}, "alterar": {}, "criar": {}, "usar": {},
+	"verificar": {}, "configurar": {}, "garantir": {}, "aplicar": {}, "definir": {},
+	"fix": {}, "adjust": {}, "update": {}, "check": {}, "review": {}, "keep": {},
+	"use": {}, "add": {}, "validate": {}, "configure": {}, "change": {}, "ensure": {},
+	"make": {}, "handle": {}, "avoid": {}, "regra": {}, "regras": {}, "rule": {}, "rules": {},
+}
+
+func isAllUpperLetters(word string) bool {
+	hasLetter := false
+	for _, r := range word {
+		if unicode.IsLetter(r) {
+			hasLetter = true
+			if !unicode.IsUpper(r) {
+				return false
+			}
+		}
+	}
+	return hasLetter
+}
+
+// ExtractQuerySignals extracts filtered tokens plus raw/uppercase signals for explicit tag matching.
+func ExtractQuerySignals(rawTask string) QuerySignals {
+	parts := strings.FieldsFunc(rawTask, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+	})
+	rawTerms := make(map[string]struct{}, len(parts))
+	upperTerms := map[string]struct{}{}
+	nonVerb := []string{}
+	for _, p := range parts {
+		f := security.FoldText(p)
+		if f == "" {
+			continue
+		}
+		rawTerms[f] = struct{}{}
+		if isAllUpperLetters(p) {
+			upperTerms[f] = struct{}{}
+		}
+		if _, isVerb := taskVerbs[f]; !isVerb {
+			nonVerb = append(nonVerb, f)
+		}
+	}
+	sole := ""
+	if len(nonVerb) == 1 {
+		sole = nonVerb[0]
+	}
+	return QuerySignals{
+		Tokens:     Tokenize(rawTask),
+		RawTerms:   rawTerms,
+		UpperTerms: upperTerms,
+		SoleTerm:   sole,
+	}
+}
+
 // Tokenize folds text using Unicode letters/numbers (supports non-Latin scripts) and removes stopwords.
 func Tokenize(text string) map[string]struct{} {
 	folded := security.FoldText(text)

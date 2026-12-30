@@ -204,3 +204,47 @@ func TestBudgetStatusDifferentiationAndTightRecovery(t *testing.T) {
 		}
 	}
 }
+
+func TestExplicitTechnicalTagsAndAcronymsWithoutStopwordNoise(t *testing.T) {
+	rec := storage.ProjectRecord{
+		Version: 2, ID: "acronyms", RootPath: t.TempDir(),
+		Decisions: []storage.Decision{
+			{ID: "DEC-001", Decision: "Compute line-of-sight on hex grid", Why: "Deterministic vision", Tags: []string{"los", "vision"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-002", Decision: "Avoid CGO in stdlib binaries", Why: "Portability", Tags: []string{"go"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-003", Decision: "Free buffers cleanly in native module", Why: "Safety", Tags: []string{"c"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-004", Decision: "Pin CRAN packages for stats job", Why: "Reproducibility", Tags: []string{"r"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-005", Decision: "Keep offline prompts vendor-neutral", Why: "Independence", Tags: []string{"ai"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-006", Decision: "Route helpdesk tickets through triage", Why: "SLA", Tags: []string{"it"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-007", Decision: "Lock settlement rates at quote time", Why: "Audit", Tags: []string{"fx"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-008", Decision: "Use parameterized queries only", Why: "Injection safety", Tags: []string{"sql", "api"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-009", Decision: "Rotate signing keys every 24h", Why: "Security", Tags: []string{"jwt", "ttl"}, Refs: []string{}, Status: "active"},
+			{ID: "DEC-010", Decision: "Cap worker batch memory at 8GB", Why: "Stability", Tags: []string{"gpu"}, Refs: []string{}, Status: "active"},
+		},
+	}
+	wantHits := []struct{ query, wantID string }{
+		{"Check LOS occlusion", "DEC-001"},
+		{"los", "DEC-001"},
+		{"Optimize Go runtime", "DEC-002"},
+		{"Audit C pointer lifecycle", "DEC-003"},
+		{"Verify R regression script", "DEC-004"},
+		{"Check AI integration boundary", "DEC-005"},
+		{"Escalate IT ticket workflow", "DEC-006"},
+		{"Review FX settlement quote", "DEC-007"},
+		{"Inspect SQL query and API handler", "DEC-008"},
+		{"Verify JWT token TTL expiry", "DEC-009"},
+		{"Inspect GPU worker allocation", "DEC-010"},
+	}
+	for _, tc := range wantHits {
+		sel := EvaluateRecord(rec, "", tc.query, true)
+		if len(sel.Candidates) == 0 || sel.Candidates[0].Decision.ID != tc.wantID {
+			t.Fatalf("query %q: want top %s, got %+v", tc.query, tc.wantID, sel.Candidates)
+		}
+	}
+	// Ordinary Spanish/English sentences containing "los" or "it" must NOT false-positive.
+	for _, noise := range []string{"Revisar los precios del catalogo", "Keep it simple in production"} {
+		sel := EvaluateRecord(rec, "", noise, true)
+		if len(sel.Candidates) != 0 {
+			t.Fatalf("noise query %q produced unexpected matches: %+v", noise, sel.Candidates)
+		}
+	}
+}

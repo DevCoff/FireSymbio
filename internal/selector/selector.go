@@ -52,7 +52,7 @@ func sortCandidates(candidates []Candidate) {
 	})
 }
 
-func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded string, taskTokens map[string]struct{}, aliasTokens map[string]string, checkRefs bool) (int, []Candidate) {
+func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded string, q QuerySignals, aliasTokens map[string]string, checkRefs bool) (int, []Candidate) {
 	chains := buildSupersededChains(rec.Decisions)
 	candidates := []Candidate{}
 	activeCount := 0
@@ -61,7 +61,7 @@ func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded str
 			continue
 		}
 		activeCount++
-		sb := scoreDecision(dec, chains[dec.ID], taskFolded, taskTokens, aliasTokens)
+		sb := scoreDecision(dec, chains[dec.ID], taskFolded, q, aliasTokens)
 		if sb.score < minRelevanceScore {
 			continue
 		}
@@ -89,12 +89,12 @@ func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded str
 // EvaluateRecord scores an in-memory project record deterministically; when realRoot is empty, ref disk checks are skipped.
 func EvaluateRecord(rec storage.ProjectRecord, realRoot, rawTask string, useAliases bool) SelectionResult {
 	task := security.SanitizeInlineText(rawTask)
-	taskTokens := Tokenize(task)
+	q := ExtractQuerySignals(task)
 	aliasTokens := map[string]string{}
 	if useAliases {
-		aliasTokens = ExpandWithAliases(taskTokens, rec.Aliases)
+		aliasTokens = ExpandWithAliases(q.Tokens, rec.Aliases)
 	}
-	activeCount, candidates := evaluateActiveDecisions(rec, realRoot, security.FoldText(task), taskTokens, aliasTokens, realRoot != "")
+	activeCount, candidates := evaluateActiveDecisions(rec, realRoot, security.FoldText(task), q, aliasTokens, realRoot != "")
 	return SelectionResult{
 		ID: rec.ID, Task: task, ActiveCount: activeCount,
 		SupersededCount: len(rec.Decisions) - activeCount, Candidates: candidates,
@@ -121,12 +121,12 @@ func SelectContext(id, rawTask string, useAliases bool) (SelectionResult, error)
 		return SelectionResult{}, err
 	}
 	realRoot, _ := project.ResolveProjectDir(rec.RootPath)
-	taskTokens := Tokenize(task)
+	q := ExtractQuerySignals(task)
 	aliasTokens := map[string]string{}
 	if useAliases {
-		aliasTokens = ExpandWithAliases(taskTokens, rec.Aliases)
+		aliasTokens = ExpandWithAliases(q.Tokens, rec.Aliases)
 	}
-	activeCount, candidates := evaluateActiveDecisions(rec, realRoot, security.FoldText(task), taskTokens, aliasTokens, true)
+	activeCount, candidates := evaluateActiveDecisions(rec, realRoot, security.FoldText(task), q, aliasTokens, true)
 	return SelectionResult{
 		ID: rec.ID, Task: task, ActiveCount: activeCount,
 		SupersededCount: len(rec.Decisions) - activeCount, Candidates: candidates,
