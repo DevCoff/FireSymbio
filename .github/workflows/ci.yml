@@ -18,7 +18,7 @@ jobs:
   native-test:
     name: Native test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -50,16 +50,24 @@ jobs:
           fi
 
       - name: Run go vet
+        timeout-minutes: 5
         run: go vet ./...
 
-      - name: Run Go tests (equivalence, adaptive budget, security, v1/v2)
-        run: go test -v ./...
+      - name: Run native Go unit tests (no Node.js required)
+        timeout-minutes: 5
+        run: go test -v ./cmd/... ./internal/...
+
+      - name: Run Go equivalence and integration tests
+        timeout-minutes: 5
+        run: go test -v ./tests/equivalence/...
 
       - name: Run Go race detector (Linux and macOS)
         if: runner.os != 'Windows'
+        timeout-minutes: 5
         run: go test -race ./...
 
       - name: Run Node.js reference test suite
+        timeout-minutes: 5
         run: node --test tests/legacy.test.mjs tests/poc-flow.test.mjs tests/poc-security.test.mjs tests/poc-reliability.test.mjs tests/poc-relevance.test.mjs
 
   cross-compile-check:
