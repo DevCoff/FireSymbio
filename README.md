@@ -110,6 +110,7 @@ This is a reviewable summary of a registered v2 project. It cannot restore a pro
 - [Go Maintainer Starter Guide](docs/go-guide.md)
 - [Safe Manual Testing Guide](docs/manual-testing.md)
 - [Experiment FS-001: Context Selection and Reduction](docs/experiments/FS-001-context-selection.md)
+- [FS-002 context handoff pilot](docs/experiments/FS-002-handoff.md)
 - [Independent Evaluation & Evidence Package](docs/evaluation.md)
 - [Next-Stages Proposal](docs/roadmap-next-stages.md)
 - [Agent & Contributor Rules](AGENTS.md)
