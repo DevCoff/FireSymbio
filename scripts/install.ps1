@@ -28,13 +28,28 @@ function Add-PathEntry([string]$CurrentPath, [string]$Dir) {
   return ($updated -join ';'), $true
 }
 
+function Get-Sha256Hex([string]$Path) {
+  $sha = [System.Security.Cryptography.SHA256]::Create()
+  try {
+    $stream = [System.IO.File]::OpenRead($Path)
+    try {
+      $bytes = $sha.ComputeHash($stream)
+    } finally {
+      $stream.Dispose()
+    }
+    return ([System.BitConverter]::ToString($bytes) -replace '-', '').ToLowerInvariant()
+  } finally {
+    $sha.Dispose()
+  }
+}
+
 function Assert-SafeTarget([string]$ExePath, [string]$MarkerPath) {
   if (-not (Test-Path -LiteralPath $ExePath)) { return }
   if (-not (Test-Path -LiteralPath $MarkerPath)) {
     throw "Refusing to overwrite unknown executable at '$ExePath' (missing .firesymbio-managed marker)."
   }
-  $expected = (Get-Content -LiteralPath $MarkerPath -Raw).Trim()
-  $actual = "sha256=" + (Get-FileHash -Algorithm SHA256 -LiteralPath $ExePath).Hash.ToLowerInvariant()
+  $expected = [System.IO.File]::ReadAllText($MarkerPath, [System.Text.Encoding]::UTF8).Trim()
+  $actual = "sha256=" + (Get-Sha256Hex -Path $ExePath)
   if ($expected -ne $actual) {
     throw "Refusing to overwrite modified or unknown executable at '$ExePath' (hash mismatch)."
   }
@@ -68,7 +83,7 @@ try {
   if (Test-Path -LiteralPath $tempExe) { Remove-Item -LiteralPath $tempExe -Force -ErrorAction SilentlyContinue }
 }
 
-$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $exeTarget).Hash.ToLowerInvariant()
+$hash = Get-Sha256Hex -Path $exeTarget
 [System.IO.File]::WriteAllText($markerPath, "sha256=$hash`n", (New-Object System.Text.UTF8Encoding($false)))
 
 $pathStatus = "skipped"

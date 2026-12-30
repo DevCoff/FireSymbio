@@ -23,6 +23,21 @@ function Remove-PathEntry([string]$CurrentPath, [string]$Dir) {
   return ($kept -join ';'), $removed
 }
 
+function Get-Sha256Hex([string]$Path) {
+  $sha = [System.Security.Cryptography.SHA256]::Create()
+  try {
+    $stream = [System.IO.File]::OpenRead($Path)
+    try {
+      $bytes = $sha.ComputeHash($stream)
+    } finally {
+      $stream.Dispose()
+    }
+    return ([System.BitConverter]::ToString($bytes) -replace '-', '').ToLowerInvariant()
+  } finally {
+    $sha.Dispose()
+  }
+}
+
 $exeTarget = Join-Path $InstallDir "firesymbio.exe"
 $markerPath = Join-Path $InstallDir ".firesymbio-managed"
 
@@ -30,8 +45,8 @@ if (Test-Path -LiteralPath $exeTarget) {
   if (-not (Test-Path -LiteralPath $markerPath)) {
     throw "Refusing to remove unknown executable at '$exeTarget' (missing .firesymbio-managed marker)."
   }
-  $expected = (Get-Content -LiteralPath $markerPath -Raw).Trim()
-  $actual = "sha256=" + (Get-FileHash -Algorithm SHA256 -LiteralPath $exeTarget).Hash.ToLowerInvariant()
+  $expected = [System.IO.File]::ReadAllText($markerPath, [System.Text.Encoding]::UTF8).Trim()
+  $actual = "sha256=" + (Get-Sha256Hex -Path $exeTarget)
   if ($expected -ne $actual) {
     throw "Refusing to remove modified or unknown executable at '$exeTarget' (hash mismatch)."
   }
