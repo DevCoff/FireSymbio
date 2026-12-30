@@ -120,13 +120,13 @@ Two independent evaluations audited commit `436f032` before Stage 01F–01G fixe
 
 ### 6.1 What Is Independently Reproducible vs. Restricted
 
-- **100% reproducible from this repository:** Reference implementations and parameters for **A** (`436f032` frozen), **B** (production `internal/selector`), and **C** (experimental stdlib Okapi BM25, strictly excluded from `cmd/firesymbio`) live in `tests/experiments/ir_compare/`. Reproduce on the authorized 24-task in-repo regression dataset with:
+- **100% reproducible from this repository (A / B / C / D):** Reference implementations and parameters for **A** (`A_Frozen436` — original `436f032`), **B** (`B_Frozen01F` — frozen Stage 01F lexical), **C** (`C_BM25_Experimental` — experimental stdlib Okapi BM25), and **D** (`D_CurrentProd` — current production `internal/selector`) live in `tests/experiments/ir_compare/` (historical A/B and experimental C are never linked into `cmd/firesymbio`). Reproduce on the authorized 24-task in-repo regression dataset (including `lexical`, `per_task`, `fixed_260`, `fixed_500`, `fixed_1500` budgets, `protocolSha256`, `commit`, and `parameters`) with:
   ```bash
   go run ./tests/experiments/ir_compare --protocol docs/evidence/independent-protocol.json
-  go run ./tests/experiments/ir_compare --json
+  go run ./tests/experiments/ir_compare --protocol docs/evidence/independent-protocol.json --json
   ```
-  Sanitized raw output: [raw-ir-abc-author.json](evidence/raw-ir-abc-author.json) (`all` 24 tasks at `budget=1500` / unbounded lexical: **A** `21/24` F1 `0.926`; **B** `20/24` F1 `0.906` due to approved `--replaces` on `T07`; **C** `19/24` F1 `0.885`).
-- **Not reproducible from this repository alone (redistribution restriction):** `FS-IND-01` (third-party external ZIP) and `FS-WIN-IND` (ephemeral local evaluation scratch) are **not redistributed** to respect authorship/licensing and avoid self-benchmark inflation. The aggregated 63-task Stage 01F summary (**A** F1 `0.813`, **B** F1 `0.884` with `-35%` allocs, **C** F1 `0.889`) can only be reproduced in full by reviewers holding those original external protocol files.
+  Sanitized raw output (UTF-8 without BOM): [raw-ir-abc-author.json](evidence/raw-ir-abc-author.json) (`all` 24 tasks at `lexical` / `per_task`: **A** `21/24` F1 `0.926`; **B** `20/24` F1 `0.906`; **C** `19/24` F1 `0.885`; **D** `20/24` F1 `0.906`).
+- **Not reproducible from this repository alone (redistribution / availability restrictions):** `FS-IND-01` (third-party external ZIP), `FS-WIN-IND` and `FS-IND-03` (local evaluation artifacts) are **not redistributed** to respect authorship/licensing and avoid self-benchmark inflation. External 50-task (`59f05cae...`) and 30-task (`8e59030f...`) protocols cited in Stage 01H were not attached locally and therefore could not be executed in this environment (documented without blocking experimental integration).
 
 ### 6.2 Metric Reconciliation & Methodological Corrections
 

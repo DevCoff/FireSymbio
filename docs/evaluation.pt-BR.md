@@ -120,13 +120,13 @@ Duas avaliações independentes auditaram o commit `436f032` antes das correçõ
 
 ### 6.1 O que É Reproduzível no Repositório vs. Restrito
 
-- **100% reproduzível a partir deste repositório:** Implementações de referência e parâmetros de **A** (`436f032` congelado), **B** (`internal/selector` de produção) e **C** (Okapi BM25 experimental em stdlib, estritamente excluído de `cmd/firesymbio`) estão em `tests/experiments/ir_compare/`. Reproduza sobre as 24 tarefas autorizadas do repositório com:
+- **100% reproduzível a partir deste repositório (A / B / C / D):** Implementações de referência e parâmetros de **A** (`A_Frozen436` — original `436f032`), **B** (`B_Frozen01F` — lexical congelado da Etapa 01F), **C** (`C_BM25_Experimental` — Okapi BM25 experimental em stdlib) e **D** (`D_CurrentProd` — produção atual em `internal/selector`) estão em `tests/experiments/ir_compare/` (A/B históricos e C experimental nunca são linkados em `cmd/firesymbio`). Reproduza nas 24 tarefas autorizadas do repositório (incluindo `lexical`, `per_task`, `fixed_260`, `fixed_500`, `fixed_1500`, `protocolSha256`, `commit` e `parameters`) com:
   ```bash
   go run ./tests/experiments/ir_compare --protocol docs/evidence/independent-protocol.json
-  go run ./tests/experiments/ir_compare --json
+  go run ./tests/experiments/ir_compare --protocol docs/evidence/independent-protocol.json --json
   ```
-  Evidência bruta sanitizada: [raw-ir-abc-author.json](evidence/raw-ir-abc-author.json) (`all` 24 tarefas em `budget=1500` / lexical sem limite: **A** `21/24` F1 `0,926`; **B** `20/24` F1 `0,906` devido ao `--replaces` aprovado em `T07`; **C** `19/24` F1 `0,885`).
-- **Não reproduzível apenas com este repositório (restrição de redistribuição):** `FS-IND-01` (ZIP externo de terceiros) e `FS-WIN-IND` (artefato local efêmero de avaliação) **não são redistribuídos** para respeitar autoria/licenciamento e evitar inflação de auto-benchmark. O agregado de 63 tarefas da Etapa 01F (**A** F1 `0,813`, **B** F1 `0,884` com `-35%` alocações, **C** F1 `0,889`) só é integralmente reproduzível por quem possuir os arquivos externos originais.
+  Evidência bruta sanitizada (UTF-8 sem BOM): [raw-ir-abc-author.json](evidence/raw-ir-abc-author.json) (`all` 24 tarefas em `lexical` / `per_task`: **A** `21/24` F1 `0,926`; **B** `20/24` F1 `0,906`; **C** `19/24` F1 `0,885`; **D** `20/24` F1 `0,906`).
+- **Não reproduzível apenas com este repositório (restrição de redistribuição / disponibilidade):** `FS-IND-01` (ZIP externo de terceiros), `FS-WIN-IND` e `FS-IND-03` (artefatos locais de avaliação) **não são redistribuídos** para respeitar autoria/licenciamento e evitar inflação de auto-benchmark. Os protocolos externos de 50 tarefas (`59f05cae...`) e 30 tarefas (`8e59030f...`) citados na Etapa 01H não estavam disponíveis localmente e não puderam ser executados neste ambiente (ausência documentada sem bloquear a integração experimental).
 
 ### 6.2 Reconciliação de Métricas e Correções Metodológicas
 
