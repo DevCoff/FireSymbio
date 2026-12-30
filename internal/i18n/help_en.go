@@ -55,7 +55,7 @@ Select active decisions matching the task by normalized terms, tags and project 
 Automatically adapts to compact output when --max-chars is tight, without cutting decisions mid-way.
 
 Options:
-  --max-chars <N>      Maximum character budget (default: 1500, minimum: 120)
+  --max-chars <N>      Maximum Unicode code points of output payload, excluding trailing stdout newline (default: 1500, minimum: 120)
   --compact            Force compact output format
   --no-aliases         Disable project-local alias expansion
   --format text|json   Output format (default: text; JSON schema stays English-keyed)

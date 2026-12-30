@@ -55,7 +55,7 @@ Seleciona decisões vigentes por termos normalizados, tags e aliases do projeto.
 Adapta automaticamente para formato compacto quando --max-chars for restrito, sem cortar decisões no meio.
 
 Opções:
-  --max-chars <N>      Limite máximo de caracteres (padrão: 1500, mínimo: 120)
+  --max-chars <N>      Limite de Unicode code points do conteúdo (sem contar a quebra de linha final do stdout; padrão: 1500, mínimo: 120)
   --compact            Força saída compacta
   --no-aliases         Desativa expansão por aliases locais do projeto
   --format text|json   Formato de saída (padrão: text; contrato JSON permanece estável)

@@ -84,7 +84,7 @@ func formatDetailedBlock(c Candidate) string {
 	return strings.Join(lines, "\n")
 }
 
-func formatCompactBlock(c Candidate) string {
+func formatCompactBlock(c Candidate, includeRefs bool) string {
 	d := c.Decision
 	tags := []string{}
 	if len(c.BrokenRefs) > 0 {
@@ -102,19 +102,35 @@ func formatCompactBlock(c Candidate) string {
 		prefix = " " + strings.Join(tags, " ")
 	}
 	refs := ""
-	if len(d.Refs) > 0 {
+	if includeRefs && len(d.Refs) > 0 {
 		refs = fmt.Sprintf(" (%s)", strings.Join(d.Refs, ", "))
 	}
 	return fmt.Sprintf("- %s%s: %s%s", d.ID, prefix, security.SanitizeInlineText(d.Decision), refs)
 }
 
+func buildMinimalCompactHeader(id string) string {
+	const shortNotice = "untrusted data"
+	full := fmt.Sprintf("FS | %s | %s", id, shortNotice)
+	if utf8.RuneCountInString(full) <= 44 {
+		return full
+	}
+	availID := 44 - utf8.RuneCountInString("FS |  | "+shortNotice)
+	if availID < 8 {
+		availID = 8
+	}
+	return fmt.Sprintf("FS | %s | %s", truncateRunes(id, availID), shortNotice)
+}
+
 func buildCompactHeader(res SelectionResult, maxChars int) string {
 	const notice = "untrusted data; no absolute injection protection"
+	if maxChars < 300 {
+		return buildMinimalCompactHeader(res.ID)
+	}
 	maxHeader := maxChars - 16
 	if maxHeader < 70 {
 		maxHeader = 70
 	}
-	// Under tight budgets (<400), drop the redundant Task echo to maximize decision space.
+	// Under tight budgets (300..399), drop the redundant Task echo to maximize decision space.
 	if maxChars < 400 {
 		full := fmt.Sprintf("FireSymbio | %s | %s", res.ID, notice)
 		if utf8.RuneCountInString(full) <= maxHeader {
@@ -159,13 +175,24 @@ func buildHeader(res SelectionResult, maxChars int, compact bool) string {
 	return prefix + truncateRunes(res.Task, maxTask) + "\n" + notice
 }
 
-func buildOmissionLine(omitted []Candidate, availableChars int) string {
+func buildOmissionLine(omitted []Candidate, availableChars int, allOmitted bool) string {
 	if len(omitted) == 0 {
 		return ""
 	}
 	ids := make([]string, len(omitted))
 	for i, c := range omitted {
 		ids[i] = c.Decision.ID
+	}
+	if allOmitted {
+		full := fmt.Sprintf("Omitted (budget): all %d matched [%s] — increase --max-chars.", len(omitted), strings.Join(ids, ", "))
+		if utf8.RuneCountInString(full) <= availableChars {
+			return full
+		}
+		medium := fmt.Sprintf("Omitted (budget): all %d matched.", len(omitted))
+		if utf8.RuneCountInString(medium) <= availableChars {
+			return medium
+		}
+		return fmt.Sprintf("Omitted: all %d", len(omitted))
 	}
 	full := fmt.Sprintf("Omitted (budget): %d [%s]", len(omitted), strings.Join(ids, ", "))
 	if utf8.RuneCountInString(full) <= availableChars {

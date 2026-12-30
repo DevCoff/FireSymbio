@@ -147,3 +147,60 @@ func TestReplacesChainHistoricalAttributionAndApprovedProductBehavior(t *testing
 		t.Fatalf("expected explicit History line on approved product test:\n%s", ecomOut.Text)
 	}
 }
+
+func TestBudgetStatusDifferentiationAndTightRecovery(t *testing.T) {
+	cands := []Candidate{
+		{
+			Decision: storage.Decision{
+				ID: "DEC-001", Decision: "Require Ed25519 signature verification before OTA firmware boot",
+				Why: "Prevent tampered images", Refs: []string{"firmware/ota/signature_verifier.rs"}, Status: "active",
+			},
+			Score: 10, MatchedTags: []string{"ota"},
+		},
+		{
+			Decision: storage.Decision{
+				ID: "DEC-002", Decision: "Keep WAL flush interval at 50ms for durable meter checkpoints",
+				Why: "Bound data loss", Refs: []string{"storage/wal/checkpoint.go"}, Status: "active",
+			},
+			Score: 8, MatchedTags: []string{"wal"},
+		},
+	}
+	res := SelectionResult{ID: "gridops", Task: "Check OTA boot and WAL", ActiveCount: 2, Candidates: cands}
+
+	// 1) no_match vs omitted_by_budget vs partial vs complete.
+	noMatch := RenderContextResult(SelectionResult{ID: "gridops", Task: "unrelated", ActiveCount: 2}, 200, false)
+	if noMatch.Status != "no_match" || !strings.Contains(noMatch.Text, "No matching active decisions") {
+		t.Fatalf("expected no_match status, got %q: %s", noMatch.Status, noMatch.Text)
+	}
+	huge := SelectionResult{
+		ID: "gridops", Task: "x", ActiveCount: 1,
+		Candidates: []Candidate{{Decision: storage.Decision{ID: "DEC-009", Decision: strings.Repeat("Long rule text ", 12), Status: "active"}, Score: 5}},
+	}
+	allOmit := RenderContextResult(huge, 120, false)
+	if allOmit.Status != "omitted_by_budget" || !strings.Contains(allOmit.Text, "Omitted") || !strings.Contains(allOmit.Text, "all") {
+		t.Fatalf("expected omitted_by_budget status, got %q: %s", allOmit.Status, allOmit.Text)
+	}
+
+	// 2) At 120 chars, at least 1 real 63-char decision now fits by shrinking header and dropping ref first.
+	r120 := RenderContextResult(res, 120, false)
+	if len(r120.Selected) != 1 || r120.Status != "partial" || utf8.RuneCountInString(r120.Text) > 120 {
+		t.Fatalf("expected 1/2 partial at 120 chars, got selected=%d status=%s len=%d:\n%s",
+			len(r120.Selected), r120.Status, utf8.RuneCountInString(r120.Text), r120.Text)
+	}
+	// 3) At 200 chars, both decisions fit cleanly (complete!).
+	r200 := RenderContextResult(res, 200, false)
+	if len(r200.Selected) != 2 || r200.Status != "complete" || utf8.RuneCountInString(r200.Text) > 200 {
+		t.Fatalf("expected 2/2 complete at 200 chars, got selected=%d status=%s len=%d:\n%s",
+			len(r200.Selected), r200.Status, utf8.RuneCountInString(r200.Text), r200.Text)
+	}
+	// 4) Strict compliance across all required budget points: 120..1500.
+	for _, limit := range []int{120, 150, 200, 260, 300, 500, 1000, 1500} {
+		out := RenderContextResult(res, limit, false)
+		if utf8.RuneCountInString(out.Text) > limit {
+			t.Fatalf("limit %d exceeded: %d runes", limit, utf8.RuneCountInString(out.Text))
+		}
+		if !strings.Contains(strings.ToLower(out.Text), "untrusted") {
+			t.Fatalf("missing safety notice at limit %d", limit)
+		}
+	}
+}

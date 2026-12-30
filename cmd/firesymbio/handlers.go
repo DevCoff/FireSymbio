@@ -27,6 +27,7 @@ func marshalPrettyJSON(v any) (string, error) {
 type contextJSONOutput struct {
 	ID               string   `json:"id"`
 	Task             string   `json:"task"`
+	Status           string   `json:"status"`
 	MaxChars         int      `json:"maxChars"`
 	Compact          bool     `json:"compact"`
 	RequestedCompact bool     `json:"requestedCompact"`
@@ -118,7 +119,7 @@ func formatContextJSON(res selector.SelectionResult, rendered selector.RenderedC
 		omittedIDs = append(omittedIDs, c.Decision.ID)
 	}
 	payload := contextJSONOutput{
-		ID: res.ID, Task: res.Task, MaxChars: maxChars,
+		ID: res.ID, Task: res.Task, Status: rendered.Status, MaxChars: maxChars,
 		Compact: rendered.EffectiveCompact, RequestedCompact: compact, AdaptedCompact: rendered.AdaptedCompact,
 		LegacyV1Only: res.LegacyV1Only, SelectedIDs: selectedIDs, OmittedIDs: omittedIDs,
 		BrokenRefIDs: brokenIDs, CharCount: utf8.RuneCountInString(rendered.Text), Output: rendered.Text,
