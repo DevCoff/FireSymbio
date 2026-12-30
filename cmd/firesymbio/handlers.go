@@ -1,0 +1,144 @@
+package main
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/DevCoff/FireSymbio/internal/decisions"
+	"github.com/DevCoff/FireSymbio/internal/selector"
+)
+
+type contextJSONOutput struct {
+	ID           string   `json:"id"`
+	Task         string   `json:"task"`
+	MaxChars     int      `json:"maxChars"`
+	Compact      bool     `json:"compact"`
+	LegacyV1Only bool     `json:"legacyV1Only"`
+	SelectedIDs  []string `json:"selectedIds"`
+	OmittedIDs   []string `json:"omittedIds"`
+	BrokenRefIDs []string `json:"brokenRefIds"`
+	CharCount    int      `json:"charCount"`
+	Output       string   `json:"output"`
+}
+
+func runInit(p parsedArgs) (string, int, error) {
+	if len(p.positionals) != 3 || p.positionals[1] == "" || p.positionals[2] == "" {
+		return "", 1, fmt.Errorf("Usage: firesymbio init <id> <dir>")
+	}
+	rec, err := decisions.InitProject(p.positionals[1], p.positionals[2])
+	if err != nil {
+		return "", 1, err
+	}
+	signals := "none"
+	if len(rec.Signals) > 0 {
+		signals = strings.Join(rec.Signals, ", ")
+	}
+	guides := "none"
+	if len(rec.Guides) > 0 {
+		guides = strings.Join(rec.Guides, ", ")
+	}
+	out := fmt.Sprintf("Initialized project %q -> %s\nRoot signals: %s | Guides: %s",
+		rec.ID, rec.RootPath, signals, guides)
+	return out, 0, nil
+}
+
+func runDecide(p parsedArgs) (string, int, error) {
+	if len(p.positionals) != 3 || p.positionals[1] == "" || p.positionals[2] == "" {
+		return "", 1, fmt.Errorf("Usage: firesymbio decide <id> \"<decision>\" --why \"<reason>\"")
+	}
+	res, err := decisions.AddDecision(p.positionals[1], p.positionals[2], decisions.AddOptions{
+		Why:      p.strings["why"],
+		Tags:     p.strings["tags"],
+		Refs:     p.refs,
+		Replaces: p.strings["replaces"],
+	})
+	if err != nil {
+		return "", 1, err
+	}
+	note := ""
+	if res.Entry.Replaces != nil {
+		note = fmt.Sprintf(" (replaces %s)", *res.Entry.Replaces)
+	}
+	lines := []string{fmt.Sprintf("Recorded %s%s in %q.", res.Entry.ID, note, p.positionals[1])}
+	if len(res.MissingRefs) > 0 {
+		lines = append(lines, "Warning: referenced path(s) currently missing: "+strings.Join(res.MissingRefs, ", "))
+	}
+	return strings.Join(lines, "\n"), 0, nil
+}
+
+func runContext(p parsedArgs) (string, int, error) {
+	if len(p.positionals) != 3 || p.positionals[1] == "" || p.positionals[2] == "" {
+		return "", 1, fmt.Errorf("Usage: firesymbio context <id> \"<task>\" [--max-chars 1500]")
+	}
+	maxChars, err := selector.ParseMaxChars(p.strings["max-chars"], 1500)
+	if err != nil {
+		return "", 1, err
+	}
+	compact := p.bools["compact"]
+	useAliases := !p.bools["no-aliases"]
+	res, err := selector.SelectContext(p.positionals[1], p.positionals[2], useAliases)
+	if err != nil {
+		return "", 1, err
+	}
+	rendered := selector.RenderContextResult(res, maxChars, compact)
+	if p.strings["format"] == "json" {
+		return formatContextJSON(res, rendered, maxChars, compact)
+	}
+	return rendered.Text, 0, nil
+}
+
+func formatContextJSON(res selector.SelectionResult, rendered selector.RenderedContext, maxChars int, compact bool) (string, int, error) {
+	selectedIDs := make([]string, 0, len(rendered.Selected))
+	brokenIDs := []string{}
+	for _, c := range rendered.Selected {
+		selectedIDs = append(selectedIDs, c.Decision.ID)
+		if len(c.BrokenRefs) > 0 {
+			brokenIDs = append(brokenIDs, c.Decision.ID)
+		}
+	}
+	omittedIDs := make([]string, 0, len(rendered.Omitted))
+	for _, c := range rendered.Omitted {
+		omittedIDs = append(omittedIDs, c.Decision.ID)
+	}
+	payload := contextJSONOutput{
+		ID: res.ID, Task: res.Task, MaxChars: maxChars, Compact: compact,
+		LegacyV1Only: res.LegacyV1Only, SelectedIDs: selectedIDs, OmittedIDs: omittedIDs,
+		BrokenRefIDs: brokenIDs, CharCount: utf8.RuneCountInString(rendered.Text), Output: rendered.Text,
+	}
+	b, err := json.MarshalIndent(payload, "", "  ")
+	if err != nil {
+		return "", 1, err
+	}
+	return string(b), 0, nil
+}
+
+func runAlias(p parsedArgs) (string, int, error) {
+	if len(p.positionals) != 4 || p.positionals[1] == "" || p.positionals[2] == "" || p.positionals[3] == "" {
+		return "", 1, fmt.Errorf("Usage: firesymbio alias <id> <term> \"<alias1,alias2>\"")
+	}
+	term, targets, err := decisions.SetProjectAlias(p.positionals[1], p.positionals[2], p.positionals[3])
+	if err != nil {
+		return "", 1, err
+	}
+	return fmt.Sprintf("Saved alias %q -> [%s] in %q.", term, strings.Join(targets, ", "), p.positionals[1]), 0, nil
+}
+
+func runCheck(p parsedArgs) (string, int, error) {
+	if len(p.positionals) != 2 || p.positionals[1] == "" {
+		return "", 1, fmt.Errorf("Usage: firesymbio check <id>")
+	}
+	report, err := decisions.CheckProject(p.positionals[1])
+	if err != nil {
+		return "", 1, err
+	}
+	if p.strings["format"] == "json" {
+		b, err := json.MarshalIndent(report, "", "  ")
+		if err != nil {
+			return "", 1, err
+		}
+		return string(b), report.ExitCode, nil
+	}
+	return decisions.FormatCheckReport(report), report.ExitCode, nil
+}
