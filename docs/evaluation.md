@@ -6,7 +6,7 @@ This document provides an impartial, reproducible evidence package so an indepen
 
 ## 1. Environment, Tool Versions, and Tested Commit
 
-- **Initial baseline commit:** `0bd9bf9` (evaluated externally at `436f032`, updated in Stage 01F through `1346985` on branch `feature/initial-go-cli`, Draft PR `#78`)
+- **Initial baseline commit:** `0bd9bf9` (evaluated externally at `436f032`, refined through Stages 01F–01G on branch `feature/initial-go-cli`, Draft PR `#78`)
 - **Workstation OS / Arch:** Windows x64 (`windows/amd64`)
 - **Go:** `go1.27.5 windows/amd64` (`CGO_ENABLED=0`, zero external dependencies)
 - **Node.js (temporary equivalence reference):** `v24.22.3` (zero external dependencies)
@@ -111,29 +111,27 @@ An honest evaluator should expect **manual Markdown to beat FireSymbio** in thes
 6. **Cold-start variance on Windows:** Measured cold run #1 of a newly built Go `.exe` took ~208–221 ms locally (vs. ~24–37 ms warm).
 7. **Windows race detector:** `go test -race` requires CGO + `gcc`, so race detection runs natively on Linux and macOS in CI, not on CGO-free Windows environments.
 
-## 6. Stage 01F: External Reviews, IR Strategy Comparison & Methodology Fixes
+## 6. Stages 01F–01G: External Reviews, Reproducible A/B/C Comparison & Reconciliation
 
-Two independent evaluations audited commit `436f032` before Stage 01F fixes (external protocol files are not redistributed in this repository to respect third-party authorship/licensing):
+Two independent evaluations audited commit `436f032` before Stage 01F–01G fixes:
 
-- **Windows independent protocol (`FS-WIN-IND`, 20 tasks, SHA-256 `DCDB1FA2...0FEE82D`):** Exposed EN/ES stopword noise, alias directory matches, non-deterministic map iteration, and tight-budget empty outputs (`436f032` baseline: Exact `9/20`, `Prec 0.529`, `Rec 0.783`, `F1 0.632`).
-- **Linux independent protocol (`FS-IND-01`, 21 tasks: 19 scored retrieval + `T17` arg validation `--max-chars 25` + `T18` `check`, SHA-256 `78f632d9...ca882b64`):** Exposed symlinked storage-root escape, symlink-to-`.env` and `.envrc` gaps, 64-char ID overflowing `--max-chars 120` to 140 chars, and 82/18 alias non-determinism over 100 runs (`436f032` retrieval baseline: Exact `16/19`, `Prec 0.900`, `Rec 0.947`, `F1 0.923`).
+- **Windows independent protocol (`FS-WIN-IND`, 20 tasks, SHA-256 `DCDB1FA2...0FEE82D`):** Original `436f032` CLI baseline: Exact `9/20` (`45.0%`), `TP 17`, `FP 16`, `FN 6`, `Prec 0.515`, `Rec 0.739`, `F1 0.607`. Exposed EN/ES stopword noise, alias directory matches, map non-determinism, and tight-budget empty outputs.
+- **Linux independent protocol (`FS-IND-01`, 21 tasks, SHA-256 `78f632d9...ca882b64`):** Original `436f032` summary scored 20 tasks (`T01`–`T17`, `T19`–`T21`): Exact `16/20` (`80.0%`), `TP 18`, `FP 2`, `FN 1`, `Prec 0.900`, `Rec 0.947`, `F1 0.923`. Exposed symlinked store escape, symlink-to-`.env` / `.envrc`, 64-char ID overflowing `--max-chars 120` to 140 chars, and 82/18 alias non-determinism over 100 runs.
 
-### 6.1 Three-Strategy Retrieval Experiment (63 Scored Tasks Total)
+### 6.1 What Is Independently Reproducible vs. Restricted
 
-All three strategies were measured on identical datasets, queries, and criteria (using Go standard library only):
+- **100% reproducible from this repository:** Reference implementations and parameters for **A** (`436f032` frozen), **B** (production `internal/selector`), and **C** (experimental stdlib Okapi BM25, strictly excluded from `cmd/firesymbio`) live in `tests/experiments/ir_compare/`. Reproduce on the authorized 24-task in-repo regression dataset with:
+  ```bash
+  go run ./tests/experiments/ir_compare --protocol docs/evidence/independent-protocol.json
+  go run ./tests/experiments/ir_compare --json
+  ```
+  Sanitized raw output: [raw-ir-abc-author.json](evidence/raw-ir-abc-author.json) (`all` 24 tasks at `budget=1500` / unbounded lexical: **A** `21/24` F1 `0.926`; **B** `20/24` F1 `0.906` due to approved `--replaces` on `T07`; **C** `19/24` F1 `0.885`).
+- **Not reproducible from this repository alone (redistribution restriction):** `FS-IND-01` (third-party external ZIP) and `FS-WIN-IND` (ephemeral local evaluation scratch) are **not redistributed** to respect authorship/licensing and avoid self-benchmark inflation. The aggregated 63-task Stage 01F summary (**A** F1 `0.813`, **B** F1 `0.884` with `-35%` allocs, **C** F1 `0.889`) can only be reproduced in full by reviewers holding those original external protocol files.
 
-| Strategy | Exact (63) | TP | FP | FN | Precision | Recall | F1 | Avg Time | Alloc |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **A — Frozen `436f032`** | 46/63 | 61 | 19 | 9 | 0.762 | 0.871 | 0.813 | 115.9 µs | 2,414 KB |
-| **B — Corrected Lexical (adopted)** | 49/63 | 61 | 7 | 9 | 0.897 | 0.871 | 0.884 | 68.6 µs | 1,573 KB |
-| **C — Experimental Okapi BM25** | 50/63 | 60 | 5 | 10 | 0.923 | 0.857 | 0.889 | 58.5 µs | 2,289 KB |
+### 6.2 Metric Reconciliation & Methodological Corrections
 
-**Decision rationale:** Strategy **B** was adopted over BM25 (**C**). Strategy B delivers ~94% of the F1 improvement (`+0.071` vs. `+0.076`), cuts false positives from 19 to 7, reduces allocations by 35%, keeps transparent integer scoring (`score >= 2`), and avoids BM25's floating-point IDF/cutoff tuning complexity and lower recall (`60` vs. `61` TP, with regressions on short PT corpora such as `rpg`).
-
-### 6.2 Methodological Corrections & Documented Trade-Offs
-
-- **Uniform Unicode counting:** Both Go (`utf8.RuneCountInString`) and Node.js (`[...str].length`) now count Unicode code points identically instead of UTF-16 code units vs. runes.
-- **Retrieval vs. formatting separation:** Unbounded lexical F1 for Strategy B is `0.901` (`TP 64, FP 8, FN 6`); under strict budgets, `budget=1500` achieves `0.901`, `budget=500` achieves `0.906`, `budget=260` achieves `0.859` (`TP 55`), and `budget=120` returns `0` decisions across these datasets because decisions are never cut mid-text after reserving the mandatory safety notice.
-- **Argument validation vs. retrieval:** Cases such as `FS-IND-01` `T17` (`--max-chars 25`, below minimum 120) are classified as CLI argument validation (exit `1`), separate from retrieval recall/precision.
-- **Documented `--replaces` trade-off:** Bridging obsolete decision tokens to their active replacement fixes historical-term queries (`FS-WIN-IND`), but causes `FS-AUTHOR` `T07` (which expected `[]` for a superseded-only term) to surface the active replacement `DEC-002`. Both results are preserved transparently.
-- **Third blind protocol readiness:** External reviewers can run unseen datasets directly via `node tests/run-evaluation-protocol.mjs --protocol <file.json> --include-blind`.
+- **`FS-WIN-IND` (`TP 17` original vs. `TP 18` in Stage 01F A-harness):** On exact `436f032`, task `T12` (`aegisrs`, `--max-chars 260`) returned `0/2` decisions because `436f032`'s old compact header echoed `Task: ...` (`TP 17, FP 16, FN 6`). The Stage 01F in-memory harness paired Strategy A's scoring with the post-`b20db59` compact header, fitting `1/2` decisions (`TP 18, FP 16, FN 5`). Separating unbounded lexical selection from budget presentation resolves this discrepancy.
+- **`FS-IND-01` (`16/20` original vs. `16/19` separated):** Original `16/20` counted `T17` (`--max-chars 25`, below minimum `120`) as a failed retrieval task (`exit 1`). Reclassifying `T17` as CLI argument validation (`exit 1`) and `T18` as `check` (`exit 2`) yields `16/19` (`84.2%`) at `436f032` and `17/19` (`89.5%`, `FP 2→1`) under Strategy B, preserving identical `TP 18, FN 1`.
+- **Uniform Unicode code-point metrics:** Go (`utf8.RuneCountInString`), Node.js formatting (`src/format-context.mjs`), and all `run-evaluation-protocol.mjs` baselines (`readmeAgents`, `fullHistory`, `manualMd`) now count Unicode code points identically (`charMetric: "unicode-code-points"`). Historical `raw-protocol-public.json` counts remain valid because the original dataset is ASCII-only; non-ASCII/emoji datasets now count 1 code point per emoji instead of 2 UTF-16 units.
+- **Approved `--replaces` behavior vs. historical `T07`:** Product decision preserves historical term recovery via `--replaces` chains while never emitting obsolete rules as active and adding an explicit `History:` line in detailed output. Historical `T07` (`expected: []`) is preserved untouched in `independent-protocol.json`; approved behavior and cycle/dangling-ref validation are tested separately in `internal/selector/selector_test.go` and `internal/storage/storage_test.go`.
+- **Hardened external protocol runner:** `run-evaluation-protocol.mjs --protocol <file>` validates schema, IDs, size/quantity limits, path confinement, and symlink/junction checks before any temp write/delete (`tests/protocol-runner.test.mjs`). The next blind evaluation will be run externally by the owner.

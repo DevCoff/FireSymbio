@@ -6,7 +6,7 @@ Este documento reúne evidências reproduzíveis e imparciais para que outra IA 
 
 ## 1. Ambiente, Versões das Ferramentas e Commit Testado
 
-- **Commit base inicial:** `0bd9bf9` (avaliado externamente em `436f032`, atualizado na Etapa 01F até `1346985` na branch `feature/initial-go-cli`, Draft PR `#78`)
+- **Commit base inicial:** `0bd9bf9` (avaliado externamente em `436f032`, refinado nas Etapas 01F–01G na branch `feature/initial-go-cli`, Draft PR `#78`)
 - **Estação de teste (SO / Arquitetura):** Windows x64 (`windows/amd64`)
 - **Go:** `go1.27.5 windows/amd64` (`CGO_ENABLED=0`, zero dependências externas)
 - **Node.js (referência temporária de equivalência):** `v24.22.3` (zero dependências externas)
@@ -111,29 +111,27 @@ Um avaliador independente deve esperar que o **Markdown manual supere o FireSymb
 6. **Primeira execução fria no Windows:** A 1ª execução de um `.exe` Go recém-criado levou ~208–221 ms localmente (vs. ~24–37 ms aquecido).
 7. **Detector `-race` no Windows:** `go test -race` exige CGO + `gcc`; a verificação de data race roda nativamente em Linux e macOS no CI, não em ambientes Windows sem CGO.
 
-## 6. Etapa 01F: Avaliações Externas, Comparação de Recuperação e Correções Metodológicas
+## 6. Etapas 01F–01G: Avaliações Externas, Reprodutibilidade A/B/C e Reconciliação
 
-Duas avaliações independentes auditaram o commit `436f032` antes das correções da Etapa 01F (arquivos de protocolos externos não são redistribuídos neste repositório por respeito à autoria e licenciamento de terceiros):
+Duas avaliações independentes auditaram o commit `436f032` antes das correções das Etapas 01F–01G:
 
-- **Protocolo independente Windows (`FS-WIN-IND`, 20 tarefas, SHA-256 `DCDB1FA2...0FEE82D`):** Expôs ruído de stopwords EN/ES, aliases pontuando diretórios, não determinismo em mapas e saídas vazias em orçamentos curtos (base `436f032`: Exato `9/20`, `Prec 0,529`, `Rec 0,783`, `F1 0,632`).
-- **Protocolo independente Linux (`FS-IND-01`, 21 tarefas: 19 de recuperação + `T17` validação de argumento `--max-chars 25` + `T18` `check`, SHA-256 `78f632d9...ca882b64`):** Expôs escape de escrita via symlink no diretório de armazenamento, aceitação de symlink para `.env` e `.envrc`, estouro de 140 caracteres em orçamento de 120 com ID de 64 caracteres, e não determinismo 82/18 em 100 execuções (base `436f032`: Exato `16/19`, `Prec 0,900`, `Rec 0,947`, `F1 0,923`).
+- **Protocolo independente Windows (`FS-WIN-IND`, 20 tarefas, SHA-256 `DCDB1FA2...0FEE82D`):** Linha de base original na CLI `436f032`: Exato `9/20` (`45,0%`), `TP 17`, `FP 16`, `FN 6`, `Prec 0,515`, `Rec 0,739`, `F1 0,607`. Expôs ruído de stopwords EN/ES, aliases pontuando diretórios, não determinismo em mapas e saídas vazias em orçamentos curtos.
+- **Protocolo independente Linux (`FS-IND-01`, 21 tarefas, SHA-256 `78f632d9...ca882b64`):** Resumo original em `436f032` pontuou 20 tarefas (`T01`–`T17`, `T19`–`T21`): Exato `16/20` (`80,0%`), `TP 18`, `FP 2`, `FN 1`, `Prec 0,900`, `Rec 0,947`, `F1 0,923`. Expôs escape de escrita via symlink no armazenamento, symlink para `.env` / `.envrc`, estouro de 140 chars em `--max-chars 120` com ID de 64 chars e não determinismo 82/18 em 100 execuções.
 
-### 6.1 Experimento de Três Estratégias de Recuperação (63 Tarefas Totais)
+### 6.1 O que É Reproduzível no Repositório vs. Restrito
 
-As três estratégias foram medidas nos mesmos dados, consultas e critérios (apenas biblioteca padrão Go):
+- **100% reproduzível a partir deste repositório:** Implementações de referência e parâmetros de **A** (`436f032` congelado), **B** (`internal/selector` de produção) e **C** (Okapi BM25 experimental em stdlib, estritamente excluído de `cmd/firesymbio`) estão em `tests/experiments/ir_compare/`. Reproduza sobre as 24 tarefas autorizadas do repositório com:
+  ```bash
+  go run ./tests/experiments/ir_compare --protocol docs/evidence/independent-protocol.json
+  go run ./tests/experiments/ir_compare --json
+  ```
+  Evidência bruta sanitizada: [raw-ir-abc-author.json](evidence/raw-ir-abc-author.json) (`all` 24 tarefas em `budget=1500` / lexical sem limite: **A** `21/24` F1 `0,926`; **B** `20/24` F1 `0,906` devido ao `--replaces` aprovado em `T07`; **C** `19/24` F1 `0,885`).
+- **Não reproduzível apenas com este repositório (restrição de redistribuição):** `FS-IND-01` (ZIP externo de terceiros) e `FS-WIN-IND` (artefato local efêmero de avaliação) **não são redistribuídos** para respeitar autoria/licenciamento e evitar inflação de auto-benchmark. O agregado de 63 tarefas da Etapa 01F (**A** F1 `0,813`, **B** F1 `0,884` com `-35%` alocações, **C** F1 `0,889`) só é integralmente reproduzível por quem possuir os arquivos externos originais.
 
-| Estratégia | Exato (63) | TP | FP | FN | Precisão | Recall | F1 | Tempo Médio | Alocação |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **A — Congelada `436f032`** | 46/63 | 61 | 19 | 9 | 0,762 | 0,871 | 0,813 | 115,9 µs | 2.414 KB |
-| **B — Lexical Corrigida (adotada)** | 49/63 | 61 | 7 | 9 | 0,897 | 0,871 | 0,884 | 68,6 µs | 1.573 KB |
-| **C — Okapi BM25 Experimental** | 50/63 | 60 | 5 | 10 | 0,923 | 0,857 | 0,889 | 58,5 µs | 2.289 KB |
+### 6.2 Reconciliação de Métricas e Correções Metodológicas
 
-**Justificativa da escolha:** A estratégia **B** foi adotada em vez de BM25 (**C**). A estratégia B entrega ~94% do ganho de F1 (`+0,071` vs. `+0,076`), reduz falsos positivos de 19 para 7, reduz alocações em 35%, mantém pontuação inteira transparente (`score >= 2`) e evita a complexidade de ajuste de ponto flutuante/IDF/limiar do BM25 e sua queda de recall (`60` vs. `61` TP, com regressões em corpora curtos em PT como `rpg`).
-
-### 6.2 Correções Metodológicas e Limitações Documentadas
-
-- **Contagem Unicode uniforme:** Go (`utf8.RuneCountInString`) e Node.js (`[...str].length`) agora contam pontos de código Unicode igualmente, eliminando divergência entre unidades UTF-16 e runes.
-- **Separação entre recuperação lexical e formatação:** Sem orçamento, o F1 lexical da estratégia B é `0,901` (`TP 64, FP 8, FN 6`); com orçamento estrito, `1500` mantém `0,901`, `500` atinge `0,906`, `260` atinge `0,859` (`TP 55`) e `120` entrega `0` decisões nesses conjuntos porque decisões nunca são cortadas pela metade após reservar o aviso mínimo de segurança.
-- **Validação de argumentos vs. busca:** Casos como `FS-IND-01` `T17` (`--max-chars 25`, abaixo do mínimo 120) são classificados como validação de CLI (exit `1`), separados das métricas de busca.
-- **Compromisso documentado do `--replaces`:** Conectar termos obsoletos à decisão substituta corrige consultas com termos históricos (`FS-WIN-IND`), mas faz `FS-AUTHOR` `T07` (que esperava `[]` para termo substituído) retornar a substituta ativa `DEC-002`. Ambos os resultados ficam registrados sem ocultação.
-- **Preparação para 3º protocolo inédito:** Avaliadores externos podem executar conjuntos desconhecidos diretamente via `node tests/run-evaluation-protocol.mjs --protocol <arquivo.json> --include-blind`.
+- **`FS-WIN-IND` (`TP 17` original vs. `TP 18` no harness A da Etapa 01F):** Na CLI exata `436f032`, `T12` (`aegisrs`, `--max-chars 260`) retornou `0/2` decisões porque o cabeçalho compacto antigo de `436f032` repetia `Task: ...` (`TP 17, FP 16, FN 6`). No harness em memória da Etapa 01F, a Estratégia A usou o cabeçalho compacto pós-`b20db59`, cabendo `1/2` decisão (`TP 18, FP 16, FN 5`). Separar seleção lexical sem limite da formatação por orçamento explica integralmente a diferença.
+- **`FS-IND-01` (`16/20` original vs. `16/19` separado):** O original `16/20` contou `T17` (`--max-chars 25`, abaixo do mínimo `120`) como falha de recuperação (`exit 1`). Separar `T17` como validação de argumento CLI (`exit 1`) e `T18` como `check` (`exit 2`) resulta em `16/19` (`84,2%`) em `436f032` e `17/19` (`89,5%`, `FP 2→1`) com Estratégia B, preservando `TP 18, FN 1`.
+- **Métricas uniformes em Unicode code points:** Go (`utf8.RuneCountInString`), formatação Node.js (`src/format-context.mjs`) e todas as linhas de base de `run-evaluation-protocol.mjs` (`readmeAgents`, `fullHistory`, `manualMd`) contam pontos de código Unicode igualmente (`charMetric: "unicode-code-points"`). Os números históricos de `raw-protocol-public.json` permanecem idênticos por serem ASCII; textos com emojis passam a contar 1 code point por emoji em vez de 2 unidades UTF-16.
+- **Comportamento aprovado de `--replaces` vs. `T07` histórico:** A decisão de produto mantém recuperação por termos históricos via `--replaces` sem jamais exibir regra obsoleta como vigente, adicionando linha `History:` explícita na saída detalhada. `T07` (`expected: []`) permanece intocado em `independent-protocol.json`; o comportamento aprovado e a validação contra ciclos/refs inconsistentes têm testes dedicados em `internal/selector/selector_test.go` e `internal/storage/storage_test.go`.
+- **Executor externo endurecido:** `run-evaluation-protocol.mjs --protocol <arquivo>` valida esquema, IDs, limites de tamanho/quantidade, confinamento de caminhos e links simbólicos/junctions antes de qualquer escrita ou exclusão (`tests/protocol-runner.test.mjs`). A próxima avaliação cega será conduzida externamente pelo proprietário.
