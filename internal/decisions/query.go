@@ -55,6 +55,17 @@ func hasFoldedTag(tags []string, wantFolded string) bool {
 	return false
 }
 
+func sortDecisionsByID(list []storage.Decision) {
+	sort.Slice(list, func(i, j int) bool {
+		ni, ki := decisionOrderKey(list[i].ID)
+		nj, kj := decisionOrderKey(list[j].ID)
+		if ni != nj {
+			return ni < nj
+		}
+		return ki < kj
+	})
+}
+
 // ListDecisions returns deterministically sorted project decisions matching status and tag filters.
 func ListDecisions(id string, opts ListOptions) (ListReport, error) {
 	rec, err := storage.ReadProject(id)
@@ -72,10 +83,7 @@ func ListDecisions(id string, opts ListOptions) (ListReport, error) {
 		if d.Status == "active" {
 			activeCount++
 		}
-		if filter == "active" && d.Status != "active" {
-			continue
-		}
-		if filter == "superseded" && d.Status != "superseded" {
+		if (filter == "active" && d.Status != "active") || (filter == "superseded" && d.Status != "superseded") {
 			continue
 		}
 		if wantTag != "" && !hasFoldedTag(d.Tags, wantTag) {
@@ -83,14 +91,7 @@ func ListDecisions(id string, opts ListOptions) (ListReport, error) {
 		}
 		matched = append(matched, d)
 	}
-	sort.Slice(matched, func(i, j int) bool {
-		ni, ki := decisionOrderKey(matched[i].ID)
-		nj, kj := decisionOrderKey(matched[j].ID)
-		if ni != nj {
-			return ni < nj
-		}
-		return ki < kj
-	})
+	sortDecisionsByID(matched)
 	return ListReport{
 		ID: rec.ID, Filter: filter, Tag: strings.TrimSpace(opts.Tag),
 		TotalCount: len(rec.Decisions), ActiveCount: activeCount,
