@@ -1,0 +1,270 @@
+{
+  "summary": {
+    "withoutAliases": {
+      "recovered": 7,
+      "expected": 12,
+      "irrelevant": 0,
+      "omitted": 5,
+      "precision": 1,
+      "recall": 0.583
+    },
+    "withAliases": {
+      "recovered": 12,
+      "expected": 12,
+      "irrelevant": 0,
+      "omitted": 0,
+      "precision": 1,
+      "recall": 1
+    }
+  },
+  "cases": [
+    {
+      "category": "pt-direto",
+      "task": "Corrigir confirmação do carrinho",
+      "withoutAliases": {
+        "selectedIds": [
+          "DEC-003",
+          "DEC-002"
+        ],
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0
+      },
+      "withAliases": {
+        "selectedIds": [
+          "DEC-003",
+          "DEC-002"
+        ],
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "category": "pt-direto",
+      "task": "Ajustar rodapé da página",
+      "withoutAliases": {
+        "selectedIds": [
+          "DEC-005"
+        ],
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0
+      },
+      "withAliases": {
+        "selectedIds": [
+          "DEC-005"
+        ],
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "category": "en-cross",
+      "task": "Fix cart confirmation",
+      "withoutAliases": {
+        "selectedIds": [],
+        "recovered": 0,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 2
+      },
+      "withAliases": {
+        "selectedIds": [
+          "DEC-003",
+          "DEC-002"
+        ],
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "category": "en-cross",
+      "task": "Adjust footer layout",
+      "withoutAliases": {
+        "selectedIds": [
+          "DEC-005"
+        ],
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0
+      },
+      "withAliases": {
+        "selectedIds": [
+          "DEC-005"
+        ],
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "category": "en-cross",
+      "task": "Update shipping calculation",
+      "withoutAliases": {
+        "selectedIds": [],
+        "recovered": 0,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 1
+      },
+      "withAliases": {
+        "selectedIds": [
+          "DEC-004"
+        ],
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "category": "sinonimo",
+      "task": "Ajustar cesta de compras",
+      "withoutAliases": {
+        "selectedIds": [],
+        "recovered": 0,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 2
+      },
+      "withAliases": {
+        "selectedIds": [
+          "DEC-002",
+          "DEC-003"
+        ],
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "category": "sinonimo",
+      "task": "Alterar entrega do pedido",
+      "withoutAliases": {
+        "selectedIds": [
+          "DEC-004"
+        ],
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0
+      },
+      "withAliases": {
+        "selectedIds": [
+          "DEC-004"
+        ],
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "category": "ambiguidade",
+      "task": "Revisar regra de desconto",
+      "withoutAliases": {
+        "selectedIds": [
+          "DEC-006",
+          "DEC-002"
+        ],
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0
+      },
+      "withAliases": {
+        "selectedIds": [
+          "DEC-006",
+          "DEC-002"
+        ],
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "category": "termo-semelhante",
+      "task": "Validar conta bancária",
+      "withoutAliases": {
+        "selectedIds": [],
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0
+      },
+      "withAliases": {
+        "selectedIds": [],
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "category": "termo-semelhante",
+      "task": "Rodar testes automatizados",
+      "withoutAliases": {
+        "selectedIds": [],
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0
+      },
+      "withAliases": {
+        "selectedIds": [],
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "category": "substituida",
+      "task": "Atualizar estoque inicial",
+      "withoutAliases": {
+        "selectedIds": [],
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0
+      },
+      "withAliases": {
+        "selectedIds": [],
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    },
+    {
+      "category": "sem-match",
+      "task": "Exportar trilha sonora em WAV",
+      "withoutAliases": {
+        "selectedIds": [],
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0
+      },
+      "withAliases": {
+        "selectedIds": [],
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0
+      }
+    }
+  ]
+}

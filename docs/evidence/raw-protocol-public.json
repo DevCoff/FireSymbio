@@ -1,0 +1,425 @@
+{
+  "protocolVersion": "1.0.0",
+  "includeBlind": false,
+  "summary": {
+    "public": {
+      "tasks": 16,
+      "recovered": 20,
+      "expected": 20,
+      "irrelevant": 0,
+      "omitted": 0,
+      "brokenExpected": 3,
+      "brokenFlagged": 3,
+      "chars": {
+        "readmeAgents": 2808,
+        "fullHistory": 15944,
+        "manualMd": 9176,
+        "firesymbio": 7715
+      },
+      "precision": 1,
+      "recall": 1
+    }
+  },
+  "tasks": [
+    {
+      "id": "T01",
+      "split": "public",
+      "domain": "ecom",
+      "category": "pt-direct",
+      "prompt": "Corrigir confirmacao do carrinho",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 181,
+        "fullHistory": 1141,
+        "manualMd": 616
+      },
+      "firesymbio": {
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-003",
+          "DEC-002"
+        ],
+        "brokenRefFlagged": false,
+        "chars": 622
+      }
+    },
+    {
+      "id": "T02",
+      "split": "public",
+      "domain": "ecom",
+      "category": "en-alias",
+      "prompt": "Fix shopping cart confirmation",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 181,
+        "fullHistory": 1141,
+        "manualMd": 616
+      },
+      "firesymbio": {
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-003",
+          "DEC-002"
+        ],
+        "brokenRefFlagged": false,
+        "chars": 638
+      }
+    },
+    {
+      "id": "T03",
+      "split": "public",
+      "domain": "ecom",
+      "category": "synonym",
+      "prompt": "Ajustar cesta de compras",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 181,
+        "fullHistory": 1141,
+        "manualMd": 616
+      },
+      "firesymbio": {
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-002",
+          "DEC-003"
+        ],
+        "brokenRefFlagged": false,
+        "chars": 595
+      }
+    },
+    {
+      "id": "T04",
+      "split": "public",
+      "domain": "ecom",
+      "category": "broken-ref",
+      "prompt": "Atualizar calculo de frete",
+      "expectBrokenRef": true,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 181,
+        "fullHistory": 1141,
+        "manualMd": 616
+      },
+      "firesymbio": {
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-004"
+        ],
+        "brokenRefFlagged": true,
+        "chars": 479
+      }
+    },
+    {
+      "id": "T05",
+      "split": "public",
+      "domain": "ecom",
+      "category": "ambiguity",
+      "prompt": "Revisar regra de desconto",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 181,
+        "fullHistory": 1141,
+        "manualMd": 616
+      },
+      "firesymbio": {
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-006",
+          "DEC-002"
+        ],
+        "brokenRefFlagged": false,
+        "chars": 529
+      }
+    },
+    {
+      "id": "T06",
+      "split": "public",
+      "domain": "ecom",
+      "category": "conflict",
+      "prompt": "Revisar cache de preco",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 181,
+        "fullHistory": 1141,
+        "manualMd": 616
+      },
+      "firesymbio": {
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-008",
+          "DEC-007"
+        ],
+        "brokenRefFlagged": false,
+        "chars": 609
+      }
+    },
+    {
+      "id": "T07",
+      "split": "public",
+      "domain": "ecom",
+      "category": "superseded-only",
+      "prompt": "Alterar regra de estoque inicial",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 181,
+        "fullHistory": 1141,
+        "manualMd": 616
+      },
+      "firesymbio": {
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [],
+        "brokenRefFlagged": false,
+        "chars": 219
+      }
+    },
+    {
+      "id": "T08",
+      "split": "public",
+      "domain": "ecom",
+      "category": "no-match",
+      "prompt": "Exportar trilha sonora em WAV",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 181,
+        "fullHistory": 1141,
+        "manualMd": 616
+      },
+      "firesymbio": {
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [],
+        "brokenRefFlagged": false,
+        "chars": 216
+      }
+    },
+    {
+      "id": "T09",
+      "split": "public",
+      "domain": "rpg",
+      "category": "pt-direct",
+      "prompt": "Corrigir ordem de turnos de combate",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 163,
+        "fullHistory": 701,
+        "manualMd": 407
+      },
+      "firesymbio": {
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-002",
+          "DEC-003"
+        ],
+        "brokenRefFlagged": false,
+        "chars": 621
+      }
+    },
+    {
+      "id": "T10",
+      "split": "public",
+      "domain": "rpg",
+      "category": "en-alias",
+      "prompt": "Fix spell cooldown logic",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 163,
+        "fullHistory": 701,
+        "manualMd": 407
+      },
+      "firesymbio": {
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-003"
+        ],
+        "brokenRefFlagged": false,
+        "chars": 399
+      }
+    },
+    {
+      "id": "T11",
+      "split": "public",
+      "domain": "rpg",
+      "category": "broken-ref",
+      "prompt": "Verificar tabela de loot da masmorra",
+      "expectBrokenRef": true,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 163,
+        "fullHistory": 701,
+        "manualMd": 407
+      },
+      "firesymbio": {
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-004"
+        ],
+        "brokenRefFlagged": true,
+        "chars": 488
+      }
+    },
+    {
+      "id": "T12",
+      "split": "public",
+      "domain": "rpg",
+      "category": "no-match",
+      "prompt": "Configurar faturamento de cartao de credito",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 163,
+        "fullHistory": 701,
+        "manualMd": 407
+      },
+      "firesymbio": {
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [],
+        "brokenRefFlagged": false,
+        "chars": 229
+      }
+    },
+    {
+      "id": "T13",
+      "split": "public",
+      "domain": "cli",
+      "category": "en-alias",
+      "prompt": "Check lockfile concurrency handling",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 177,
+        "fullHistory": 1003,
+        "manualMd": 655
+      },
+      "firesymbio": {
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-002"
+        ],
+        "brokenRefFlagged": false,
+        "chars": 404
+      }
+    },
+    {
+      "id": "T14",
+      "split": "public",
+      "domain": "cli",
+      "category": "conflict",
+      "prompt": "Definir formato de saida da CLI",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 177,
+        "fullHistory": 1003,
+        "manualMd": 655
+      },
+      "firesymbio": {
+        "recovered": 3,
+        "expected": 3,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-004",
+          "DEC-005",
+          "DEC-001"
+        ],
+        "brokenRefFlagged": false,
+        "chars": 927
+      }
+    },
+    {
+      "id": "T15",
+      "split": "public",
+      "domain": "cli",
+      "category": "broken-ref",
+      "prompt": "Revisar migracao de config legada",
+      "expectBrokenRef": true,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 177,
+        "fullHistory": 1003,
+        "manualMd": 655
+      },
+      "firesymbio": {
+        "recovered": 1,
+        "expected": 1,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [
+          "DEC-006"
+        ],
+        "brokenRefFlagged": true,
+        "chars": 520
+      }
+    },
+    {
+      "id": "T16",
+      "split": "public",
+      "domain": "cli",
+      "category": "no-match",
+      "prompt": "Renderizar animacao 3D com shaders",
+      "expectBrokenRef": false,
+      "baselineChars": {
+        "noContext": 0,
+        "readmeAgents": 177,
+        "fullHistory": 1003,
+        "manualMd": 655
+      },
+      "firesymbio": {
+        "recovered": 0,
+        "expected": 0,
+        "irrelevant": 0,
+        "omitted": 0,
+        "selectedIds": [],
+        "brokenRefFlagged": false,
+        "chars": 220
+      }
+    }
+  ]
+}

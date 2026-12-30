@@ -1,0 +1,210 @@
+{
+  "protocolVersion": "1.0.0",
+  "note": "Deterministic synthetic evaluation dataset (24 tasks: 16 public + 8 blind holdout). Do NOT tune the selector to blind holdout tasks.",
+  "domains": {
+    "ecom": {
+      "id": "ecom-demo",
+      "readme": "# Ecom Demo\nSynthetic e-commerce service with cart, checkout, shipping, coupon, and footer modules.\n",
+      "agents": "# AGENTS.md\nKeep changes minimal, preserve tests, never expose .env or secrets.\n",
+      "files": [
+        "src/cart.js",
+        "src/confirm.js",
+        "src/coupon.js",
+        "src/footer.js",
+        "src/pricing.js",
+        "src/shipping.js"
+      ],
+      "deleteAfterSeed": ["src/shipping.js"],
+      "aliases": {
+        "carrinho": ["cesta", "cart"],
+        "rodape": ["footer"],
+        "frete": ["entrega", "shipping"],
+        "confirmacao": ["confirmation"]
+      },
+      "decisions": [
+        {
+          "summary": "Descontar estoque ao adicionar item no carrinho",
+          "why": "Regra inicial posteriormente substituida",
+          "tags": "carrinho,estoque",
+          "ref": "src/cart.js"
+        },
+        {
+          "summary": "Descontar apenas itens confirmados no carrinho",
+          "why": "Preservar adicoes posteriores antes do pagamento",
+          "tags": "carrinho,checkout,desconto",
+          "ref": "src/cart.js",
+          "replaces": "DEC-001"
+        },
+        {
+          "summary": "Processar cada confirmacao de carrinho uma unica vez com chave idempotente",
+          "why": "Evitar cobranca ou baixa duplicada em reenvio",
+          "tags": "carrinho,confirmacao,idempotencia",
+          "ref": "src/confirm.js"
+        },
+        {
+          "summary": "Calcular frete somente no fechamento usando tabela de CEP",
+          "why": "Evitar chamadas lentas durante navegacao",
+          "tags": "frete,checkout",
+          "ref": "src/shipping.js"
+        },
+        {
+          "summary": "Manter rodape estatico sem scripts externos",
+          "why": "Preservar privacidade e desempenho no layout",
+          "tags": "rodape,layout",
+          "ref": "src/footer.js"
+        },
+        {
+          "summary": "Validar desconto de cupom promocional somente no servidor",
+          "why": "Impedir manipulacao de desconto no cliente",
+          "tags": "cupom,desconto,seguranca",
+          "ref": "src/coupon.js"
+        },
+        {
+          "summary": "Manter cache de preco por 15 minutos na vitrine",
+          "why": "Reduzir carga de leitura no catalogo",
+          "tags": "preco,cache,catalogo",
+          "ref": "src/pricing.js"
+        },
+        {
+          "summary": "Recalcular preco em tempo real sem cache antes de fechar pedido",
+          "why": "Evitar divergencia de preco no fechamento (conflito intencional de politica para revisao humana)",
+          "tags": "preco,cache,checkout",
+          "ref": "src/pricing.js"
+        }
+      ]
+    },
+    "rpg": {
+      "id": "rpg-demo",
+      "readme": "# RPG Demo\nSynthetic turn-based RPG engine with combat initiative, spells, loot, and offline saves.\n",
+      "agents": "# AGENTS.md\nKeep combat rules deterministic and offline-only.\n",
+      "files": [
+        "src/turns.go",
+        "src/spells.go",
+        "src/save.go",
+        "data/loot.json"
+      ],
+      "deleteAfterSeed": ["data/loot.json"],
+      "aliases": {
+        "turnos": ["turns", "rodada"],
+        "magia": ["spell", "mana"],
+        "salvamento": ["save", "snapshot"]
+      },
+      "decisions": [
+        {
+          "summary": "Resolver turnos por ordem aleatoria a cada rodada",
+          "why": "Prototipo inicial substituido",
+          "tags": "turnos,combate",
+          "ref": "src/turns.go"
+        },
+        {
+          "summary": "Resolver turnos em ordem fixa de iniciativa sem efeitos retroativos",
+          "why": "Garantir previsibilidade das regras de combate",
+          "tags": "turnos,combate,iniciativa",
+          "ref": "src/turns.go",
+          "replaces": "DEC-001"
+        },
+        {
+          "summary": "Aplicar cooldown de magia por contagem de turnos e nao por relogio real",
+          "why": "Preservar determinismo em pausas e testes",
+          "tags": "magia,cooldown,turnos",
+          "ref": "src/spells.go"
+        },
+        {
+          "summary": "Validar tabela de loot contra seed deterministica ao iniciar masmorra",
+          "why": "Permitir reproducao de partidas",
+          "tags": "loot,masmorra,seed",
+          "ref": "data/loot.json"
+        },
+        {
+          "summary": "Salvar estado da campanha em JSON local sem dependencia de nuvem",
+          "why": "Garantir funcionamento offline completo",
+          "tags": "salvamento,offline,json",
+          "ref": "src/save.go"
+        }
+      ]
+    },
+    "cli": {
+      "id": "cli-demo",
+      "readme": "# CLI Tool Demo\nSynthetic offline developer CLI with lockfiles, exit codes, and path guards.\n",
+      "agents": "# AGENTS.md\nPreserve exit codes 0/1/2, offline operation, and stdlib-first design.\n",
+      "files": [
+        "cmd/tool/main.go",
+        "internal/lock/lock.go",
+        "internal/paths/guard.go",
+        "internal/output/format.go",
+        "internal/config/migrate.go"
+      ],
+      "deleteAfterSeed": ["internal/config/migrate.go"],
+      "aliases": {
+        "saida": ["exit", "output"],
+        "trava": ["lock", "lockfile"],
+        "caminho": ["path", "symlink"]
+      },
+      "decisions": [
+        {
+          "summary": "Retornar exit code 0 para sucesso, 2 para achados de validacao e 1 para erro operacional",
+          "why": "Permitir integracao previsivel em scripts e CI",
+          "tags": "saida,exit-code,cli",
+          "ref": "cmd/tool/main.go"
+        },
+        {
+          "summary": "Nunca remover arquivos de lock automaticamente apenas pela idade",
+          "why": "Evitar corrupcao de escrita concorrente legitima",
+          "tags": "trava,concorrencia,seguranca",
+          "ref": "internal/lock/lock.go"
+        },
+        {
+          "summary": "Bloquear caminhos absolutos, travessia .. e symlinks fora da raiz",
+          "why": "Manter inspecao confinada ao projeto analisado",
+          "tags": "caminho,seguranca,isolamento",
+          "ref": "internal/paths/guard.go"
+        },
+        {
+          "summary": "Usar saida detalhada como padrao para auditoria humana",
+          "why": "Facilitar explicacao das escolhas da ferramenta",
+          "tags": "saida,formato,auditoria",
+          "ref": "internal/output/format.go"
+        },
+        {
+          "summary": "Priorizar saida compacta quando o orcamento de caracteres for restrito",
+          "why": "Evitar perda de decisoes relevantes (tensao intencional com padrao detalhado)",
+          "tags": "saida,formato,orcamento",
+          "ref": "internal/output/format.go"
+        },
+        {
+          "summary": "Preservar migracao somente leitura de configuracao legada v1",
+          "why": "Nao reescrever arquivos antigos silenciosamente",
+          "tags": "migracao,legado,config",
+          "ref": "internal/config/migrate.go"
+        }
+      ]
+    }
+  },
+  "tasks": [
+    { "id": "T01", "split": "public", "domain": "ecom", "category": "pt-direct", "prompt": "Corrigir confirmacao do carrinho", "expected": ["DEC-002", "DEC-003"], "expectBrokenRef": false },
+    { "id": "T02", "split": "public", "domain": "ecom", "category": "en-alias", "prompt": "Fix shopping cart confirmation", "expected": ["DEC-002", "DEC-003"], "expectBrokenRef": false },
+    { "id": "T03", "split": "public", "domain": "ecom", "category": "synonym", "prompt": "Ajustar cesta de compras", "expected": ["DEC-002", "DEC-003"], "expectBrokenRef": false },
+    { "id": "T04", "split": "public", "domain": "ecom", "category": "broken-ref", "prompt": "Atualizar calculo de frete", "expected": ["DEC-004"], "expectBrokenRef": true },
+    { "id": "T05", "split": "public", "domain": "ecom", "category": "ambiguity", "prompt": "Revisar regra de desconto", "expected": ["DEC-002", "DEC-006"], "expectBrokenRef": false },
+    { "id": "T06", "split": "public", "domain": "ecom", "category": "conflict", "prompt": "Revisar cache de preco", "expected": ["DEC-007", "DEC-008"], "expectBrokenRef": false },
+    { "id": "T07", "split": "public", "domain": "ecom", "category": "superseded-only", "prompt": "Alterar regra de estoque inicial", "expected": [], "expectBrokenRef": false },
+    { "id": "T08", "split": "public", "domain": "ecom", "category": "no-match", "prompt": "Exportar trilha sonora em WAV", "expected": [], "expectBrokenRef": false },
+    { "id": "T09", "split": "public", "domain": "rpg", "category": "pt-direct", "prompt": "Corrigir ordem de turnos de combate", "expected": ["DEC-002", "DEC-003"], "expectBrokenRef": false },
+    { "id": "T10", "split": "public", "domain": "rpg", "category": "en-alias", "prompt": "Fix spell cooldown logic", "expected": ["DEC-003"], "expectBrokenRef": false },
+    { "id": "T11", "split": "public", "domain": "rpg", "category": "broken-ref", "prompt": "Verificar tabela de loot da masmorra", "expected": ["DEC-004"], "expectBrokenRef": true },
+    { "id": "T12", "split": "public", "domain": "rpg", "category": "no-match", "prompt": "Configurar faturamento de cartao de credito", "expected": [], "expectBrokenRef": false },
+    { "id": "T13", "split": "public", "domain": "cli", "category": "en-alias", "prompt": "Check lockfile concurrency handling", "expected": ["DEC-002"], "expectBrokenRef": false },
+    { "id": "T14", "split": "public", "domain": "cli", "category": "conflict", "prompt": "Definir formato de saida da CLI", "expected": ["DEC-001", "DEC-004", "DEC-005"], "expectBrokenRef": false },
+    { "id": "T15", "split": "public", "domain": "cli", "category": "broken-ref", "prompt": "Revisar migracao de config legada", "expected": ["DEC-006"], "expectBrokenRef": true },
+    { "id": "T16", "split": "public", "domain": "cli", "category": "no-match", "prompt": "Renderizar animacao 3D com shaders", "expected": [], "expectBrokenRef": false },
+
+    { "id": "B01", "split": "blind", "domain": "ecom", "category": "unmapped-synonym", "prompt": "Ajustar sacola de compras antes de pagar", "expected": ["DEC-002", "DEC-003"], "expectBrokenRef": false },
+    { "id": "B02", "split": "blind", "domain": "ecom", "category": "en-alias-broken", "prompt": "Debug shipping fee calculation", "expected": ["DEC-004"], "expectBrokenRef": true },
+    { "id": "B03", "split": "blind", "domain": "ecom", "category": "en-alias", "prompt": "Clean up footer tracking", "expected": ["DEC-005"], "expectBrokenRef": false },
+    { "id": "B04", "split": "blind", "domain": "rpg", "category": "en-alias", "prompt": "Inspect offline campaign save snapshot", "expected": ["DEC-005"], "expectBrokenRef": false },
+    { "id": "B05", "split": "blind", "domain": "rpg", "category": "unmapped-synonym", "prompt": "Corrigir feitico em batalha", "expected": ["DEC-003"], "expectBrokenRef": false },
+    { "id": "B06", "split": "blind", "domain": "cli", "category": "en-alias", "prompt": "Audit symlink path traversal protection", "expected": ["DEC-003"], "expectBrokenRef": false },
+    { "id": "B07", "split": "blind", "domain": "cli", "category": "unmapped-synonym", "prompt": "Garantir codigo de retorno no terminal", "expected": ["DEC-001"], "expectBrokenRef": false },
+    { "id": "B08", "split": "blind", "domain": "cli", "category": "near-term-noise", "prompt": "Criar documentacao de instalacao inicial", "expected": [], "expectBrokenRef": false }
+  ]
+}

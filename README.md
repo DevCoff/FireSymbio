@@ -66,6 +66,7 @@ Help is available globally and per command in English (default) or Brazilian Por
 - [ADR-0002: MPL-2.0 License](docs/adr/0002-license-mpl-2.0.md)
 - [Go Maintainer Starter Guide](docs/go-guide.md)
 - [Experiment FS-001: Context Selection and Reduction](docs/experiments/FS-001-context-selection.md)
+- [Independent Evaluation & Evidence Package](docs/evaluation.md)
 - [Next-Stages Proposal](docs/roadmap-next-stages.md)
 - [Agent & Contributor Rules](AGENTS.md)
 

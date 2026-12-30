@@ -1,0 +1,348 @@
+{
+  "startupCliBaseline": {
+    "medianMs": 70.43,
+    "p95Ms": 79.37
+  },
+  "scales": [
+    {
+      "scale": 10,
+      "fullHistory": {
+        "chars": 1280,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 8,
+        "omitted": 0,
+        "precision": 0.2,
+        "recall": 1
+      },
+      "manualGeneral": {
+        "chars": 801,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 7,
+        "omitted": 0,
+        "precision": 0.222,
+        "recall": 1
+      },
+      "manualTask": {
+        "chars": 210,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "fireDetailed": {
+        "chars": 601,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1,
+        "proc": {
+          "medianMs": 2.04,
+          "p95Ms": 2.51,
+          "heapMb": 7.8,
+          "rssMb": 46.9
+        },
+        "cli": {
+          "medianMs": 79.28,
+          "p95Ms": 85.34
+        }
+      },
+      "fireCompact": {
+        "chars": 293,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1,
+        "proc": {
+          "medianMs": 1.67,
+          "p95Ms": 2.01,
+          "heapMb": 7.8,
+          "rssMb": 47.2
+        },
+        "cli": {
+          "medianMs": 79.25,
+          "p95Ms": 88.19
+        }
+      }
+    },
+    {
+      "scale": 50,
+      "fullHistory": {
+        "chars": 6125,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 48,
+        "omitted": 0,
+        "precision": 0.04,
+        "recall": 1
+      },
+      "manualGeneral": {
+        "chars": 3965,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 43,
+        "omitted": 0,
+        "precision": 0.044,
+        "recall": 1
+      },
+      "manualTask": {
+        "chars": 210,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "fireDetailed": {
+        "chars": 601,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1,
+        "proc": {
+          "medianMs": 2.2,
+          "p95Ms": 2.52,
+          "heapMb": 8.2,
+          "rssMb": 49
+        },
+        "cli": {
+          "medianMs": 77.38,
+          "p95Ms": 81.61
+        }
+      },
+      "fireCompact": {
+        "chars": 293,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1,
+        "proc": {
+          "medianMs": 2.16,
+          "p95Ms": 3.66,
+          "heapMb": 8.2,
+          "rssMb": 49.8
+        },
+        "cli": {
+          "medianMs": 80.6,
+          "p95Ms": 101.07
+        }
+      }
+    },
+    {
+      "scale": 100,
+      "fullHistory": {
+        "chars": 12175,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 98,
+        "omitted": 0,
+        "precision": 0.02,
+        "recall": 1
+      },
+      "manualGeneral": {
+        "chars": 7912,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 88,
+        "omitted": 0,
+        "precision": 0.022,
+        "recall": 1
+      },
+      "manualTask": {
+        "chars": 210,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "fireDetailed": {
+        "chars": 602,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1,
+        "proc": {
+          "medianMs": 2.72,
+          "p95Ms": 3.29,
+          "heapMb": 8.2,
+          "rssMb": 48.6
+        },
+        "cli": {
+          "medianMs": 77.73,
+          "p95Ms": 88.85
+        }
+      },
+      "fireCompact": {
+        "chars": 294,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1,
+        "proc": {
+          "medianMs": 2.53,
+          "p95Ms": 3.13,
+          "heapMb": 8.2,
+          "rssMb": 48.6
+        },
+        "cli": {
+          "medianMs": 77.03,
+          "p95Ms": 84.4
+        }
+      }
+    },
+    {
+      "scale": 500,
+      "fullHistory": {
+        "chars": 61363,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 498,
+        "omitted": 0,
+        "precision": 0.004,
+        "recall": 1
+      },
+      "manualGeneral": {
+        "chars": 39839,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 448,
+        "omitted": 0,
+        "precision": 0.004,
+        "recall": 1
+      },
+      "manualTask": {
+        "chars": 210,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "fireDetailed": {
+        "chars": 602,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1,
+        "proc": {
+          "medianMs": 6.17,
+          "p95Ms": 6.94,
+          "heapMb": 11,
+          "rssMb": 55.2
+        },
+        "cli": {
+          "medianMs": 81.86,
+          "p95Ms": 94.93
+        }
+      },
+      "fireCompact": {
+        "chars": 294,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1,
+        "proc": {
+          "medianMs": 6.14,
+          "p95Ms": 7.03,
+          "heapMb": 13.4,
+          "rssMb": 59.2
+        },
+        "cli": {
+          "medianMs": 83.71,
+          "p95Ms": 94.97
+        }
+      }
+    },
+    {
+      "scale": 1000,
+      "fullHistory": {
+        "chars": 122863,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 998,
+        "omitted": 0,
+        "precision": 0.002,
+        "recall": 1
+      },
+      "manualGeneral": {
+        "chars": 79764,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 899,
+        "omitted": 0,
+        "precision": 0.002,
+        "recall": 1
+      },
+      "manualTask": {
+        "chars": 210,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "fireDetailed": {
+        "chars": 603,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1,
+        "proc": {
+          "medianMs": 10.39,
+          "p95Ms": 12.14,
+          "heapMb": 20.5,
+          "rssMb": 67.5
+        },
+        "cli": {
+          "medianMs": 90,
+          "p95Ms": 93.89
+        }
+      },
+      "fireCompact": {
+        "chars": 295,
+        "recovered": 2,
+        "expected": 2,
+        "irrelevant": 0,
+        "omitted": 0,
+        "precision": 1,
+        "recall": 1,
+        "proc": {
+          "medianMs": 10.31,
+          "p95Ms": 11.51,
+          "heapMb": 20.6,
+          "rssMb": 74.8
+        },
+        "cli": {
+          "medianMs": 91.35,
+          "p95Ms": 106.14
+        }
+      }
+    }
+  ]
+}
