@@ -47,10 +47,27 @@ func ValidateProjectRecord(rec *ProjectRecord) error {
 	if rec == nil || rec.Version != 2 || rec.ID == "" || rec.RootPath == "" || rec.Decisions == nil {
 		return fmt.Errorf("Corrupted project record: invalid store format.")
 	}
-	seenIDs := make(map[string]struct{}, len(rec.Decisions))
-	for _, item := range rec.Decisions {
+	if strings.ContainsAny(rec.RootPath, "\x00\r\n") {
+		return fmt.Errorf("Corrupted project record: invalid rootPath.")
+	}
+	if err := validateDecisionList(rec.Decisions); err != nil {
+		return err
+	}
+	for term, targets := range rec.Aliases {
+		if strings.TrimSpace(term) == "" || targets == nil {
+			return fmt.Errorf("Corrupted project record: invalid alias targets.")
+		}
+	}
+	return nil
+}
+
+func validateDecisionList(decisions []Decision) error {
+	seenIDs := make(map[string]struct{}, len(decisions))
+	for _, item := range decisions {
 		validStatus := item.Status == "active" || item.Status == "superseded"
-		if strings.TrimSpace(item.ID) == "" || !validStatus || item.Refs == nil {
+		missingText := strings.TrimSpace(item.Decision) == "" || strings.TrimSpace(item.Why) == ""
+		badActive := item.Status == "active" && item.SupersededBy != nil
+		if strings.TrimSpace(item.ID) == "" || !validStatus || missingText || badActive || item.Refs == nil {
 			idLabel := item.ID
 			if idLabel == "" {
 				idLabel = "?"
@@ -62,11 +79,6 @@ func ValidateProjectRecord(rec *ProjectRecord) error {
 			return fmt.Errorf("Corrupted project record: duplicate decision ID %q.", item.ID)
 		}
 		seenIDs[key] = struct{}{}
-	}
-	for term, targets := range rec.Aliases {
-		if strings.TrimSpace(term) == "" || targets == nil {
-			return fmt.Errorf("Corrupted project record: invalid alias targets.")
-		}
 	}
 	return nil
 }

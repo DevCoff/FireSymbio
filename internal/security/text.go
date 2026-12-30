@@ -31,15 +31,15 @@ func isBidiOverride(r rune) bool {
 	return (r >= 0x202A && r <= 0x202E) || (r >= 0x2066 && r <= 0x2069)
 }
 
-// SanitizeInlineText removes control/bidi runes and collapses whitespace to one line.
+// SanitizeInlineText removes control/bidi/BOM runes and collapses whitespace to one line.
 func SanitizeInlineText(value string) string {
 	var b strings.Builder
 	b.Grow(len(value))
 	for _, r := range value {
-		if isBidiOverride(r) {
+		if isBidiOverride(r) || r == '\uFEFF' {
 			continue
 		}
-		if r <= 0x1F || r == 0x7F {
+		if r <= 0x1F || r == 0x7F || r == '\u2028' || r == '\u2029' {
 			b.WriteByte(' ')
 			continue
 		}

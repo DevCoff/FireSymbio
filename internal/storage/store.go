@@ -140,6 +140,9 @@ func writeAtomicJSON(dest string, payload any, allowOverwrite bool) error {
 		return err
 	}
 	encoded := buf.Bytes()
+	if len(encoded) > MaxStoreFileBytes {
+		return fmt.Errorf("Record exceeds maximum allowed write size (%d bytes).", MaxStoreFileBytes)
+	}
 	suffix, err := randomHex(8)
 	if err != nil {
 		return err
