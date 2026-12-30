@@ -7,6 +7,7 @@ Primary commands:
   init <id> <dir>                  Register project ID for an explicit folder (read-only)
   decide [id] "<text>" --why "<r>" Record an active decision (--tags, --ref, --replaces)
   context [id] "<task>"            Select active decisions (--ids, --tag, --max-chars, --compact, --no-aliases)
+  handoff [id] "<task>"            Prepare an offline summary to review and copy (--pending, --ids, --tag)
   list [id]                        List decisions (--all, --superseded, --tag, --format)
   show [id] <DEC-ID>               Show decision details and replacement history (--format)
   alias [id] <term> "<a,b>"        Configure project-local synonym aliases (offline)
@@ -70,6 +71,25 @@ Examples:
   firesymbio context loja "Corrigir confirmação do carrinho" --max-chars 300
   firesymbio context "Review architecture" --ids DEC-001,DEC-004 --compact
   firesymbio context "Audit security" --tag security --compact`,
+
+	"handoff": `Usage: firesymbio handoff [id] "<task>" [options]
+
+Print a Markdown-friendly summary of active decisions and checked paths for manual review.
+Omit [id] inside a registered project. The task selects decisions unless --ids or --tag is set.
+
+Options:
+  --pending "<item>"   Add an open item for this summary only (repeatable)
+  --ids <DEC-ID,...>   Include only these active decisions, in order
+  --tag <tag>          Include only active decisions with this tag (incompatible with --ids)
+  --no-aliases         Disable aliases during automatic selection
+  --max-chars <N>      Unicode budget excluding final newline (default 1500, minimum 120)
+  --lang en|pt-BR      Language of summary labels
+
+Review free text for secrets. Path checks confirm existence only. Referenced file contents are never read.
+Increase the budget if decisions are omitted or the task and open items do not fit.
+
+Example:
+  firesymbio handoff shop "Resume checkout" --tag cart --pending "Test an empty cart"`,
 
 	"alias": `Usage: firesymbio alias <id> <term> "<alias1,alias2>" [--lang en|pt-BR]
 
