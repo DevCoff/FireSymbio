@@ -62,11 +62,15 @@ func formatDetailedBlock(c Candidate) string {
 	if len(d.Refs) > 0 {
 		refs = strings.Join(d.Refs, ", ")
 	}
+	reasonLine := fmt.Sprintf("  Matched: %s (score %d)", buildReasonLine(c), c.Score)
+	if c.ExplicitReason != "" {
+		reasonLine = fmt.Sprintf("  Selection: explicit (%s)", c.ExplicitReason)
+	}
 	lines := []string{
 		fmt.Sprintf("%s %s %s", d.ID, badge, security.SanitizeInlineText(d.Decision)),
 		"  Why: " + security.SanitizeInlineText(d.Why),
 		"  Refs: " + refs,
-		fmt.Sprintf("  Matched: %s (score %d)", buildReasonLine(c), c.Score),
+		reasonLine,
 	}
 	if len(c.MatchedReplaces) > 0 {
 		lines = append(lines, fmt.Sprintf("  History: matched via superseded decision(s) [%s] — rule above is the active replacement.", strings.Join(c.MatchedReplaces, ", ")))

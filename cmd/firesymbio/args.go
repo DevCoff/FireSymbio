@@ -15,7 +15,7 @@ type parsedArgs struct {
 }
 
 var stringFlags = map[string]bool{
-	"why": true, "tags": true, "tag": true, "ref": true, "replaces": true,
+	"why": true, "tags": true, "tag": true, "ids": true, "ref": true, "replaces": true,
 	"max-chars": true, "format": true, "lang": true,
 	"projeto": true, "objetivo": true, "limites": true,
 	"criterios": true, "historico": true, "modo": true,
@@ -29,7 +29,7 @@ var boolFlags = map[string]bool{
 var allowedPocFlags = map[string]map[string]bool{
 	"init":    {"lang": true},
 	"decide":  {"why": true, "tags": true, "ref": true, "replaces": true, "lang": true},
-	"context": {"max-chars": true, "compact": true, "no-aliases": true, "format": true, "lang": true},
+	"context": {"max-chars": true, "compact": true, "no-aliases": true, "ids": true, "tag": true, "format": true, "lang": true},
 	"alias":   {"lang": true},
 	"check":   {"format": true, "lang": true},
 	"list":    {"all": true, "superseded": true, "tag": true, "format": true, "lang": true},
