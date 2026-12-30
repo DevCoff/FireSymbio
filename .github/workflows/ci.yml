@@ -55,7 +55,7 @@ jobs:
 
       - name: Run native Go unit tests (no Node.js required)
         timeout-minutes: 5
-        run: go test -v ./cmd/... ./internal/...
+        run: go test -v ./cmd/... ./internal/... ./tests/experiments/ir_compare/...
 
       - name: Run Go equivalence and integration tests
         timeout-minutes: 5
@@ -66,9 +66,15 @@ jobs:
         timeout-minutes: 5
         run: go test -race ./...
 
-      - name: Run Node.js reference test suite
+      - name: Run Node.js reference and external protocol runner tests
+        shell: bash
         timeout-minutes: 5
-        run: node --test tests/legacy.test.mjs tests/poc-flow.test.mjs tests/poc-security.test.mjs tests/poc-reliability.test.mjs tests/poc-relevance.test.mjs
+        run: |
+          ext=""
+          if [ "${RUNNER_OS}" = "Windows" ]; then ext=".exe"; fi
+          mkdir -p dist
+          go build -o "dist/firesymbio${ext}" ./cmd/firesymbio
+          node --test tests/legacy.test.mjs tests/poc-flow.test.mjs tests/poc-security.test.mjs tests/poc-reliability.test.mjs tests/poc-relevance.test.mjs tests/protocol-runner.test.mjs
 
   cross-compile-check:
     name: Cross-compilation check (compile-only)
