@@ -38,10 +38,12 @@ async function canonicalizePath(target) {
 
 export async function assertStoreOutside(realProjectRoot) {
   const storeRoot = getStoreRoot();
-  const canonicalStore = await canonicalizePath(storeRoot);
-  if (isWithinRoot(realProjectRoot, canonicalStore, true)
-    || isWithinRoot(realProjectRoot, storeRoot, true)) {
-    throw new Error('Storage directory must be outside the analyzed project folder.');
+  for (const candidate of [storeRoot, join(storeRoot, 'projects')]) {
+    const canonical = await canonicalizePath(candidate);
+    if (isWithinRoot(realProjectRoot, canonical, true)
+      || isWithinRoot(realProjectRoot, candidate, true)) {
+      throw new Error('Storage directory must be outside the analyzed project folder.');
+    }
   }
 }
 

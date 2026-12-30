@@ -5,12 +5,12 @@ import { dirname, isAbsolute, relative, resolve } from 'node:path';
 const ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 const RESERVED_WIN = /^(con|prn|aux|nul|com[0-9]|lpt[0-9])$/;
 const BLOCKED_SEGMENTS = new Set([
-  '.env', '.ssh', '.aws', '.gnupg', '.npmrc', '.pypirc', '.netrc',
+  '.env', '.envrc', '.ssh', '.aws', '.gnupg', '.npmrc', '.pypirc', '.netrc',
   '.git-credentials', '.htpasswd', 'id_rsa', 'id_ed25519', 'id_dsa',
   'id_ecdsa', 'known_hosts',
 ]);
 const BLOCKED_EXTS = [
-  '.env', '.pem', '.key', '.p12', '.pfx', '.jks',
+  '.env', '.envrc', '.pem', '.key', '.p12', '.pfx', '.jks',
   '.kdbx', '.ppk', '.keystore', '.der', '.secret', '.secrets',
 ];
 const SECRET_NAME_RE =
@@ -37,7 +37,8 @@ export function validateId(id) {
 export function isSensitivePath(relPosixPath) {
   const segments = relPosixPath.split('/').map((s) => s.toLowerCase());
   for (const seg of segments) {
-    if (BLOCKED_SEGMENTS.has(seg) || seg.startsWith('.env.') || seg.endsWith('.env')) {
+    if (BLOCKED_SEGMENTS.has(seg) || seg.startsWith('.env.') || seg.endsWith('.env')
+      || seg.startsWith('.envrc.') || seg.endsWith('.envrc')) {
       return true;
     }
   }
@@ -103,6 +104,10 @@ export async function checkRefBoundary(realRoot, rawRef) {
     const realTarget = await realpath(candidate);
     if (!isWithinRoot(realRoot, realTarget, false)) {
       return { status: 'symlink_escape', ref: normalized, reason: 'Link escapes project root.' };
+    }
+    const relReal = relative(realRoot, realTarget).replace(/\\/g, '/');
+    if (isSensitivePath(relReal)) {
+      return { status: 'invalid', ref: normalized, reason: 'Link resolves to a sensitive or credential path.' };
     }
     return { status: 'ok', ref: normalized, isDirectory: info.isDirectory() };
   } catch (err) {

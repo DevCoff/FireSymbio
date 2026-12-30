@@ -84,17 +84,27 @@ func canonicalizePath(target string) string {
 	}
 }
 
+func assertPathOutside(realProjectRoot, target string) error {
+	if realProjectRoot == "" {
+		return nil
+	}
+	canonical := canonicalizePath(target)
+	if security.IsWithinRoot(realProjectRoot, canonical, true) ||
+		security.IsWithinRoot(realProjectRoot, target, true) {
+		return fmt.Errorf("Storage directory must be outside the analyzed project folder.")
+	}
+	return nil
+}
+
 func AssertStoreOutside(realProjectRoot string) error {
 	storeRoot, err := GetStoreRoot()
 	if err != nil {
 		return err
 	}
-	canonicalStore := canonicalizePath(storeRoot)
-	if security.IsWithinRoot(realProjectRoot, canonicalStore, true) ||
-		security.IsWithinRoot(realProjectRoot, storeRoot, true) {
-		return fmt.Errorf("Storage directory must be outside the analyzed project folder.")
+	if err := assertPathOutside(realProjectRoot, storeRoot); err != nil {
+		return err
 	}
-	return nil
+	return assertPathOutside(realProjectRoot, filepath.Join(storeRoot, "projects"))
 }
 
 func fileExists(path string) bool {
@@ -153,6 +163,9 @@ func writeAtomicJSON(dest string, payload any, allowOverwrite bool) error {
 	if err := os.MkdirAll(filepath.Dir(dest), 0o700); err != nil {
 		return err
 	}
+	if info, err := os.Lstat(dest); err == nil && info.Mode()&os.ModeSymlink != 0 {
+		return fmt.Errorf("Refusing to write through symlink destination: %s", dest)
+	}
 	if !allowOverwrite && fileExists(dest) {
 		return fmt.Errorf("ID already exists. Choose another ID.")
 	}
@@ -193,6 +206,12 @@ func CreateProject(id string, rec ProjectRecord) error {
 	}
 	dest, err := ProjectPath(id)
 	if err != nil {
+		return err
+	}
+	if err := assertPathOutside(rec.RootPath, dest); err != nil {
+		return err
+	}
+	if err := assertPathOutside(rec.RootPath, dest+".lock"); err != nil {
 		return err
 	}
 	legDest, err := LegacyPath(id)
@@ -239,6 +258,9 @@ func UpdateProject(id string, mutator func(*ProjectRecord) error) error {
 			return err
 		}
 		if err := ValidateProjectRecord(&rec); err != nil {
+			return err
+		}
+		if err := assertPathOutside(rec.RootPath, dest); err != nil {
 			return err
 		}
 		return writeAtomicJSON(dest, rec, true)

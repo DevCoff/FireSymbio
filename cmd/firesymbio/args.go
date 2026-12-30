@@ -33,6 +33,17 @@ var allowedPocFlags = map[string]map[string]bool{
 	"check":   {"format": true, "lang": true},
 }
 
+func isKnownFlagToken(tok string) bool {
+	if tok == "-h" || tok == "--help" {
+		return true
+	}
+	if !strings.HasPrefix(tok, "--") {
+		return false
+	}
+	name, _, _ := strings.Cut(strings.TrimPrefix(tok, "--"), "=")
+	return stringFlags[name] || boolFlags[name]
+}
+
 func parseFlagToken(args []string, i int, out *parsedArgs) (int, error) {
 	tok := args[i]
 	if tok == "-h" || tok == "--help" {
@@ -52,7 +63,7 @@ func parseFlagToken(args []string, i int, out *parsedArgs) (int, error) {
 	}
 	val := inlineVal
 	if !hasEq {
-		if i+1 >= len(args) {
+		if i+1 >= len(args) || isKnownFlagToken(args[i+1]) {
 			return i, fmt.Errorf("Option --%s requires a value.", name)
 		}
 		i++

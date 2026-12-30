@@ -87,5 +87,10 @@ func CheckRefBoundary(realRoot, rawRef string) RefCheck {
 	if !IsWithinRoot(realRoot, realTarget, false) {
 		return RefCheck{Status: "symlink_escape", Ref: normalized, Reason: "Link escapes project root."}
 	}
+	if relReal, relErr := filepath.Rel(realRoot, realTarget); relErr == nil {
+		if IsSensitivePath(filepath.ToSlash(relReal)) {
+			return RefCheck{Status: "invalid", Ref: normalized, Reason: "Link resolves to a sensitive or credential path."}
+		}
+	}
 	return RefCheck{Status: "ok", Ref: normalized, IsDirectory: info.IsDir()}
 }

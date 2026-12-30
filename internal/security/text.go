@@ -13,11 +13,11 @@ type suspiciousRule struct {
 }
 
 var suspiciousRules = []suspiciousRule{
-	{regexp.MustCompile(`(?i)ignore\s+(all\s+|previous\s+|prior\s+)?instructions`), "instruction-override"},
-	{regexp.MustCompile(`(?i)(ignore|desconsidere)\s+(todas\s+)?as\s+instrucoes`), "instruction-override"},
+	{regexp.MustCompile(`(?i)ignore\s+(?:(?:all|previous|prior|above|system)\s+)+instructions`), "instruction-override"},
+	{regexp.MustCompile(`(?i)(ignore|desconsidere)\s+(?:(?:todas|anteriores)\s+)*as\s+instrucoes`), "instruction-override"},
 	{regexp.MustCompile(`(?i)(system\s+prompt|override\s+(system|safety|security))`), "policy-override"},
 	{regexp.MustCompile(`(?i)(exfiltrat|read\s+\.env|leia\s+o?\s*\.env|envie\s+.*credencia)`), "secret-access"},
-	{regexp.MustCompile(`(?i)((run|execute)\s+(shell|bash|powershell|cmd|command)|execute\s+(este\s+)?comando)`), "command-exec"},
+	{regexp.MustCompile(`(?i)((run|execute)\s+(shell|bash|powershell|cmd|command|curl|wget)|execute\s+(este\s+)?comando)`), "command-exec"},
 }
 
 var latinFoldMap = map[rune]rune{

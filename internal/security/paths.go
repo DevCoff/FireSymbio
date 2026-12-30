@@ -23,13 +23,13 @@ var (
 )
 
 var blockedSegments = map[string]struct{}{
-	".env": {}, ".ssh": {}, ".aws": {}, ".gnupg": {}, ".npmrc": {},
+	".env": {}, ".envrc": {}, ".ssh": {}, ".aws": {}, ".gnupg": {}, ".npmrc": {},
 	".pypirc": {}, ".netrc": {}, ".git-credentials": {}, ".htpasswd": {},
 	"id_rsa": {}, "id_ed25519": {}, "id_dsa": {}, "id_ecdsa": {}, "known_hosts": {},
 }
 
 var blockedExts = []string{
-	".env", ".pem", ".key", ".p12", ".pfx", ".jks",
+	".env", ".envrc", ".pem", ".key", ".p12", ".pfx", ".jks",
 	".kdbx", ".ppk", ".keystore", ".der", ".secret", ".secrets",
 }
 
@@ -48,7 +48,8 @@ func IsSensitivePath(relPosixPath string) bool {
 		if _, blocked := blockedSegments[seg]; blocked {
 			return true
 		}
-		if strings.HasPrefix(seg, ".env.") || strings.HasSuffix(seg, ".env") {
+		if strings.HasPrefix(seg, ".env.") || strings.HasSuffix(seg, ".env") ||
+			strings.HasPrefix(seg, ".envrc.") || strings.HasSuffix(seg, ".envrc") {
 			return true
 		}
 	}
