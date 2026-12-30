@@ -5,7 +5,7 @@ export const HELP_TEXT = `FireSymbio PoC (01A) | node firesymbio.mjs <command>
 Decision proof-of-concept commands:
   init <id> <dir>                  Register project ID for an explicit folder (read-only)
   decide <id> "<text>" --why "<r>" Record an active decision (optional: --tags, --ref, --replaces)
-  context <id> "<task>"            Select active decisions for a task (optional: --max-chars, --format)
+  context <id> "<task>"            Select active decisions for a task (--max-chars, --compact, --format)
   check <id>                       Verify references without modifying files (optional: --format)
 
 Legacy v0.2.0 commands (v1 JSON compatibility, read/write isolated):
@@ -26,6 +26,7 @@ const CLI_OPTIONS = {
   ref: { type: 'string', multiple: true },
   replaces: { type: 'string' },
   'max-chars': { type: 'string' },
+  compact: { type: 'boolean' },
   format: { type: 'string' },
   projeto: { type: 'string' },
   objetivo: { type: 'string' },
@@ -38,7 +39,7 @@ const CLI_OPTIONS = {
 const ALLOWED_POC_OPTIONS = new Map([
   ['init', new Set([])],
   ['decide', new Set(['why', 'tags', 'ref', 'replaces'])],
-  ['context', new Set(['max-chars', 'format'])],
+  ['context', new Set(['max-chars', 'compact', 'format'])],
   ['check', new Set(['format'])],
 ]);
 

@@ -41,13 +41,15 @@ async function runContext(positionals, values) {
     throw new Error('Usage: node firesymbio.mjs context <id> "<task>" [--max-chars 1500]');
   }
   const maxChars = parseMaxChars(values['max-chars'], 1500);
+  const compact = Boolean(values.compact);
   const result = await selectContext(id, task);
-  const rendered = renderContextResult(result, maxChars);
+  const rendered = renderContextResult(result, maxChars, { compact });
   if (values.format === 'json') {
     console.log(JSON.stringify({
       id: result.id,
       task: result.task,
       maxChars,
+      compact,
       legacyV1Only: result.legacyV1Only,
       selectedIds: rendered.selected.map((c) => c.decision.id),
       omittedIds: rendered.omitted.map((c) => c.decision.id),
