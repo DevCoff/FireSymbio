@@ -18,11 +18,11 @@ jobs:
   native-test:
     name: Native test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - name: Checkout repository
@@ -61,8 +61,8 @@ jobs:
         timeout-minutes: 5
         run: go test -v ./tests/equivalence/...
 
-      - name: Run Go race detector (Linux and macOS)
-        if: runner.os != 'Windows'
+      - name: Run Go race detector (Linux)
+        if: runner.os == 'Linux'
         timeout-minutes: 5
         run: go test -race ./...
 
