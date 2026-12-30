@@ -13,3 +13,4 @@ These permanent principles guide FireSymbio's architecture, governance, and dail
 7. **AI provider independence:** FireSymbio operates offline, at zero cost, with no external AI APIs, no vendor lock-in, and no telemetry.
 8. **Evidence-based evolution and human control:** Automation prepares and verifies context; humans approve decisions, code changes, and merges.
 9. **Continuous improvement and open challenge:** Every technical choice — including existing architecture, formats, and heuristics — may be questioned, re-evaluated, and replaced whenever stronger evidence and justification are presented.
+10. **Economic accessibility:** *FireSymbio should enable effective human–AI collaboration regardless of the user's financial resources.* FireSymbio permanently preserves local and offline operation, zero mandatory subscriptions, independence from AI vendors, manual copy-and-paste workflows, privacy by default, human control, and configurable context budgets.

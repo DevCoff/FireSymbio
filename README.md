@@ -12,10 +12,11 @@ Switching between conversations or AI tools often means re-explaining architectu
 
 ## Current Experimental Status
 
-FireSymbio is in an **early experimental stage** (no public release or global installer yet).
+FireSymbio is in an **experimental stage** ready for daily local CLI use on Windows and Linux.
 
 - **Primary implementation:** Go (`go.mod`, zero external dependencies, `ADR-0001`).
 - **Temporary functional reference:** Node.js prototype (`firesymbio.mjs`), preserved solely for equivalence testing during this stage.
+- **Economic accessibility:** FireSymbio should enable effective human–AI collaboration regardless of the user's financial resources — local, offline, no mandatory subscription, manual copy-paste workflow, and configurable context budgets.
 - Follow the roadmap through the existing GitHub Milestones and Issues.
 
 ## Platform Support
@@ -24,9 +25,9 @@ FireSymbio is in an **early experimental stage** (no public release or global in
 - **Experimental (compile-only verification):** Linux ARM64 (`linux/arm64`).
 - **Future (deferred native validation):** macOS (`darwin/amd64` and `darwin/arm64` are cross-compiled in CI without claiming native validation yet; tracked in Issue `#72`).
 
-## Local Build and Usage
+## Local Build, User Install, and Daily Usage
 
-Requires **Go** (tested with Go 1.27; no external packages or API keys needed):
+Requires **Go** (tested with Go 1.27; no external packages, admin privileges, or API keys needed):
 
 ```bash
 git clone https://github.com/DevCoff/FireSymbio.git
@@ -34,21 +35,39 @@ cd FireSymbio
 go build -o dist/firesymbio ./cmd/firesymbio   # use dist/firesymbio.exe on Windows
 ```
 
-Run an isolated local workflow (works without Git; `FIRESYMBIO_HOME` keeps storage isolated):
+Optional reversible user-level installation (never overwrites unknown binaries; uninstall preserves `FIRESYMBIO_HOME`):
+
+- **Windows x64 (PowerShell, no admin):**
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
+  # Uninstall cleanly later:
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall.ps1
+  ```
+- **Linux x64 (`~/.local/bin`, never edits shell profiles silently):**
+  ```bash
+  sh scripts/install.sh
+  # Uninstall cleanly later:
+  sh scripts/uninstall.sh
+  ```
+
+Run an isolated local workflow (works without Git; inside a registered folder or subdirectory you can omit `<id>`):
 
 ```bash
 export FIRESYMBIO_HOME=/tmp/firesymbio-demo
 mkdir -p /tmp/demo-shop/src
 touch /tmp/demo-shop/src/cart.js
 
-./dist/firesymbio init shop /tmp/demo-shop
-./dist/firesymbio decide shop "Deduct only confirmed cart items" \
+firesymbio init shop /tmp/demo-shop
+cd /tmp/demo-shop
+firesymbio decide "Deduct only confirmed cart items" \
   --why "Preserve later cart additions" \
   --tags "cart,checkout" \
   --ref "src/cart.js"
-./dist/firesymbio alias shop cart "basket,carrinho"
-./dist/firesymbio context shop "Fix basket confirmation" --max-chars 600
-./dist/firesymbio check shop
+firesymbio alias cart "basket,carrinho"
+firesymbio list --tag cart
+firesymbio show DEC-001
+firesymbio context "Fix basket confirmation" --max-chars 600
+firesymbio check
 ```
 
 Help is available globally and per command in English (default) or Brazilian Portuguese:
@@ -71,6 +90,7 @@ Help is available globally and per command in English (default) or Brazilian Por
 - [ADR-0001: Go Implementation Language](docs/adr/0001-implementation-language-go.md)
 - [ADR-0002: MPL-2.0 License](docs/adr/0002-license-mpl-2.0.md)
 - [Go Maintainer Starter Guide](docs/go-guide.md)
+- [Safe Manual Testing Guide](docs/manual-testing.md)
 - [Experiment FS-001: Context Selection and Reduction](docs/experiments/FS-001-context-selection.md)
 - [Independent Evaluation & Evidence Package](docs/evaluation.md)
 - [Next-Stages Proposal](docs/roadmap-next-stages.md)

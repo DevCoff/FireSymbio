@@ -5,10 +5,13 @@ const mainHelpPTBR = `FireSymbio CLI (núcleo experimental em Go) | firesymbio <
 
 Comandos principais (nomes mantidos em inglês):
   init <id> <pasta>                Associa um ID a uma pasta explícita (somente leitura)
-  decide <id> "<texto>" --why "<m>" Registra decisão vigente (--tags, --ref, --replaces)
-  context <id> "<tarefa>"          Seleciona decisões vigentes (--max-chars, --compact, --no-aliases)
-  alias <id> <termo> "<a,b>"       Configura sinônimos locais do projeto (offline)
-  check <id>                       Verifica referências sem alterar arquivos (--format)
+  decide [id] "<texto>" --why "<m>" Registra decisão vigente (--tags, --ref, --replaces)
+  context [id] "<tarefa>"          Seleciona decisões vigentes (--max-chars, --compact, --no-aliases)
+  list [id]                        Lista decisões (--all, --superseded, --tag, --format)
+  show [id] <DEC-ID>               Exibe detalhes e histórico de substituição (--format)
+  alias [id] <termo> "<a,b>"       Configura sinônimos locais do projeto (offline)
+  check [id]                       Verifica referências sem alterar arquivos (--format)
+  (Omita [id] ao executar dentro de uma pasta de projeto registrada ou subdiretório.)
 
 Opções globais:
   -h, --help                       Exibe ajuda geral ou por comando (ex.: firesymbio context --help)
@@ -82,5 +85,31 @@ Códigos de saída:
   1  Erro de uso, validação ou arquivo corrompido
 
 Exemplo:
-  firesymbio check loja`,
+  firesymbio check loja
+  firesymbio check`,
+
+	"list": `Uso: firesymbio list [id] [--all|--superseded] [--tag <tag>] [--format text|json] [--lang en|pt-BR]
+
+Lista decisões registradas em ordem determinística. Por padrão exibe apenas decisões vigentes.
+Omita [id] ao executar dentro de um projeto registrado ou subdiretório dele.
+
+Opções:
+  --all                Inclui decisões vigentes e substituídas
+  --superseded         Exibe apenas decisões substituídas
+  --tag <tag>          Filtra por tag (sem distinção de maiúsculas ou acentos)
+  --format text|json   Formato de saída (padrão: text)
+  --lang en|pt-BR      Idioma das mensagens da CLI
+
+Exemplos:
+  firesymbio list
+  firesymbio list --all --tag security --format json`,
+
+	"show": `Uso: firesymbio show [id] <DEC-ID> [--format text|json] [--lang en|pt-BR]
+
+Exibe texto completo, justificativa, tags, referências, status e cadeia de substituição da decisão.
+Omita [id] ao executar dentro de um projeto registrado ou subdiretório dele.
+
+Exemplos:
+  firesymbio show DEC-001
+  firesymbio show loja DEC-002 --format json`,
 }

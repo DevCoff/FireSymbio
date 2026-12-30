@@ -10,6 +10,7 @@ import (
 
 	"github.com/DevCoff/FireSymbio/internal/decisions"
 	"github.com/DevCoff/FireSymbio/internal/i18n"
+	"github.com/DevCoff/FireSymbio/internal/project"
 	"github.com/DevCoff/FireSymbio/internal/selector"
 )
 
@@ -61,10 +62,11 @@ func runInit(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 }
 
 func runDecide(p parsedArgs, cat i18n.Catalog) (string, int, error) {
-	if len(p.positionals) != 3 || p.positionals[1] == "" || p.positionals[2] == "" {
-		return "", 1, fmt.Errorf("Usage: firesymbio decide <id> \"<decision>\" --why \"<reason>\"")
+	id, text, err := resolveIDAndArg(p.positionals, "Usage: firesymbio decide [id] \"<decision>\" --why \"<reason>\"")
+	if err != nil {
+		return "", 1, err
 	}
-	res, err := decisions.AddDecision(p.positionals[1], p.positionals[2], decisions.AddOptions{
+	res, err := decisions.AddDecision(id, text, decisions.AddOptions{
 		Why:      p.strings["why"],
 		Tags:     p.strings["tags"],
 		Refs:     p.refs,
@@ -77,7 +79,7 @@ func runDecide(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 	if res.Entry.Replaces != nil {
 		note = fmt.Sprintf(cat.DecideReplaces, *res.Entry.Replaces)
 	}
-	lines := []string{fmt.Sprintf(cat.DecideRecorded, res.Entry.ID, note, p.positionals[1])}
+	lines := []string{fmt.Sprintf(cat.DecideRecorded, res.Entry.ID, note, id)}
 	if len(res.MissingRefs) > 0 {
 		lines = append(lines, fmt.Sprintf(cat.DecideMissingRefs, strings.Join(res.MissingRefs, ", ")))
 	}
@@ -85,8 +87,9 @@ func runDecide(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 }
 
 func runContext(p parsedArgs) (string, int, error) {
-	if len(p.positionals) != 3 || p.positionals[1] == "" || p.positionals[2] == "" {
-		return "", 1, fmt.Errorf("Usage: firesymbio context <id> \"<task>\" [--max-chars 1500]")
+	id, task, err := resolveIDAndArg(p.positionals, "Usage: firesymbio context [id] \"<task>\" [--max-chars 1500]")
+	if err != nil {
+		return "", 1, err
 	}
 	maxChars, err := selector.ParseMaxChars(p.strings["max-chars"], 1500)
 	if err != nil {
@@ -94,7 +97,7 @@ func runContext(p parsedArgs) (string, int, error) {
 	}
 	compact := p.bools["compact"]
 	useAliases := !p.bools["no-aliases"]
-	res, err := selector.SelectContext(p.positionals[1], p.positionals[2], useAliases)
+	res, err := selector.SelectContext(id, task, useAliases)
 	if err != nil {
 		return "", 1, err
 	}
@@ -132,14 +135,27 @@ func formatContextJSON(res selector.SelectionResult, rendered selector.RenderedC
 }
 
 func runAlias(p parsedArgs, cat i18n.Catalog) (string, int, error) {
-	if len(p.positionals) != 4 || p.positionals[1] == "" || p.positionals[2] == "" || p.positionals[3] == "" {
-		return "", 1, fmt.Errorf("Usage: firesymbio alias <id> <term> \"<alias1,alias2>\"")
+	var id, term, rawTargets string
+	switch len(p.positionals) {
+	case 4:
+		id, term, rawTargets = p.positionals[1], p.positionals[2], p.positionals[3]
+	case 3:
+		detected, err := project.DetectProjectFromCwd()
+		if err != nil {
+			return "", 1, err
+		}
+		id, term, rawTargets = detected, p.positionals[1], p.positionals[2]
+	default:
+		return "", 1, fmt.Errorf("Usage: firesymbio alias [id] <term> \"<alias1,alias2>\"")
 	}
-	term, targets, err := decisions.SetProjectAlias(p.positionals[1], p.positionals[2], p.positionals[3])
+	if id == "" || term == "" || rawTargets == "" {
+		return "", 1, fmt.Errorf("Usage: firesymbio alias [id] <term> \"<alias1,alias2>\"")
+	}
+	savedTerm, targets, err := decisions.SetProjectAlias(id, term, rawTargets)
 	if err != nil {
 		return "", 1, err
 	}
-	return fmt.Sprintf(cat.AliasSaved, term, strings.Join(targets, ", "), p.positionals[1]), 0, nil
+	return fmt.Sprintf(cat.AliasSaved, savedTerm, strings.Join(targets, ", "), id), 0, nil
 }
 
 func formatLocalizedCheck(report decisions.CheckReport, cat i18n.Catalog) string {
@@ -168,10 +184,11 @@ func formatLocalizedCheck(report decisions.CheckReport, cat i18n.Catalog) string
 }
 
 func runCheck(p parsedArgs, cat i18n.Catalog) (string, int, error) {
-	if len(p.positionals) != 2 || p.positionals[1] == "" {
-		return "", 1, fmt.Errorf("Usage: firesymbio check <id>")
+	id, err := resolveOptionalID(p.positionals, "Usage: firesymbio check [id]")
+	if err != nil {
+		return "", 1, err
 	}
-	report, err := decisions.CheckProject(p.positionals[1])
+	report, err := decisions.CheckProject(id)
 	if err != nil {
 		return "", 1, err
 	}

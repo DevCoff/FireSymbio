@@ -39,6 +39,10 @@ func dispatchPrimary(parsed parsedArgs, cat i18n.Catalog) (string, int, error) {
 		return runAlias(parsed, cat)
 	case "check":
 		return runCheck(parsed, cat)
+	case "list":
+		return runList(parsed)
+	case "show":
+		return runShow(parsed)
 	default:
 		return "", 1, fmt.Errorf("Unknown command: %s. Use --help.", parsed.cmd)
 	}
