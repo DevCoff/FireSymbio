@@ -110,6 +110,7 @@ O resumo serve para revisar o contexto de um projeto v2 registrado. Ele não per
 - [Guia Inicial em Go](docs/go-guide.pt-BR.md)
 - [Guia Seguro de Testes Manuais](docs/manual-testing.pt-BR.md)
 - [Experimento FS-001: Seleção e Redução de Contexto](docs/experiments/FS-001-context-selection.pt-BR.md)
+- [Experimento FS-002 sobre transferência de contexto](docs/experiments/FS-002-handoff.pt-BR.md)
 - [Pacote de Avaliação Independente e Evidências](docs/evaluation.pt-BR.md)
 - [Proposta para Próximas Etapas](docs/roadmap-next-stages.pt-BR.md)
 - [Regras para Agentes e Contribuidores](AGENTS.md)

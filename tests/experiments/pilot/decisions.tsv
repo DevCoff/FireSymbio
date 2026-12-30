@@ -1,0 +1,26 @@
+project	tag	decision	why	ref
+p1	carrinho	Manter o carrinho por 36 horas.	Permitir que a compra continue no dia seguinte.	public/js/catalogo/carrinho.js
+p1	contato	Reter mensagens do contato por 17 dias.	Limitar a retenção de dados.	public/contato.php
+p1	backup	Gerar backup às 03h.	Evitar a janela de manutenção.	banco/backup.php
+p1	historico	Exibir 12 pedidos no histórico por página.	Facilitar a navegação no celular.	public/js/pedidos/historico.js
+p1	offline	Usar a cor âmbar no aviso offline.	Distinguir falhas de rede de erros de cadastro.	public/offline.html
+p2	ataque	Limitar o ataque a 27 pontos.	Controlar a duração dos duelos.	src/mecanica/batalha/ataque.js
+p2	tutorial	Separar o tutorial em 6 telas.	Distribuir a introdução em passos curtos.	src/historia/tutorial.js
+p2	menu	Manter 4 opções no menu.	Evitar rolagem no terminal.	src/menu/menu.js
+p2	dialogos	Limitar os diálogos a 72 colunas.	Preservar as margens.	src/menu/dialogos.js
+p2	inimigo	Usar o símbolo lobo para o inimigo.	Facilitar a leitura no mapa.	src/mecanica/npcs/inimigo.js
+p3	request	Aplicar o limite de 18 KB ao corpo do request.	Conter o custo de análise.	lib/request.js
+p3	resposta	Retornar respostas com código 202 para a fila.	Indicar processamento assíncrono.	lib/response.js
+p3	view	Expirar a view em 45 segundos.	Atualizar a prévia com frequência.	lib/view.js
+p3	aplicacao	Reservar a porta 4080 para a aplicação.	Separar o serviço de demonstração.	lib/application.js
+p3	utilitarios	Usar o prefixo coral nos utilitários.	Evitar colisões de nomes.	lib/utils.js
+p4	sessao	Expirar a sessão após 23 minutos.	Restringir o tempo ocioso.	src/flask/sessions.py
+p4	templates	Usar a extensão .j2 nos templates.	Facilitar o reconhecimento pelo editor.	src/flask/templating.py
+p4	cli	Usar o nome aurora na CLI.	Diferenciar a ferramenta de teste.	src/flask/cli.py
+p4	logging	Guardar 8 arquivos de logging.	Controlar a ocupação do disco.	src/flask/logging.py
+p4	sinais	Usar a etiqueta violeta para sinais.	Agrupar eventos no painel.	src/flask/signals.py
+p5	json	Usar 3 espaços de recuo na saída JSON.	Manter o formato do exemplo.	render/json.go
+p5	formulario	Aceitar 14 campos por formulário.	Restringir o tamanho do cadastro.	binding/form.go
+p5	logger	Usar o nível WARN no logger.	Reduzir o volume de mensagens.	logger.go
+p5	recuperacao	Aguardar 7 segundos para a recuperação.	Evitar novas tentativas imediatas.	recovery.go
+p5	rotas	Identificar o grupo de rotas pelo nome cedro.	Separar as regras do piloto.	routergroup.go
