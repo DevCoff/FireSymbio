@@ -12,6 +12,10 @@ const STOP_WORDS = new Set([
   'ou', 'os', 'as', 'um', 'se', 'so', 'mais', 'cada', 'pelo', 'pela',
   'the', 'and', 'for', 'with', 'from', 'that', 'this', 'only', 'not',
   'into', 'about', 'each', 'are', 'was', 'were',
+  'validar', 'corrigir', 'ajustar', 'revisar', 'manter', 'evitar',
+  'atualizar', 'alterar', 'criar', 'usar', 'verificar', 'configurar',
+  'fix', 'adjust', 'update', 'check', 'review', 'keep', 'use', 'add',
+  'validate', 'configure', 'change', 'regra', 'regras', 'rule', 'rules',
 ]);
 
 export function tokenize(text) {
