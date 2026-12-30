@@ -5,26 +5,6 @@ import (
 	"strings"
 )
 
-const helpText = `FireSymbio PoC (01C/Go) | firesymbio <command>
-
-Decision proof-of-concept commands:
-  init <id> <dir>                  Register project ID for an explicit folder (read-only)
-  decide <id> "<text>" --why "<r>" Record an active decision (optional: --tags, --ref, --replaces)
-  context <id> "<task>"            Select active decisions for a task (--max-chars, --compact, --no-aliases, --format)
-  alias <id> <term> "<a,b>"        Configure project-local synonym aliases (offline, no global dictionary)
-  check <id>                       Verify references without modifying files (optional: --format)
-
-Legacy v0.2.0 commands (v1 JSON compatibility, read/write isolated):
-  analisar [dir]                   Inspect root signals without writing
-  iniciar <id> [dir]               Create legacy v1 context
-  importar <id> <file.json>        Import legacy v1 JSON context
-  atualizar <id>                   Update legacy v1 fields
-  registrar <id> "<note>"          Append line to legacy v1 history
-  contexto <id>                    Print legacy v1 JSON
-  gerar <id> [--modo revisar]      Generate legacy v1 prompt (default: planejar)
-
-Check exit codes: 0 = valid references, 2 = broken/invalid references, 1 = command/storage error.`
-
 type parsedArgs struct {
 	cmd         string
 	positionals []string
@@ -35,8 +15,9 @@ type parsedArgs struct {
 
 var stringFlags = map[string]bool{
 	"why": true, "tags": true, "ref": true, "replaces": true,
-	"max-chars": true, "format": true, "projeto": true, "objetivo": true,
-	"limites": true, "criterios": true, "historico": true, "modo": true,
+	"max-chars": true, "format": true, "lang": true,
+	"projeto": true, "objetivo": true, "limites": true,
+	"criterios": true, "historico": true, "modo": true,
 }
 
 var boolFlags = map[string]bool{
@@ -44,11 +25,11 @@ var boolFlags = map[string]bool{
 }
 
 var allowedPocFlags = map[string]map[string]bool{
-	"init":    {},
-	"decide":  {"why": true, "tags": true, "ref": true, "replaces": true},
-	"context": {"max-chars": true, "compact": true, "no-aliases": true, "format": true},
-	"alias":   {},
-	"check":   {"format": true},
+	"init":    {"lang": true},
+	"decide":  {"why": true, "tags": true, "ref": true, "replaces": true, "lang": true},
+	"context": {"max-chars": true, "compact": true, "no-aliases": true, "format": true, "lang": true},
+	"alias":   {"lang": true},
+	"check":   {"format": true, "lang": true},
 }
 
 func parseFlagToken(args []string, i int, out *parsedArgs) (int, error) {

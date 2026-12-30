@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/DevCoff/FireSymbio/internal/decisions"
+	"github.com/DevCoff/FireSymbio/internal/i18n"
 	"github.com/DevCoff/FireSymbio/internal/selector"
 )
 
@@ -35,7 +36,7 @@ type contextJSONOutput struct {
 	Output       string   `json:"output"`
 }
 
-func runInit(p parsedArgs) (string, int, error) {
+func runInit(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 	if len(p.positionals) != 3 || p.positionals[1] == "" || p.positionals[2] == "" {
 		return "", 1, fmt.Errorf("Usage: firesymbio init <id> <dir>")
 	}
@@ -43,20 +44,19 @@ func runInit(p parsedArgs) (string, int, error) {
 	if err != nil {
 		return "", 1, err
 	}
-	signals := "none"
+	signals := cat.None
 	if len(rec.Signals) > 0 {
 		signals = strings.Join(rec.Signals, ", ")
 	}
-	guides := "none"
+	guides := cat.None
 	if len(rec.Guides) > 0 {
 		guides = strings.Join(rec.Guides, ", ")
 	}
-	out := fmt.Sprintf("Initialized project %q -> %s\nRoot signals: %s | Guides: %s",
-		rec.ID, rec.RootPath, signals, guides)
+	out := fmt.Sprintf(cat.InitSaved+"\n"+cat.InitSignals, rec.ID, rec.RootPath, signals, guides)
 	return out, 0, nil
 }
 
-func runDecide(p parsedArgs) (string, int, error) {
+func runDecide(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 	if len(p.positionals) != 3 || p.positionals[1] == "" || p.positionals[2] == "" {
 		return "", 1, fmt.Errorf("Usage: firesymbio decide <id> \"<decision>\" --why \"<reason>\"")
 	}
@@ -71,11 +71,11 @@ func runDecide(p parsedArgs) (string, int, error) {
 	}
 	note := ""
 	if res.Entry.Replaces != nil {
-		note = fmt.Sprintf(" (replaces %s)", *res.Entry.Replaces)
+		note = fmt.Sprintf(cat.DecideReplaces, *res.Entry.Replaces)
 	}
-	lines := []string{fmt.Sprintf("Recorded %s%s in %q.", res.Entry.ID, note, p.positionals[1])}
+	lines := []string{fmt.Sprintf(cat.DecideRecorded, res.Entry.ID, note, p.positionals[1])}
 	if len(res.MissingRefs) > 0 {
-		lines = append(lines, "Warning: referenced path(s) currently missing: "+strings.Join(res.MissingRefs, ", "))
+		lines = append(lines, fmt.Sprintf(cat.DecideMissingRefs, strings.Join(res.MissingRefs, ", ")))
 	}
 	return strings.Join(lines, "\n"), 0, nil
 }
@@ -126,7 +126,7 @@ func formatContextJSON(res selector.SelectionResult, rendered selector.RenderedC
 	return out, 0, nil
 }
 
-func runAlias(p parsedArgs) (string, int, error) {
+func runAlias(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 	if len(p.positionals) != 4 || p.positionals[1] == "" || p.positionals[2] == "" || p.positionals[3] == "" {
 		return "", 1, fmt.Errorf("Usage: firesymbio alias <id> <term> \"<alias1,alias2>\"")
 	}
@@ -134,10 +134,35 @@ func runAlias(p parsedArgs) (string, int, error) {
 	if err != nil {
 		return "", 1, err
 	}
-	return fmt.Sprintf("Saved alias %q -> [%s] in %q.", term, strings.Join(targets, ", "), p.positionals[1]), 0, nil
+	return fmt.Sprintf(cat.AliasSaved, term, strings.Join(targets, ", "), p.positionals[1]), 0, nil
 }
 
-func runCheck(p parsedArgs) (string, int, error) {
+func formatLocalizedCheck(report decisions.CheckReport, cat i18n.Catalog) string {
+	lines := []string{
+		fmt.Sprintf("FireSymbio check | %s (%s)", report.ID, report.RootPath),
+		fmt.Sprintf(cat.CheckCounts, report.ActiveCount, report.SupersededCount),
+	}
+	if len(report.Findings) == 0 {
+		lines = append(lines, cat.CheckOK)
+	} else {
+		lines = append(lines, fmt.Sprintf(cat.CheckIssues, len(report.Findings)))
+		for _, f := range report.Findings {
+			prefix := "[ROOT]"
+			if f.DecisionID != nil {
+				prefix = "[" + *f.DecisionID + "]"
+			}
+			lines = append(lines, fmt.Sprintf("- %s %s: %s — %s", prefix, f.Status, f.Ref, f.Reason))
+		}
+	}
+	for _, a := range report.Advisories {
+		lines = append(lines, fmt.Sprintf("- [%s] warning: suspicious instruction-like text (%s)",
+			a.DecisionID, strings.Join(a.Flags, ", ")))
+	}
+	lines = append(lines, cat.CheckNote)
+	return strings.Join(lines, "\n")
+}
+
+func runCheck(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 	if len(p.positionals) != 2 || p.positionals[1] == "" {
 		return "", 1, fmt.Errorf("Usage: firesymbio check <id>")
 	}
@@ -152,5 +177,5 @@ func runCheck(p parsedArgs) (string, int, error) {
 		}
 		return out, report.ExitCode, nil
 	}
-	return decisions.FormatCheckReport(report), report.ExitCode, nil
+	return formatLocalizedCheck(report, cat), report.ExitCode, nil
 }

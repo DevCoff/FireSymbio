@@ -4,16 +4,39 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/DevCoff/FireSymbio/internal/i18n"
 	"github.com/DevCoff/FireSymbio/internal/legacy"
 )
+
+func resolveHelp(parsed parsedArgs, lang string) (string, bool) {
+	if parsed.bools["help"] {
+		if h := i18n.CommandHelp(lang, parsed.cmd); h != "" {
+			return h, true
+		}
+		return i18n.MainHelp(lang), true
+	}
+	if parsed.cmd == "" || parsed.cmd == "help" || parsed.cmd == "ajuda" {
+		if len(parsed.positionals) >= 2 {
+			if h := i18n.CommandHelp(lang, parsed.positionals[1]); h != "" {
+				return h, true
+			}
+		}
+		return i18n.MainHelp(lang), true
+	}
+	return "", false
+}
 
 func dispatch(args []string) (string, int, error) {
 	parsed, err := parseCLIArgs(args)
 	if err != nil {
 		return "", 1, err
 	}
-	if parsed.cmd == "" || parsed.bools["help"] || parsed.cmd == "ajuda" || parsed.cmd == "help" {
-		return helpText, 0, nil
+	lang, err := i18n.ResolveLang(parsed.strings["lang"])
+	if err != nil {
+		return "", 1, err
+	}
+	if helpOut, ok := resolveHelp(parsed, lang); ok {
+		return helpOut, 0, nil
 	}
 	if legacy.IsLegacyCommand(parsed.cmd) {
 		if len(parsed.refs) > 0 || len(parsed.bools) > 0 {
@@ -28,17 +51,18 @@ func dispatch(args []string) (string, int, error) {
 	if err := validatePocFlags(parsed); err != nil {
 		return "", 1, err
 	}
+	cat := i18n.Get(lang)
 	switch parsed.cmd {
 	case "init":
-		return runInit(parsed)
+		return runInit(parsed, cat)
 	case "decide":
-		return runDecide(parsed)
+		return runDecide(parsed, cat)
 	case "context":
 		return runContext(parsed)
 	case "alias":
-		return runAlias(parsed)
+		return runAlias(parsed, cat)
 	case "check":
-		return runCheck(parsed)
+		return runCheck(parsed, cat)
 	default:
 		return "", 1, fmt.Errorf("Unknown command: %s. Use --help.", parsed.cmd)
 	}
