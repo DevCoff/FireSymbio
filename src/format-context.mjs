@@ -58,28 +58,15 @@ function joinOutput(header, blocks, footer) {
   return [header, ...blocks, footer].filter(Boolean).join('\n\n');
 }
 
-export function renderContextResult(result, maxChars) {
-  const header = buildHeader(result);
-  if (result.legacyV1Only) {
-    const note = `No approved decisions. Legacy v1 exists for "${result.id}" and was not dumped (use "contexto ${result.id}").`;
-    const text = joinOutput(header, [], note);
-    return { text: text.slice(0, maxChars), selected: [], omitted: [] };
-  }
-  if (!result.candidates.length) {
-    const note = `No matching active decisions (active: ${result.activeCount}, superseded: ${result.supersededCount}).`;
-    const text = joinOutput(header, [], note);
-    return { text: text.slice(0, maxChars), selected: [], omitted: [] };
-  }
-
+function packCandidates(header, candidates, maxChars) {
   const selected = [];
   const blocks = [];
   const omitted = [];
-  const remainingAll = result.candidates;
 
-  for (let i = 0; i < remainingAll.length; i += 1) {
-    const candidate = remainingAll[i];
+  for (let i = 0; i < candidates.length; i += 1) {
+    const candidate = candidates[i];
     const block = formatCandidateBlock(candidate);
-    const restAfter = remainingAll.slice(i + 1);
+    const restAfter = candidates.slice(i + 1);
     const baseAfter = joinOutput(header, [...blocks, block], '').length;
     const availAfter = Math.max(0, maxChars - baseAfter - 2);
     const footerReserve = restAfter.length
@@ -90,14 +77,26 @@ export function renderContextResult(result, maxChars) {
       selected.push(candidate);
       blocks.push(block);
     } else {
-      omitted.push(...remainingAll.slice(i));
+      omitted.push(...candidates.slice(i));
       break;
     }
   }
+  return { selected, blocks, omitted };
+}
 
+export function renderContextResult(result, maxChars) {
+  const header = buildHeader(result);
+  if (result.legacyV1Only) {
+    const note = `No approved decisions. Legacy v1 exists for "${result.id}" and was not dumped (use "contexto ${result.id}").`;
+    return { text: joinOutput(header, [], note).slice(0, maxChars), selected: [], omitted: [] };
+  }
+  if (!result.candidates.length) {
+    const note = `No matching active decisions (active: ${result.activeCount}, superseded: ${result.supersededCount}).`;
+    return { text: joinOutput(header, [], note).slice(0, maxChars), selected: [], omitted: [] };
+  }
+  const { selected, blocks, omitted } = packCandidates(header, result.candidates, maxChars);
   const baseLength = joinOutput(header, blocks, '').length;
   const avail = Math.max(0, maxChars - baseLength - 2);
   const footer = buildOmissionLine(omitted, avail);
-  const text = joinOutput(header, blocks, footer);
-  return { text, selected, omitted };
+  return { text: joinOutput(header, blocks, footer), selected, omitted };
 }
