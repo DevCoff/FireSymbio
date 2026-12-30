@@ -13,9 +13,10 @@ const MinMaxChars = 120
 
 // RenderedContext holds the final formatted string and budget packing metadata.
 type RenderedContext struct {
-	Text     string
-	Selected []Candidate
-	Omitted  []Candidate
+	Text           string
+	Selected       []Candidate
+	Omitted        []Candidate
+	AdaptedCompact bool
 }
 
 // ParseMaxChars parses and validates --max-chars (integer >= 120).
@@ -196,17 +197,8 @@ func packCandidates(header string, candidates []Candidate, maxChars int, compact
 	return selected, blocks, omitted
 }
 
-// RenderContextResult formats selected decisions without ever cutting a decision mid-way.
-func RenderContextResult(res SelectionResult, maxChars int, compact bool) RenderedContext {
+func renderWithMode(res SelectionResult, maxChars int, compact bool) RenderedContext {
 	header := buildHeader(res, maxChars, compact)
-	if res.LegacyV1Only {
-		note := fmt.Sprintf("No approved decisions. Legacy v1 exists for %q and was not dumped (use \"contexto %s\").", res.ID, res.ID)
-		return RenderedContext{Text: truncateRunes(joinOutput(header, nil, note, compact), maxChars)}
-	}
-	if len(res.Candidates) == 0 {
-		note := fmt.Sprintf("No matching active decisions (active: %d, superseded: %d).", res.ActiveCount, res.SupersededCount)
-		return RenderedContext{Text: truncateRunes(joinOutput(header, nil, note, compact), maxChars)}
-	}
 	selected, blocks, omitted := packCandidates(header, res.Candidates, maxChars, compact)
 	baseLen := utf8.RuneCountInString(joinOutput(header, blocks, "", compact))
 	avail := maxChars - baseLen - 2
@@ -219,4 +211,31 @@ func RenderContextResult(res SelectionResult, maxChars int, compact bool) Render
 		Selected: selected,
 		Omitted:  omitted,
 	}
+}
+
+// RenderContextResult formats selected decisions with adaptive fallback to compact when needed.
+func RenderContextResult(res SelectionResult, maxChars int, compact bool) RenderedContext {
+	if res.LegacyV1Only {
+		header := buildHeader(res, maxChars, compact)
+		note := fmt.Sprintf("No approved decisions. Legacy v1 exists for %q and was not dumped (use \"contexto %s\").", res.ID, res.ID)
+		return RenderedContext{Text: truncateRunes(joinOutput(header, nil, note, compact), maxChars)}
+	}
+	if len(res.Candidates) == 0 {
+		header := buildHeader(res, maxChars, compact)
+		note := fmt.Sprintf("No matching active decisions (active: %d, superseded: %d).", res.ActiveCount, res.SupersededCount)
+		return RenderedContext{Text: truncateRunes(joinOutput(header, nil, note, compact), maxChars)}
+	}
+	if compact {
+		return renderWithMode(res, maxChars, true)
+	}
+	detailed := renderWithMode(res, maxChars, false)
+	if len(detailed.Omitted) == 0 {
+		return detailed
+	}
+	fallback := renderWithMode(res, maxChars, true)
+	if len(fallback.Selected) > len(detailed.Selected) || len(detailed.Selected) == 0 {
+		fallback.AdaptedCompact = true
+		return fallback
+	}
+	return detailed
 }
