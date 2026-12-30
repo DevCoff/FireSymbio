@@ -79,6 +79,22 @@ A ajuda está disponível no comando principal e por subcomando em inglês (padr
 ./dist/firesymbio context --help --lang pt-BR
 ```
 
+## Retomar o trabalho em outro assistente
+
+Na pasta registrada acima, gere um resumo para revisão manual.
+
+```bash
+firesymbio handoff "Retomar o checkout" --tag carrinho --pending "Testar o carrinho vazio" --lang pt-BR
+```
+
+O comando exibe no terminal um texto compatível com Markdown. Copie o texto revisado ou redirecione a saída para um novo arquivo privado **fora do projeto**. A CLI não envia o resumo, não lê o histórico de conversas e não salva as pendências. O histórico do terminal pode guardar os argumentos.
+
+- A seleção segue o comando `context`. Use apenas a tarefa para seleção automática, `--ids DEC-001,DEC-004` para definir a ordem ou `--tag carrinho` para filtrar por uma tag. Repita `--pending` para incluir mais pendências.
+- Cada decisão incluída traz a justificativa e os caminhos relativos existentes. A verificação consulta apenas metadados. O resumo informa quantos caminhos ficaram sem verificação e omite seus nomes. Confirme se a decisão continua válida e remova dados sensíveis antes de compartilhar.
+- O padrão de `--max-chars` é 1500 caracteres Unicode, sem contar a quebra de linha final. O mínimo aceito é 120. O resumo mantém as decisões inteiras, em ordem, e informa as omissões. Se a tarefa, as pendências e os avisos obrigatórios não couberem, aumente o limite. Em caso de erro, nenhum resumo parcial será exibido.
+
+O resumo serve para revisar o contexto de um projeto v2 registrado. Ele não permite restaurar um projeto ou importar decisões.
+
 ## Privacidade, Segurança e Limitações
 
 - **Offline e custo zero:** Sem APIs externas de IA, sem nuvem e sem telemetria.

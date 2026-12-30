@@ -79,6 +79,22 @@ Help is available globally and per command in English (default) or Brazilian Por
 ./dist/firesymbio context --help --lang pt-BR
 ```
 
+## Resume work in another assistant
+
+From the registered folder above, generate a summary for manual review.
+
+```bash
+firesymbio handoff "Resume checkout" --tag cart --pending "Test an empty cart"
+```
+
+The command writes plain text compatible with Markdown to stdout. Copy the reviewed text or redirect it to a new private file **outside the project**. The CLI never sends the packet, reads chat history or saves pending items. Shell history can retain your arguments.
+
+- Selection works like `context`. Use the task alone for automatic matching, `--ids DEC-001,DEC-004` for explicit order or `--tag cart` for a single tag. Repeat `--pending` to include more open items.
+- Each included decision has its rationale and any existing relative paths. Only path metadata is checked. Unverified paths are counted without exposing names. Confirm the decision is still valid and remove sensitive text before sharing.
+- `--max-chars` defaults to 1500 Unicode code points excluding the final newline. The minimum accepted value is 120. The packet keeps whole decisions in order and reports omissions. If the task, pending items and required notices do not fit, increase the limit. No partial packet is printed on error.
+
+This is a reviewable summary of a registered v2 project. It cannot restore a project or import decisions.
+
 ## Privacy, Security, and Limitations
 
 - **Offline and zero-cost:** No external AI APIs, no cloud sync, no telemetry.
