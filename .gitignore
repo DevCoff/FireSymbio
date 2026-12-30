@@ -1,0 +1,12 @@
+# Compiled binaries and build artifacts (never commit executables)
+dist/
+*.exe
+*.out
+*.test
+firesymbio
+firesymbio-*
+
+# Local runtime / temporary data
+.firesymbio-poc/
+*.tmp
+*.lock
