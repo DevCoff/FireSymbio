@@ -2,68 +2,110 @@
 package selector
 
 import (
-	"regexp"
+	"path"
 	"sort"
 	"strings"
+	"unicode"
 
 	"github.com/DevCoff/FireSymbio/internal/security"
 )
 
-var (
-	tokenSplitRe = regexp.MustCompile(`[^a-z0-9]+`)
-	aliasCleanRe = regexp.MustCompile(`[^a-z0-9-]+`)
-)
-
 var stopWords = map[string]struct{}{
+	// Portuguese function words
 	"de": {}, "da": {}, "do": {}, "das": {}, "dos": {}, "para": {}, "com": {},
 	"sem": {}, "por": {}, "que": {}, "uma": {}, "uns": {}, "umas": {}, "nos": {},
 	"nas": {}, "ao": {}, "aos": {}, "em": {}, "na": {}, "no": {}, "ou": {},
 	"os": {}, "as": {}, "um": {}, "se": {}, "so": {}, "mais": {}, "cada": {},
-	"pelo": {}, "pela": {}, "the": {}, "and": {}, "for": {}, "with": {},
-	"from": {}, "that": {}, "this": {}, "only": {}, "not": {}, "into": {},
-	"about": {}, "each": {}, "are": {}, "was": {}, "were": {},
+	"pelo": {}, "pela": {}, "antes": {}, "depois": {}, "entre": {}, "sobre": {},
+	"como": {}, "quando": {}, "onde": {}, "porque": {}, "ainda": {}, "apenas": {},
+	// English function words
+	"the": {}, "and": {}, "for": {}, "with": {}, "from": {}, "that": {}, "this": {},
+	"only": {}, "not": {}, "into": {}, "about": {}, "each": {}, "are": {}, "was": {},
+	"were": {}, "to": {}, "in": {}, "on": {}, "of": {}, "at": {}, "by": {}, "or": {},
+	"is": {}, "be": {}, "it": {}, "an": {}, "all": {}, "if": {}, "up": {}, "we": {},
+	"my": {}, "its": {}, "our": {}, "can": {}, "may": {}, "any": {}, "via": {},
+	"per": {}, "but": {}, "has": {}, "had": {}, "have": {}, "than": {}, "then": {},
+	"they": {}, "them": {}, "their": {}, "there": {}, "when": {}, "where": {},
+	"which": {}, "while": {}, "will": {}, "your": {}, "should": {}, "must": {},
+	"need": {}, "needs": {}, "without": {}, "after": {}, "before": {}, "under": {},
+	"over": {}, "during": {}, "between": {}, "using": {}, "used": {}, "does": {},
+	"dont": {}, "also": {},
+	// Spanish function words
+	"el": {}, "la": {}, "los": {}, "las": {}, "del": {}, "al": {}, "en": {}, "con": {},
+	"sin": {}, "uno": {}, "unos": {}, "pero": {}, "son": {}, "ser": {}, "esta": {},
+	"este": {}, "esto": {}, "sus": {}, "hay": {}, "mas": {}, "solo": {}, "tras": {},
+	// Generic task verbs (PT/EN/ES)
 	"validar": {}, "corrigir": {}, "ajustar": {}, "revisar": {}, "manter": {},
 	"evitar": {}, "atualizar": {}, "alterar": {}, "criar": {}, "usar": {},
-	"verificar": {}, "configurar": {}, "fix": {}, "adjust": {}, "update": {},
-	"check": {}, "review": {}, "keep": {}, "use": {}, "add": {},
-	"validate": {}, "configure": {}, "change": {}, "regra": {}, "regras": {},
-	"rule": {}, "rules": {},
+	"verificar": {}, "configurar": {}, "garantir": {}, "aplicar": {}, "definir": {},
+	"fix": {}, "adjust": {}, "update": {}, "check": {}, "review": {}, "keep": {},
+	"use": {}, "add": {}, "validate": {}, "configure": {}, "change": {}, "ensure": {},
+	"make": {}, "handle": {}, "avoid": {}, "regra": {}, "regras": {}, "rule": {}, "rules": {},
 }
 
-// StemToken normalizes simple Portuguese and English plural suffixes deterministically.
+// StemToken normalizes conservative Portuguese and English plural suffixes.
 func StemToken(token string) string {
-	if len(token) > 5 && strings.HasSuffix(token, "oes") {
+	n := len([]rune(token))
+	if n > 5 && strings.HasSuffix(token, "oes") {
 		return token[:len(token)-3] + "ao"
 	}
-	if len(token) > 4 && strings.HasSuffix(token, "ens") {
+	if n > 4 && strings.HasSuffix(token, "ens") {
 		return token[:len(token)-2] + "m"
 	}
-	if len(token) > 3 && strings.HasSuffix(token, "s") && !strings.HasSuffix(token, "ss") {
+	if n > 5 && strings.HasSuffix(token, "statuses") {
+		return "status"
+	}
+	if n > 5 && strings.HasSuffix(token, "ses") && !strings.HasSuffix(token, "uses") {
+		return token[:len(token)-2]
+	}
+	if n > 3 && strings.HasSuffix(token, "s") &&
+		!strings.HasSuffix(token, "ss") && !strings.HasSuffix(token, "us") && !strings.HasSuffix(token, "is") {
 		return token[:len(token)-1]
 	}
 	return token
 }
 
-// Tokenize folds text, removes stopwords and returns normalized tokens.
+// Tokenize folds text using Unicode letters/numbers (supports non-Latin scripts) and removes stopwords.
 func Tokenize(text string) map[string]struct{} {
 	folded := security.FoldText(text)
-	parts := tokenSplitRe.Split(folded, -1)
+	parts := strings.FieldsFunc(folded, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+	})
 	tokens := make(map[string]struct{}, len(parts))
 	for _, part := range parts {
-		if len(part) < 2 {
+		if len([]rune(part)) < 2 {
 			continue
 		}
 		if _, skip := stopWords[part]; skip {
 			continue
 		}
-		tokens[StemToken(part)] = struct{}{}
+		st := StemToken(part)
+		if _, skip := stopWords[st]; skip {
+			continue
+		}
+		tokens[st] = struct{}{}
 	}
 	return tokens
 }
 
+// RefBasenames extracts filename stems from relative references (excluding parent directory noise).
+func RefBasenames(refs []string) string {
+	bases := make([]string, 0, len(refs))
+	for _, ref := range refs {
+		base := path.Base(strings.ReplaceAll(ref, `\`, "/"))
+		ext := path.Ext(base)
+		bases = append(bases, strings.TrimSuffix(base, ext))
+	}
+	return strings.Join(bases, " ")
+}
+
 func cleanAliasKey(raw string) string {
-	cleaned := aliasCleanRe.ReplaceAllString(security.FoldText(raw), "")
-	if len(cleaned) < 2 {
+	folded := security.FoldText(raw)
+	parts := strings.FieldsFunc(folded, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r) && r != '-'
+	})
+	cleaned := strings.Join(parts, "")
+	if len([]rune(cleaned)) < 2 {
 		return ""
 	}
 	return StemToken(cleaned)

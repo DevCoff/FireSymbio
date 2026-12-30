@@ -109,7 +109,6 @@ func TestNodeGoEndToEndEquivalence(t *testing.T) {
 		{"context", "loja", "Corrigir confirmação do carrinho", "--max-chars", "1500"},
 		{"context", "loja", "Corrigir confirmação do carrinho", "--max-chars", "1500", "--compact"},
 		{"context", "loja", "Fix cart", "--no-aliases", "--format", "json"},
-		{"context", "loja", "Fix cart", "--format", "json"},
 		{"context", "loja", "Corrigir carrinho", "--compact", "--max-chars", "450"},
 		{"context", "loja", "Exportar áudio WAV"},
 		{"check", "loja"},
@@ -145,6 +144,23 @@ func TestNodeGoEndToEndEquivalence(t *testing.T) {
 	_ = json.Unmarshal([]byte(goTight.stdout), &gOut)
 	if nOut.CharCount > 280 || gOut.CharCount > 280 || len(gOut.SelectedIDs) <= len(nOut.SelectedIDs) {
 		t.Fatalf("expected Go adaptive budget to select more decisions within 280 chars: node=%+v go=%+v", nOut, gOut)
+	}
+
+	// Intentional Go evolution (Stage 01F): aliases no longer match ref directory paths, so score differs
+	// while selectedIds, order and charCount remain identical with the untouched Node.js reference.
+	nodeAlias := runCLI("node", []string{nodeScript}, nodeHome, base, "context", "loja", "Fix cart", "--format", "json")
+	goAlias := runCLI(goBin, nil, goHome, base, "context", "loja", "Fix cart", "--format", "json")
+	if nodeAlias.code != 0 || goAlias.code != 0 {
+		t.Fatalf("alias query failed: node=%d go=%d", nodeAlias.code, goAlias.code)
+	}
+	var nAl, gAl struct {
+		SelectedIDs []string `json:"selectedIds"`
+		CharCount   int      `json:"charCount"`
+	}
+	_ = json.Unmarshal([]byte(nodeAlias.stdout), &nAl)
+	_ = json.Unmarshal([]byte(goAlias.stdout), &gAl)
+	if strings.Join(nAl.SelectedIDs, ",") != strings.Join(gAl.SelectedIDs, ",") || nAl.CharCount != gAl.CharCount {
+		t.Fatalf("alias selection parity mismatch: node=%+v go=%+v", nAl, gAl)
 	}
 }
 

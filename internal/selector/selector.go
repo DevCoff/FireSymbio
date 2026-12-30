@@ -12,6 +12,8 @@ import (
 	"github.com/DevCoff/FireSymbio/internal/storage"
 )
 
+const minRelevanceScore = 2
+
 // Candidate represents a scored active decision ready for budget packing.
 type Candidate struct {
 	Decision        storage.Decision
@@ -19,6 +21,7 @@ type Candidate struct {
 	MatchedTags     []string
 	MatchedTerms    []string
 	MatchedAliases  []string
+	MatchedReplaces []string
 	RefChecks       []security.RefCheck
 	BrokenRefs      []security.RefCheck
 	SuspiciousFlags []string
@@ -32,6 +35,45 @@ type SelectionResult struct {
 	ActiveCount     int
 	SupersededCount int
 	Candidates      []Candidate
+}
+
+type scoreBreakdown struct {
+	score    int
+	tags     []string
+	terms    []string
+	aliases  []string
+	replaces []string
+}
+
+func buildSupersededChains(list []storage.Decision) map[string][]storage.Decision {
+	byID := make(map[string]storage.Decision, len(list))
+	for _, d := range list {
+		byID[strings.ToUpper(d.ID)] = d
+	}
+	chains := map[string][]storage.Decision{}
+	for _, d := range list {
+		if d.Status != "superseded" || d.SupersededBy == nil {
+			continue
+		}
+		cur := *d.SupersededBy
+		visited := map[string]bool{strings.ToUpper(d.ID): true}
+		for cur != "" && !visited[strings.ToUpper(cur)] {
+			visited[strings.ToUpper(cur)] = true
+			next, ok := byID[strings.ToUpper(cur)]
+			if !ok {
+				break
+			}
+			if next.Status == "active" {
+				chains[next.ID] = append(chains[next.ID], d)
+				break
+			}
+			if next.SupersededBy == nil {
+				break
+			}
+			cur = *next.SupersededBy
+		}
+	}
+	return chains
 }
 
 func matchTags(tags []string, taskFolded string, taskTokens map[string]struct{}, aliasTokens map[string]string) ([]string, map[string]struct{}, int) {
@@ -80,38 +122,68 @@ func scoreDirectTerms(taskTokens, summary, why, refs map[string]struct{}) (int, 
 	return score, matched
 }
 
-func scoreDecision(dec storage.Decision, taskFolded string, taskTokens map[string]struct{}, aliasTokens map[string]string) (int, []string, []string, []string) {
+func scoreSupersededBridge(oldList []storage.Decision, taskTokens, activeMatched map[string]struct{}) (int, []string) {
+	score := 0
+	bridged := map[string]struct{}{}
+	for _, old := range oldList {
+		oldTags := Tokenize(strings.Join(old.Tags, " "))
+		oldSum := Tokenize(old.Decision)
+		for tok := range taskTokens {
+			if _, already := activeMatched[tok]; already {
+				continue
+			}
+			if _, ok := oldTags[tok]; ok {
+				score += 2
+				bridged[old.ID] = struct{}{}
+			} else if _, ok := oldSum[tok]; ok {
+				score += 1
+				bridged[old.ID] = struct{}{}
+			}
+		}
+	}
+	out := make([]string, 0, len(bridged))
+	for id := range bridged {
+		out = append(out, id)
+	}
+	sort.Strings(out)
+	return score, out
+}
+
+func scoreDecision(dec storage.Decision, replaced []storage.Decision, taskFolded string, taskTokens map[string]struct{}, aliasTokens map[string]string) scoreBreakdown {
 	matchedTags, matchedAliases, score := matchTags(dec.Tags, taskFolded, taskTokens, aliasTokens)
 	summary := Tokenize(dec.Decision)
 	why := Tokenize(dec.Why)
-	refs := Tokenize(strings.Join(dec.Refs, " "))
+	refs := Tokenize(RefBasenames(dec.Refs))
 	directScore, matchedTerms := scoreDirectTerms(taskTokens, summary, why, refs)
 	score += directScore
 
+	activeMatched := map[string]struct{}{}
+	for _, t := range matchedTags {
+		activeMatched[StemToken(security.FoldText(t))] = struct{}{}
+	}
+	for _, t := range matchedTerms {
+		activeMatched[t] = struct{}{}
+	}
+
+	// Aliases match tags and summary only (never parent directory segments of refs).
 	for aliasTerm, origin := range aliasTokens {
-		hit := false
 		if _, ok := summary[aliasTerm]; ok {
 			score += 1
-			hit = true
-		}
-		if _, ok := why[aliasTerm]; ok {
-			score += 1
-			hit = true
-		}
-		if _, ok := refs[aliasTerm]; ok {
-			score += 1
-			hit = true
-		}
-		if hit {
 			matchedAliases[origin+"->"+aliasTerm] = struct{}{}
 		}
 	}
+	bridgeScore, bridgedIDs := scoreSupersededBridge(replaced, taskTokens, activeMatched)
+	score += bridgeScore
+
 	aliasList := make([]string, 0, len(matchedAliases))
 	for a := range matchedAliases {
 		aliasList = append(aliasList, a)
 	}
 	sort.Strings(aliasList)
-	return score, matchedTags, matchedTerms, aliasList
+	return scoreBreakdown{
+		score: score, tags: matchedTags, terms: matchedTerms,
+		aliases: aliasList, replaces: bridgedIDs,
+	}
 }
 
 func sortCandidates(candidates []Candidate) {
@@ -131,6 +203,7 @@ func sortCandidates(candidates []Candidate) {
 }
 
 func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded string, taskTokens map[string]struct{}, aliasTokens map[string]string) (int, []Candidate) {
+	chains := buildSupersededChains(rec.Decisions)
 	candidates := []Candidate{}
 	activeCount := 0
 	for _, dec := range rec.Decisions {
@@ -138,8 +211,8 @@ func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded str
 			continue
 		}
 		activeCount++
-		score, mTags, mTerms, mAliases := scoreDecision(dec, taskFolded, taskTokens, aliasTokens)
-		if score <= 0 {
+		sb := scoreDecision(dec, chains[dec.ID], taskFolded, taskTokens, aliasTokens)
+		if sb.score < minRelevanceScore {
 			continue
 		}
 		refChecks := decisions.InspectDecisionRefs(realRoot, dec)
@@ -151,8 +224,9 @@ func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded str
 		}
 		flags := security.DetectSuspiciousText(dec.Decision + " " + dec.Why)
 		candidates = append(candidates, Candidate{
-			Decision: dec, Score: score, MatchedTags: mTags, MatchedTerms: mTerms,
-			MatchedAliases: mAliases, RefChecks: refChecks, BrokenRefs: broken, SuspiciousFlags: flags,
+			Decision: dec, Score: sb.score, MatchedTags: sb.tags, MatchedTerms: sb.terms,
+			MatchedAliases: sb.aliases, MatchedReplaces: sb.replaces,
+			RefChecks: refChecks, BrokenRefs: broken, SuspiciousFlags: flags,
 		})
 	}
 	sortCandidates(candidates)

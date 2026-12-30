@@ -55,6 +55,9 @@ func buildReasonLine(c Candidate) string {
 	if len(c.MatchedAliases) > 0 {
 		parts = append(parts, "aliases="+strings.Join(c.MatchedAliases, ","))
 	}
+	if len(c.MatchedReplaces) > 0 {
+		parts = append(parts, "replaces="+strings.Join(c.MatchedReplaces, ","))
+	}
 	return strings.Join(parts, "; ")
 }
 
