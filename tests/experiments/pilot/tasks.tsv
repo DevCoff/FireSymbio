@@ -1,0 +1,21 @@
+project	kind	expected	task	A	B	C	D	answer
+p1	direct	1	Por quantas horas manter o carrinho?	24	36	48	72	B
+p1	paraphrase	2	Qual é o prazo em dias para apagar recados enviados pelo visitante?	10	15	30	17	D
+p1	pair	3,4	Qual é o horário do backup e quantos pedidos aparecem por página no histórico?	03h e 12	01h e 12	03h e 20	01h e 20	A
+p1	indirect	5	Qual cor indica que o cliente está sem conexão?	azul	verde	âmbar	cinza	C
+p2	direct	1	Qual é o limite de pontos do ataque?	15	20	24	27	D
+p2	paraphrase	2	Quantas etapas deve ter a primeira experiência do jogador?	6	5	4	3	A
+p2	pair	3,4	Quantas opções tem o menu e qual é a largura dos diálogos em colunas?	6 e 80	4 e 80	4 e 72	6 e 72	C
+p2	indirect	5	Qual animal representa o adversário?	urso	lobo	raposa	tigre	B
+p3	direct	1	Qual é o limite em KB do corpo do request?	18	16	32	20	A
+p3	paraphrase	2	Que status HTTP confirma que o trabalho entrou na fila?	200	201	202	204	C
+p3	pair	3,4	Qual é a validade da view em segundos e qual a porta da aplicação?	60 e 4080	45 e 4080	45 e 8080	60 e 8080	B
+p3	indirect	5	Qual palavra vem antes dos nomes das funções auxiliares?	mar	musgo	neve	coral	D
+p4	direct	1	Quantos minutos dura a sessão?	15	30	23	60	C
+p4	paraphrase	2	Que sufixo devem receber os modelos de página?	.html	.j2	.tmpl	.jinja	B
+p4	pair	3,4	Qual é o nome da CLI e quantos arquivos de logging manter?	aurora e 5	brisa e 8	brisa e 5	aurora e 8	D
+p4	indirect	5	Qual cor identifica as notificações internas?	violeta	azul	vermelho	verde	A
+p5	direct	1	Quantos espaços de recuo usar na saída JSON?	2	3	4	8	B
+p5	paraphrase	2	Quantas entradas podem ser enviadas na ficha?	12	16	20	14	D
+p5	pair	3,4	Que nível usar no logger e quantos segundos aguardar na recuperação?	WARN e 7	INFO e 7	WARN e 5	INFO e 5	A
+p5	indirect	5	Qual é o apelido do conjunto de endpoints?	pinho	carvalho	cedro	ipê	C
