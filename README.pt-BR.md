@@ -12,10 +12,11 @@ Trocar de conversa ou de ferramenta de IA costuma exigir reexplicar regras do pr
 
 ## Estado Experimental Atual
 
-O FireSymbio está em **fase experimental inicial** (ainda sem release pública nem instalador global).
+O FireSymbio está em **fase experimental** pronta para uso diário local em Windows e Linux.
 
 - **Implementação principal:** Go (`go.mod`, zero dependências externas, `ADR-0001`).
 - **Referência funcional temporária:** protótipo Node.js (`firesymbio.mjs`), mantido apenas para testes de equivalência durante esta fase.
+- **Acessibilidade econômica:** *FireSymbio should enable effective human–AI collaboration regardless of the user's financial resources* — funcionamento local e offline, sem assinatura obrigatória, fluxo manual de copiar e colar e orçamentos configuráveis de contexto.
 - O planejamento completo segue nas Milestones e Issues do GitHub.
 
 ## Suporte de Plataformas
@@ -24,9 +25,9 @@ O FireSymbio está em **fase experimental inicial** (ainda sem release pública 
 - **Experimental (verificação apenas de compilação):** Linux ARM64 (`linux/arm64`).
 - **Futuro (validação nativa adiada):** macOS (`darwin/amd64` e `darwin/arm64` são compilados de forma cruzada no CI sem reivindicar validação nativa nesta fase; acompanhado na Issue `#72`).
 
-## Compilação e Uso Local
+## Compilação, Instalação de Usuário e Uso Diário
 
-Exige **Go** (testado com Go 1.27; sem pacotes externos nem chaves de API):
+Exige **Go** (testado com Go 1.27; sem pacotes externos, privilégios administrativos nem chaves de API):
 
 ```bash
 git clone https://github.com/DevCoff/FireSymbio.git
@@ -34,21 +35,39 @@ cd FireSymbio
 go build -o dist/firesymbio ./cmd/firesymbio   # use dist/firesymbio.exe no Windows
 ```
 
-Execute um fluxo local isolado (funciona sem Git; `FIRESYMBIO_HOME` isola o armazenamento):
+Instalação opcional e reversível por usuário (nunca sobrescreve executáveis desconhecidos; a desinstalação preserva `FIRESYMBIO_HOME`):
+
+- **Windows x64 (PowerShell, sem administrador):**
+  ```powershell
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
+  # Para desinstalar mantendo seus dados:
+  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall.ps1
+  ```
+- **Linux x64 (`~/.local/bin`, sem alterar perfis de shell silenciosamente):**
+  ```bash
+  sh scripts/install.sh
+  # Para desinstalar mantendo seus dados:
+  sh scripts/uninstall.sh
+  ```
+
+Execute um fluxo local isolado (funciona sem Git; dentro de uma pasta registrada ou subdiretório você pode omitir `<id>`):
 
 ```bash
 export FIRESYMBIO_HOME=/tmp/firesymbio-demo
 mkdir -p /tmp/demo-loja/src
 touch /tmp/demo-loja/src/carrinho.js
 
-./dist/firesymbio init loja /tmp/demo-loja
-./dist/firesymbio decide loja "Descontar só itens confirmados" \
+firesymbio init loja /tmp/demo-loja
+cd /tmp/demo-loja
+firesymbio decide "Descontar só itens confirmados" \
   --why "Preservar adições posteriores" \
   --tags "carrinho,checkout" \
   --ref "src/carrinho.js"
-./dist/firesymbio alias loja carrinho "cesta,cart"
-./dist/firesymbio context loja "Corrigir confirmação da cesta" --max-chars 600
-./dist/firesymbio check loja
+firesymbio alias carrinho "cesta,cart"
+firesymbio list --tag carrinho
+firesymbio show DEC-001
+firesymbio context "Corrigir confirmação da cesta" --max-chars 600
+firesymbio check
 ```
 
 A ajuda está disponível no comando principal e por subcomando em inglês (padrão) ou português do Brasil:
