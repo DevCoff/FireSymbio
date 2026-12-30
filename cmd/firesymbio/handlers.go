@@ -28,6 +28,7 @@ func marshalPrettyJSON(v any) (string, error) {
 type contextJSONOutput struct {
 	ID               string   `json:"id"`
 	Task             string   `json:"task"`
+	SelectionMode    string   `json:"selectionMode,omitempty"`
 	Status           string   `json:"status"`
 	MaxChars         int      `json:"maxChars"`
 	Compact          bool     `json:"compact"`
@@ -87,7 +88,7 @@ func runDecide(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 }
 
 func runContext(p parsedArgs) (string, int, error) {
-	id, task, err := resolveIDAndArg(p.positionals, "Usage: firesymbio context [id] \"<task>\" [--max-chars 1500]")
+	id, task, err := resolveIDAndArg(p.positionals, "Usage: firesymbio context [id] \"<task>\" [--ids DEC-001,DEC-002 | --tag <tag>] [--max-chars 1500]")
 	if err != nil {
 		return "", 1, err
 	}
@@ -95,9 +96,21 @@ func runContext(p parsedArgs) (string, int, error) {
 	if err != nil {
 		return "", 1, err
 	}
+	rawIDs, hasIDs := p.strings["ids"]
+	rawTag, hasTag := p.strings["tag"]
+	if hasIDs && hasTag {
+		return "", 1, fmt.Errorf("Cannot combine --ids and --tag in the same context command.")
+	}
 	compact := p.bools["compact"]
-	useAliases := !p.bools["no-aliases"]
-	res, err := selector.SelectContext(id, task, useAliases)
+	var res selector.SelectionResult
+	switch {
+	case hasIDs:
+		res, err = selector.SelectContextByIDs(id, task, rawIDs)
+	case hasTag:
+		res, err = selector.SelectContextByTag(id, task, rawTag)
+	default:
+		res, err = selector.SelectContext(id, task, !p.bools["no-aliases"])
+	}
 	if err != nil {
 		return "", 1, err
 	}
@@ -122,7 +135,7 @@ func formatContextJSON(res selector.SelectionResult, rendered selector.RenderedC
 		omittedIDs = append(omittedIDs, c.Decision.ID)
 	}
 	payload := contextJSONOutput{
-		ID: res.ID, Task: res.Task, Status: rendered.Status, MaxChars: maxChars,
+		ID: res.ID, Task: res.Task, SelectionMode: res.SelectionMode, Status: rendered.Status, MaxChars: maxChars,
 		Compact: rendered.EffectiveCompact, RequestedCompact: compact, AdaptedCompact: rendered.AdaptedCompact,
 		LegacyV1Only: res.LegacyV1Only, SelectedIDs: selectedIDs, OmittedIDs: omittedIDs,
 		BrokenRefIDs: brokenIDs, CharCount: utf8.RuneCountInString(rendered.Text), Output: rendered.Text,

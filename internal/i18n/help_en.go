@@ -6,7 +6,7 @@ const mainHelpEN = `FireSymbio CLI (experimental Go core) | firesymbio <command>
 Primary commands:
   init <id> <dir>                  Register project ID for an explicit folder (read-only)
   decide [id] "<text>" --why "<r>" Record an active decision (--tags, --ref, --replaces)
-  context [id] "<task>"            Select active decisions for a task (--max-chars, --compact, --no-aliases)
+  context [id] "<task>"            Select active decisions (--ids, --tag, --max-chars, --compact, --no-aliases)
   list [id]                        List decisions (--all, --superseded, --tag, --format)
   show [id] <DEC-ID>               Show decision details and replacement history (--format)
   alias [id] <term> "<a,b>"        Configure project-local synonym aliases (offline)
@@ -52,20 +52,24 @@ Options:
 Example:
   firesymbio decide loja "Descontar só itens confirmados" --why "Preservar adições" --tags "carrinho,checkout" --ref "src/carrinho.js"`,
 
-	"context": `Usage: firesymbio context <id> "<task>" [options]
+	"context": `Usage: firesymbio context [id] "<task>" [options]
 
-Select active decisions matching the task by normalized terms, tags and project aliases.
+Select active decisions matching the task automatically, or select explicitly with --ids or --tag.
 Automatically adapts to compact output when --max-chars is tight, without cutting decisions mid-way.
 
 Options:
+  --ids <DEC-ID,...>   Select exclusively the listed active decision IDs in order (cannot combine with --tag)
+  --tag <tag>          Select exclusively active decisions matching a normalized tag (cannot combine with --ids)
   --max-chars <N>      Maximum Unicode code points of output payload, excluding trailing stdout newline (default: 1500, minimum: 120)
   --compact            Force compact output format
-  --no-aliases         Disable project-local alias expansion
+  --no-aliases         Disable project-local alias expansion (automatic selection only)
   --format text|json   Output format (default: text; JSON schema stays English-keyed)
   --lang en|pt-BR      CLI message language
 
-Example:
-  firesymbio context loja "Corrigir confirmação do carrinho" --max-chars 300`,
+Examples:
+  firesymbio context loja "Corrigir confirmação do carrinho" --max-chars 300
+  firesymbio context "Review architecture" --ids DEC-001,DEC-004 --compact
+  firesymbio context "Audit security" --tag security --compact`,
 
 	"alias": `Usage: firesymbio alias <id> <term> "<alias1,alias2>" [--lang en|pt-BR]
 

@@ -17,6 +17,7 @@ const minRelevanceScore = 2
 type Candidate struct {
 	Decision        storage.Decision
 	Score           int
+	ExplicitReason  string
 	MatchedTags     []string
 	MatchedTerms    []string
 	MatchedAliases  []string
@@ -30,6 +31,7 @@ type Candidate struct {
 type SelectionResult struct {
 	ID              string
 	Task            string
+	SelectionMode   string
 	LegacyV1Only    bool
 	ActiveCount     int
 	SupersededCount int

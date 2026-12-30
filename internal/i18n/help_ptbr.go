@@ -6,7 +6,7 @@ const mainHelpPTBR = `FireSymbio CLI (núcleo experimental em Go) | firesymbio <
 Comandos principais (nomes mantidos em inglês):
   init <id> <pasta>                Associa um ID a uma pasta explícita (somente leitura)
   decide [id] "<texto>" --why "<m>" Registra decisão vigente (--tags, --ref, --replaces)
-  context [id] "<tarefa>"          Seleciona decisões vigentes (--max-chars, --compact, --no-aliases)
+  context [id] "<tarefa>"          Seleciona decisões vigentes (--ids, --tag, --max-chars, --compact, --no-aliases)
   list [id]                        Lista decisões (--all, --superseded, --tag, --format)
   show [id] <DEC-ID>               Exibe detalhes e histórico de substituição (--format)
   alias [id] <termo> "<a,b>"       Configura sinônimos locais do projeto (offline)
@@ -52,20 +52,24 @@ Opções:
 Exemplo:
   firesymbio decide loja "Descontar só itens confirmados" --why "Preservar adições" --tags "carrinho,checkout" --ref "src/carrinho.js"`,
 
-	"context": `Uso: firesymbio context <id> "<tarefa>" [opções]
+	"context": `Uso: firesymbio context [id] "<tarefa>" [opções]
 
-Seleciona decisões vigentes por termos normalizados, tags e aliases do projeto.
+Seleciona decisões vigentes automaticamente para a tarefa ou de forma explícita via --ids ou --tag.
 Adapta automaticamente para formato compacto quando --max-chars for restrito, sem cortar decisões no meio.
 
 Opções:
+  --ids <DEC-ID,...>   Seleciona exclusivamente os IDs vigentes informados na ordem (incompatível com --tag)
+  --tag <tag>          Seleciona exclusivamente decisões vigentes com a tag normalizada (incompatível com --ids)
   --max-chars <N>      Limite de Unicode code points do conteúdo (sem contar a quebra de linha final do stdout; padrão: 1500, mínimo: 120)
   --compact            Força saída compacta
-  --no-aliases         Desativa expansão por aliases locais do projeto
+  --no-aliases         Desativa expansão por aliases locais do projeto (apenas seleção automática)
   --format text|json   Formato de saída (padrão: text; contrato JSON permanece estável)
   --lang en|pt-BR      Idioma das mensagens da CLI
 
-Exemplo:
-  firesymbio context loja "Corrigir confirmação do carrinho" --max-chars 300`,
+Exemplos:
+  firesymbio context loja "Corrigir confirmação do carrinho" --max-chars 300
+  firesymbio context "Revisar arquitetura" --ids DEC-001,DEC-004 --compact
+  firesymbio context "Auditar segurança" --tag seguranca --compact`,
 
 	"alias": `Uso: firesymbio alias <id> <termo> "<alias1,alias2>" [--lang en|pt-BR]
 

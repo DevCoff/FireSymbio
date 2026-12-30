@@ -67,6 +67,8 @@ firesymbio alias cart "basket,carrinho"
 firesymbio list --tag cart
 firesymbio show DEC-001
 firesymbio context "Fix basket confirmation" --max-chars 600
+firesymbio context "Audit checkout rules" --ids DEC-001 --compact
+firesymbio context "Audit checkout rules" --tag cart --compact
 firesymbio check
 ```
 

@@ -67,6 +67,8 @@ firesymbio alias carrinho "cesta,cart"
 firesymbio list --tag carrinho
 firesymbio show DEC-001
 firesymbio context "Corrigir confirmação da cesta" --max-chars 600
+firesymbio context "Revisar regras do checkout" --ids DEC-001 --compact
+firesymbio context "Revisar regras do checkout" --tag carrinho --compact
 firesymbio check
 ```
 
