@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+import { HELP_TEXT, parseCliArgs, validatePocOptions } from './src/args.mjs';
+import { addDecision, checkProject, formatCheckReport, initProject } from './src/decisions.mjs';
+import { LEGACY_COMMANDS, runLegacyCommand } from './src/legacy.mjs';
+
+async function runInit(positionals) {
+  const [, id, folder] = positionals;
+  if (positionals.length !== 3 || !id || !folder) {
+    throw new Error('Usage: node firesymbio.mjs init <id> <dir>');
+  }
+  const record = await initProject(id, folder);
+  const signals = record.signals.length ? record.signals.join(', ') : 'none';
+  const guides = record.guides.length ? record.guides.join(', ') : 'none';
+  console.log(`Initialized project "${record.id}" -> ${record.rootPath}`);
+  console.log(`Root signals: ${signals} | Guides: ${guides}`);
+}
+
+async function runDecide(positionals, values) {
+  const [, id, summary] = positionals;
+  if (positionals.length !== 3 || !id || !summary) {
+    throw new Error('Usage: node firesymbio.mjs decide <id> "<decision>" --why "<reason>"');
+  }
+  const { entry, missingRefs } = await addDecision(id, summary, {
+    why: values.why,
+    tags: values.tags,
+    refs: values.ref || [],
+    replaces: values.replaces,
+  });
+  const replacedNote = entry.replaces ? ` (replaces ${entry.replaces})` : '';
+  console.log(`Recorded ${entry.id}${replacedNote} in "${id}".`);
+  if (missingRefs.length) {
+    console.log(`Warning: referenced path(s) currently missing: ${missingRefs.join(', ')}`);
+  }
+}
+
+async function runCheck(positionals, values) {
+  const [, id] = positionals;
+  if (positionals.length !== 2 || !id) {
+    throw new Error('Usage: node firesymbio.mjs check <id>');
+  }
+  const report = await checkProject(id);
+  if (values.format === 'json') {
+    console.log(JSON.stringify(report, null, 2));
+  } else {
+    console.log(formatCheckReport(report));
+  }
+  process.exitCode = report.exitCode;
+}
+
+async function main() {
+  const { cmd, positionals, values } = parseCliArgs();
+  if (!cmd || values.help || cmd === 'ajuda' || cmd === 'help') {
+    return console.log(HELP_TEXT);
+  }
+  if (LEGACY_COMMANDS.has(cmd)) {
+    return runLegacyCommand(cmd, positionals, values);
+  }
+  validatePocOptions(cmd, values);
+  if (cmd === 'init') return runInit(positionals);
+  if (cmd === 'decide') return runDecide(positionals, values);
+  if (cmd === 'check') return runCheck(positionals, values);
+  throw new Error('Command not implemented yet.');
+}
+
+main().catch((err) => {
+  console.error(`FireSymbio: ${err.message}`);
+  process.exitCode = 1;
+});
