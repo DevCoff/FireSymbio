@@ -55,7 +55,7 @@ jobs:
 
       - name: Run native Go unit tests (no Node.js required)
         timeout-minutes: 5
-        run: go test -v ./cmd/... ./internal/... ./tests/experiments/ir_compare/...
+        run: go test -v ./cmd/... ./internal/... ./tests/experiments/ir_compare/... ./tests/install/...
 
       - name: Run Go equivalence and integration tests
         timeout-minutes: 5
