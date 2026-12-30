@@ -18,10 +18,7 @@ const (
 	MaxRefsPerDecision = 50
 )
 
-var (
-	decIDRe    = regexp.MustCompile(`(?i)^DEC-(\d+)$`)
-	nonAlnumRe = regexp.MustCompile(`[^a-z0-9-]+`)
-)
+var decIDRe = regexp.MustCompile(`(?i)^DEC-(\d+)$`)
 
 // AddOptions holds optional fields for recording a decision.
 type AddOptions struct {
