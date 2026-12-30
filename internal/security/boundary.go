@@ -3,11 +3,58 @@ package security
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 )
+
+// ResolveRealPath resolves symlinks, 8.3 names and Windows NTFS junctions along an existing path.
+func ResolveRealPath(target string) (string, error) {
+	cur := filepath.Clean(target)
+	for hop := 0; hop < 16; hop++ {
+		evaled, err := filepath.EvalSymlinks(cur)
+		if err != nil {
+			return "", err
+		}
+		linkTarget, rlErr := os.Readlink(evaled)
+		if rlErr != nil {
+			return evaled, nil
+		}
+		if !filepath.IsAbs(linkTarget) {
+			linkTarget = filepath.Join(filepath.Dir(evaled), linkTarget)
+		}
+		next := filepath.Clean(linkTarget)
+		if next == evaled {
+			return evaled, nil
+		}
+		cur = next
+	}
+	return "", fmt.Errorf("too many link levels")
+}
+
+// CanonicalizeBestEffort resolves the deepest existing ancestor (including junctions) plus remaining segments.
+func CanonicalizeBestEffort(target string) string {
+	clean := filepath.Clean(target)
+	if resolved, err := ResolveRealPath(clean); err == nil {
+		return resolved
+	}
+	suffix := []string{}
+	cursor := clean
+	for {
+		parent := filepath.Dir(cursor)
+		if parent == cursor {
+			return clean
+		}
+		suffix = append([]string{filepath.Base(cursor)}, suffix...)
+		cursor = parent
+		if resolved, err := ResolveRealPath(cursor); err == nil {
+			parts := append([]string{resolved}, suffix...)
+			return filepath.Join(parts...)
+		}
+	}
+}
 
 // RefCheck describes the metadata-only verification state of a relative reference.
 type RefCheck struct {
@@ -44,7 +91,7 @@ func IsWithinRoot(realRoot, targetPath string, allowEqual bool) bool {
 func verifyNearestAncestor(realRoot, candidate string) bool {
 	cursor := filepath.Dir(candidate)
 	for {
-		realAnc, err := filepath.EvalSymlinks(cursor)
+		realAnc, err := ResolveRealPath(cursor)
 		if err == nil {
 			return IsWithinRoot(realRoot, realAnc, true)
 		}
@@ -80,7 +127,7 @@ func CheckRefBoundary(realRoot, rawRef string) RefCheck {
 		}
 		return RefCheck{Status: "invalid", Ref: normalized, Reason: "Path could not be verified safely."}
 	}
-	realTarget, err := filepath.EvalSymlinks(candidate)
+	realTarget, err := ResolveRealPath(candidate)
 	if err != nil {
 		return RefCheck{Status: "invalid", Ref: normalized, Reason: "Path could not be verified safely."}
 	}

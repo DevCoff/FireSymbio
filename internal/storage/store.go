@@ -64,24 +64,7 @@ func ProjectPath(id string) (string, error) {
 }
 
 func canonicalizePath(target string) string {
-	clean := filepath.Clean(target)
-	if resolved, err := filepath.EvalSymlinks(clean); err == nil {
-		return resolved
-	}
-	suffix := []string{}
-	cursor := clean
-	for {
-		parent := filepath.Dir(cursor)
-		if parent == cursor {
-			return clean
-		}
-		suffix = append([]string{filepath.Base(cursor)}, suffix...)
-		cursor = parent
-		if resolved, err := filepath.EvalSymlinks(cursor); err == nil {
-			parts := append([]string{resolved}, suffix...)
-			return filepath.Join(parts...)
-		}
-	}
+	return security.CanonicalizeBestEffort(target)
 }
 
 func assertPathOutside(realProjectRoot, target string) error {
@@ -163,8 +146,8 @@ func writeAtomicJSON(dest string, payload any, allowOverwrite bool) error {
 	if err := os.MkdirAll(filepath.Dir(dest), 0o700); err != nil {
 		return err
 	}
-	if info, err := os.Lstat(dest); err == nil && info.Mode()&os.ModeSymlink != 0 {
-		return fmt.Errorf("Refusing to write through symlink destination: %s", dest)
+	if _, rlErr := os.Readlink(dest); rlErr == nil {
+		return fmt.Errorf("Refusing to write through link destination: %s", dest)
 	}
 	if !allowOverwrite && fileExists(dest) {
 		return fmt.Errorf("ID already exists. Choose another ID.")
