@@ -90,6 +90,7 @@ A ajuda está disponível no comando principal e por subcomando em inglês (padr
 - [ADR-0001: Linguagem Principal Go](docs/adr/0001-implementation-language-go.pt-BR.md)
 - [ADR-0002: Licença MPL-2.0](docs/adr/0002-license-mpl-2.0.pt-BR.md)
 - [Guia Inicial em Go](docs/go-guide.pt-BR.md)
+- [Guia Seguro de Testes Manuais](docs/manual-testing.pt-BR.md)
 - [Experimento FS-001: Seleção e Redução de Contexto](docs/experiments/FS-001-context-selection.pt-BR.md)
 - [Pacote de Avaliação Independente e Evidências](docs/evaluation.pt-BR.md)
 - [Proposta para Próximas Etapas](docs/roadmap-next-stages.pt-BR.md)

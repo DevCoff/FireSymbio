@@ -90,6 +90,7 @@ Help is available globally and per command in English (default) or Brazilian Por
 - [ADR-0001: Go Implementation Language](docs/adr/0001-implementation-language-go.md)
 - [ADR-0002: MPL-2.0 License](docs/adr/0002-license-mpl-2.0.md)
 - [Go Maintainer Starter Guide](docs/go-guide.md)
+- [Safe Manual Testing Guide](docs/manual-testing.md)
 - [Experiment FS-001: Context Selection and Reduction](docs/experiments/FS-001-context-selection.md)
 - [Independent Evaluation & Evidence Package](docs/evaluation.md)
 - [Next-Stages Proposal](docs/roadmap-next-stages.md)
