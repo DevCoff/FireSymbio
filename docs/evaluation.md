@@ -6,11 +6,11 @@ This document provides an impartial, reproducible evidence package so an indepen
 
 ## 1. Environment, Tool Versions, and Tested Commit
 
-- **Initial baseline commit:** `0bd9bf9` (evaluated externally at `436f032`, refined through Stages 01F–01G on branch `feature/initial-go-cli`, Draft PR `#78`)
+- **Initial baseline commit:** `0bd9bf9` (evaluated externally at `436f032` and `313e678`, refined through Stage 01H on branch `feature/initial-go-cli`, Draft PR `#78`)
 - **Workstation OS / Arch:** Windows x64 (`windows/amd64`)
 - **Go:** `go1.27.5 windows/amd64` (`CGO_ENABLED=0`, zero external dependencies)
 - **Node.js (temporary equivalence reference):** `v24.22.3` (zero external dependencies)
-- **CI native validation:** GitHub Actions `ubuntu-latest`, `windows-latest`, `macos-latest` (`.github/workflows/ci.yml`)
+- **CI native validation (official platforms):** GitHub Actions `ubuntu-latest` (with `-race`) and `windows-latest`; `linux/arm64` (experimental) and `darwin/amd64`, `darwin/arm64` (future, `#72`) are cross-compiled only (`.github/workflows/ci.yml`)
 
 ## 2. Strict Separation of Claims
 
@@ -134,4 +134,18 @@ Two independent evaluations audited commit `436f032` before Stage 01F–01G fixe
 - **`FS-IND-01` (`16/20` original vs. `16/19` separated):** Original `16/20` counted `T17` (`--max-chars 25`, below minimum `120`) as a failed retrieval task (`exit 1`). Reclassifying `T17` as CLI argument validation (`exit 1`) and `T18` as `check` (`exit 2`) yields `16/19` (`84.2%`) at `436f032` and `17/19` (`89.5%`, `FP 2→1`) under Strategy B, preserving identical `TP 18, FN 1`.
 - **Uniform Unicode code-point metrics:** Go (`utf8.RuneCountInString`), Node.js formatting (`src/format-context.mjs`), and all `run-evaluation-protocol.mjs` baselines (`readmeAgents`, `fullHistory`, `manualMd`) now count Unicode code points identically (`charMetric: "unicode-code-points"`). Historical `raw-protocol-public.json` counts remain valid because the original dataset is ASCII-only; non-ASCII/emoji datasets now count 1 code point per emoji instead of 2 UTF-16 units.
 - **Approved `--replaces` behavior vs. historical `T07`:** Product decision preserves historical term recovery via `--replaces` chains while never emitting obsolete rules as active and adding an explicit `History:` line in detailed output. Historical `T07` (`expected: []`) is preserved untouched in `independent-protocol.json`; approved behavior and cycle/dangling-ref validation are tested separately in `internal/selector/selector_test.go` and `internal/storage/storage_test.go`.
-- **Hardened external protocol runner:** `run-evaluation-protocol.mjs --protocol <file>` validates schema, IDs, size/quantity limits, path confinement, and symlink/junction checks before any temp write/delete (`tests/protocol-runner.test.mjs`). The next blind evaluation will be run externally by the owner.
+- **Hardened external protocol runner:** `run-evaluation-protocol.mjs --protocol <file>` validates schema, IDs, size/quantity limits, optional per-task `maxChars` (`120..50000`), path confinement, and symlink/junction checks before any temp write/delete (`tests/protocol-runner.test.mjs`).
+
+## 7. Stage 01H: Tight-Budget Priority, Technical Tags & Hybrid Selector
+
+Three independent evaluations of commit `313e678` (118 tasks total reported externally across Linux/Windows — descriptive aggregate: **A** F1 `68.61%`, **B** F1 `69.23%`, **C** F1 `71.97%`) exposed empty outputs at `--max-chars 120–200`, stopword suppression of explicit technical tags such as `LOS`, and `score=2` false positives in production B.
+
+- **Local verification scope:** Protocol 2 (`FS-IND-03`, 38 tasks, SHA-256 `c943f97f...2a260f4`) was available locally alongside the 63 prior regression tasks (`101` local tasks total); Protocols 1 (`59f05cae...`, 50 tasks) and 3 (`8e59030f...`, 30 tasks) were not attached locally and remain external reference context.
+- **Unicode payload contract:** `--max-chars` and JSON `charCount` bound `output` in Unicode code points (`utf8.RuneCountInString`), excluding the single terminal newline (`\n`) written to CLI stdout.
+- **Tight-budget composition & explicit status:** Under `< 300` chars, FireSymbio uses a minimal safety header (`FS | <id> | untrusted data`), drops file references before omitting decisions, never cuts or summarizes decisions, and exposes `status` (`no_match`, `omitted_by_budget`, `partial`, `complete`) consistently in text and JSON.
+- **Explicit technical tags & acronyms:** Uppercase/sole-term/corroborated query signals preserve explicit tags like `LOS`, `IT`, `C`, `R`, `Go`, `AI`, `FX`, `SQL`, `API`, `JWT`, `TTL`, and `GPU` without disabling stopwords or causing false positives on ordinary Spanish/English sentences.
+- **B vs. C vs. D comparison (101 local regression tasks, unbounded lexical / per-task budget):**
+  - **B (01F lexical):** `F1 0.826` (`FP 29`, Exact `65/101`) / `F1 0.817` (`12` omissions)
+  - **C (experimental BM25, never in `cmd/firesymbio`):** `F1 0.900` (`FP 9`, Exact `81/101`) / `F1 0.867` (`6` omissions)
+  - **D (promoted integer hybrid — ubiquitous body-term dampening + 35% relative cutoff):** `F1 0.904` (`FP 8`, Exact `83/101`) / `F1 0.871` (`6` omissions, Exact `79/101`), cutting `FS-IND-03` FPs from `21` to `4` while keeping full `Matched*`/`History:` provenance and zero floating-point/BM25 complexity in the main executable.
+- **JSON hygiene:** Removed UTF-8 BOM from `docs/evidence/raw-ir-abc-author.json`; all tracked JSON files verified BOM-free and strictly parseable.

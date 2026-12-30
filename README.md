@@ -18,6 +18,12 @@ FireSymbio is in an **early experimental stage** (no public release or global in
 - **Temporary functional reference:** Node.js prototype (`firesymbio.mjs`), preserved solely for equivalence testing during this stage.
 - Follow the roadmap through the existing GitHub Milestones and Issues.
 
+## Platform Support
+
+- **Official (natively tested in CI):** Windows (`windows/amd64`) and Linux (`linux/amd64`, including `go test -race`).
+- **Experimental (compile-only verification):** Linux ARM64 (`linux/arm64`).
+- **Future (deferred native validation):** macOS (`darwin/amd64` and `darwin/arm64` are cross-compiled in CI without claiming native validation yet; tracked in Issue `#72`).
+
 ## Local Build and Usage
 
 Requires **Go** (tested with Go 1.27; no external packages or API keys needed):

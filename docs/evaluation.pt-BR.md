@@ -6,11 +6,11 @@ Este documento reúne evidências reproduzíveis e imparciais para que outra IA 
 
 ## 1. Ambiente, Versões das Ferramentas e Commit Testado
 
-- **Commit base inicial:** `0bd9bf9` (avaliado externamente em `436f032`, refinado nas Etapas 01F–01G na branch `feature/initial-go-cli`, Draft PR `#78`)
+- **Commit base inicial:** `0bd9bf9` (avaliado externamente em `436f032` e `313e678`, refinado até a Etapa 01H na branch `feature/initial-go-cli`, Draft PR `#78`)
 - **Estação de teste (SO / Arquitetura):** Windows x64 (`windows/amd64`)
 - **Go:** `go1.27.5 windows/amd64` (`CGO_ENABLED=0`, zero dependências externas)
 - **Node.js (referência temporária de equivalência):** `v24.22.3` (zero dependências externas)
-- **Validação nativa em CI:** GitHub Actions `ubuntu-latest`, `windows-latest`, `macos-latest` (`.github/workflows/ci.yml`)
+- **Validação nativa em CI (plataformas oficiais):** GitHub Actions `ubuntu-latest` (com `-race`) e `windows-latest`; `linux/arm64` (experimental) e `darwin/amd64`, `darwin/arm64` (futuro, `#72`) passam por compilação cruzada (`.github/workflows/ci.yml`)
 
 ## 2. Separação Explícita de Evidências e Afirmações
 
@@ -134,4 +134,18 @@ Duas avaliações independentes auditaram o commit `436f032` antes das correçõ
 - **`FS-IND-01` (`16/20` original vs. `16/19` separado):** O original `16/20` contou `T17` (`--max-chars 25`, abaixo do mínimo `120`) como falha de recuperação (`exit 1`). Separar `T17` como validação de argumento CLI (`exit 1`) e `T18` como `check` (`exit 2`) resulta em `16/19` (`84,2%`) em `436f032` e `17/19` (`89,5%`, `FP 2→1`) com Estratégia B, preservando `TP 18, FN 1`.
 - **Métricas uniformes em Unicode code points:** Go (`utf8.RuneCountInString`), formatação Node.js (`src/format-context.mjs`) e todas as linhas de base de `run-evaluation-protocol.mjs` (`readmeAgents`, `fullHistory`, `manualMd`) contam pontos de código Unicode igualmente (`charMetric: "unicode-code-points"`). Os números históricos de `raw-protocol-public.json` permanecem idênticos por serem ASCII; textos com emojis passam a contar 1 code point por emoji em vez de 2 unidades UTF-16.
 - **Comportamento aprovado de `--replaces` vs. `T07` histórico:** A decisão de produto mantém recuperação por termos históricos via `--replaces` sem jamais exibir regra obsoleta como vigente, adicionando linha `History:` explícita na saída detalhada. `T07` (`expected: []`) permanece intocado em `independent-protocol.json`; o comportamento aprovado e a validação contra ciclos/refs inconsistentes têm testes dedicados em `internal/selector/selector_test.go` e `internal/storage/storage_test.go`.
-- **Executor externo endurecido:** `run-evaluation-protocol.mjs --protocol <arquivo>` valida esquema, IDs, limites de tamanho/quantidade, confinamento de caminhos e links simbólicos/junctions antes de qualquer escrita ou exclusão (`tests/protocol-runner.test.mjs`). A próxima avaliação cega será conduzida externamente pelo proprietário.
+- **Executor externo endurecido:** `run-evaluation-protocol.mjs --protocol <arquivo>` valida esquema, IDs, limites de tamanho/quantidade, `maxChars` opcional por tarefa (`120..50000`), confinamento de caminhos e links simbólicos/junctions antes de qualquer escrita ou exclusão (`tests/protocol-runner.test.mjs`).
+
+## 7. Etapa 01H: Prioridade de Orçamento, Tags Técnicas e Seletor Híbrido
+
+Três avaliações independentes do commit `313e678` (118 tarefas informadas externamente em Linux/Windows — agregado descritivo: **A** F1 `68,61%`, **B** F1 `69,23%`, **C** F1 `71,97%`) expuseram saídas vazias em `--max-chars 120–200`, supressão por stopwords de tags técnicas explícitas como `LOS` e falsos positivos de `score=2` em B.
+
+- **Escopo de verificação local:** O Protocolo 2 (`FS-IND-03`, 38 tarefas, SHA-256 `c943f97f...2a260f4`) esteve disponível localmente junto às 63 tarefas de regressão anteriores (`101` tarefas locais no total); os Protocolos 1 (`59f05cae...`, 50 tarefas) e 3 (`8e59030f...`, 30 tarefas) não foram anexados localmente e permanecem como contexto externo de referência.
+- **Contrato de contagem Unicode:** `--max-chars` e `charCount` em JSON limitam o payload `output` em pontos de código Unicode (`utf8.RuneCountInString`), excluindo a quebra de linha final (`\n`) escrita pela CLI em stdout.
+- **Composição de orçamento restrito e status explícito:** Abaixo de `300` chars, o FireSymbio usa cabeçalho mínimo de segurança (`FS | <id> | untrusted data`), remove referências antes de omitir decisões, nunca resume ou corta decisões e expõe `status` (`no_match`, `omitted_by_budget`, `partial`, `complete`) de forma consistente em texto e JSON.
+- **Tags técnicas explícitas e siglas:** Sinais de maiúsculas, termo único e corroboração preservam tags explícitas como `LOS`, `IT`, `C`, `R`, `Go`, `AI`, `FX`, `SQL`, `API`, `JWT`, `TTL` e `GPU` sem desativar stopwords nem gerar falsos positivos em frases comuns em espanhol/inglês.
+- **Comparação B vs. C vs. D (101 tarefas locais de regressão, lexical ilimitado / com orçamento por tarefa):**
+  - **B (lexical 01F):** `F1 0,826` (`FP 29`, Exato `65/101`) / `F1 0,817` (`12` omissões)
+  - **C (BM25 experimental, nunca em `cmd/firesymbio`):** `F1 0,900` (`FP 9`, Exato `81/101`) / `F1 0,867` (`6` omissões)
+  - **D (híbrido inteiro promovido — amortecimento de termos ubíquos + corte relativo de 35%):** `F1 0,904` (`FP 8`, Exato `83/101`) / `F1 0,871` (`6` omissões, Exato `79/101`), reduzindo FPs em `FS-IND-03` de `21` para `4` mantendo `Matched*`/`History:` completos e sem levar BM25 ou ponto flutuante ao executável principal.
+- **Higiene JSON:** Removido BOM UTF-8 de `docs/evidence/raw-ir-abc-author.json`; todos os JSONs versionados verificados sem BOM e válidos para parsers convencionais.
