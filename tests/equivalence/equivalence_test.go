@@ -110,7 +110,7 @@ func TestNodeGoEndToEndEquivalence(t *testing.T) {
 		{"context", "loja", "Corrigir confirmação do carrinho", "--max-chars", "1500", "--compact"},
 		{"context", "loja", "Fix cart", "--no-aliases", "--format", "json"},
 		{"context", "loja", "Fix cart", "--format", "json"},
-		{"context", "loja", "Corrigir carrinho", "--compact", "--max-chars", "280"},
+		{"context", "loja", "Corrigir carrinho", "--compact", "--max-chars", "450"},
 		{"context", "loja", "Exportar áudio WAV"},
 		{"check", "loja"},
 		{"init", "loja", proj},

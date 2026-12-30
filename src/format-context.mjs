@@ -3,6 +3,17 @@ import { sanitizeInlineText } from './security.mjs';
 
 const MIN_MAX_CHARS = 120;
 
+export function runeLength(str) {
+  return [...String(str ?? '')].length;
+}
+
+function sliceRunes(str, maxRunes) {
+  const runes = [...String(str ?? '')];
+  if (runes.length <= maxRunes) return String(str ?? '');
+  if (maxRunes <= 3) return runes.slice(0, maxRunes).join('');
+  return `${runes.slice(0, maxRunes - 3).join('')}...`;
+}
+
 export function parseMaxChars(rawValue, fallback = 1500) {
   if (rawValue === undefined) return fallback;
   const parsed = Number(rawValue);
@@ -102,13 +113,13 @@ function packCandidates(header, candidates, maxChars, compact) {
     const candidate = candidates[i];
     const block = formatter(candidate);
     const restAfter = candidates.slice(i + 1);
-    const baseAfter = joinOutput(header, [...blocks, block], '', compact).length;
+    const baseAfter = runeLength(joinOutput(header, [...blocks, block], '', compact));
     const availAfter = Math.max(0, maxChars - baseAfter - 2);
     const footerReserve = restAfter.length
       ? buildOmissionLine(restAfter, availAfter)
       : '';
     const trial = joinOutput(header, [...blocks, block], footerReserve, compact);
-    if (trial.length <= maxChars) {
+    if (runeLength(trial) <= maxChars) {
       selected.push(candidate);
       blocks.push(block);
     } else {
@@ -124,14 +135,14 @@ export function renderContextResult(result, maxChars, options = {}) {
   const header = buildHeader(result, maxChars, compact);
   if (result.legacyV1Only) {
     const note = `No approved decisions. Legacy v1 exists for "${result.id}" and was not dumped (use "contexto ${result.id}").`;
-    return { text: joinOutput(header, [], note, compact).slice(0, maxChars), selected: [], omitted: [] };
+    return { text: sliceRunes(joinOutput(header, [], note, compact), maxChars), selected: [], omitted: [] };
   }
   if (!result.candidates.length) {
     const note = `No matching active decisions (active: ${result.activeCount}, superseded: ${result.supersededCount}).`;
-    return { text: joinOutput(header, [], note, compact).slice(0, maxChars), selected: [], omitted: [] };
+    return { text: sliceRunes(joinOutput(header, [], note, compact), maxChars), selected: [], omitted: [] };
   }
   const { selected, blocks, omitted } = packCandidates(header, result.candidates, maxChars, compact);
-  const baseLength = joinOutput(header, blocks, '', compact).length;
+  const baseLength = runeLength(joinOutput(header, blocks, '', compact));
   const avail = Math.max(0, maxChars - baseLength - 2);
   const footer = buildOmissionLine(omitted, avail);
   return { text: joinOutput(header, blocks, footer, compact), selected, omitted };

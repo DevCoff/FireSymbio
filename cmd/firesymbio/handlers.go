@@ -25,16 +25,18 @@ func marshalPrettyJSON(v any) (string, error) {
 }
 
 type contextJSONOutput struct {
-	ID           string   `json:"id"`
-	Task         string   `json:"task"`
-	MaxChars     int      `json:"maxChars"`
-	Compact      bool     `json:"compact"`
-	LegacyV1Only bool     `json:"legacyV1Only"`
-	SelectedIDs  []string `json:"selectedIds"`
-	OmittedIDs   []string `json:"omittedIds"`
-	BrokenRefIDs []string `json:"brokenRefIds"`
-	CharCount    int      `json:"charCount"`
-	Output       string   `json:"output"`
+	ID               string   `json:"id"`
+	Task             string   `json:"task"`
+	MaxChars         int      `json:"maxChars"`
+	Compact          bool     `json:"compact"`
+	RequestedCompact bool     `json:"requestedCompact"`
+	AdaptedCompact   bool     `json:"adaptedCompact"`
+	LegacyV1Only     bool     `json:"legacyV1Only"`
+	SelectedIDs      []string `json:"selectedIds"`
+	OmittedIDs       []string `json:"omittedIds"`
+	BrokenRefIDs     []string `json:"brokenRefIds"`
+	CharCount        int      `json:"charCount"`
+	Output           string   `json:"output"`
 }
 
 func runInit(p parsedArgs, cat i18n.Catalog) (string, int, error) {
@@ -116,7 +118,8 @@ func formatContextJSON(res selector.SelectionResult, rendered selector.RenderedC
 		omittedIDs = append(omittedIDs, c.Decision.ID)
 	}
 	payload := contextJSONOutput{
-		ID: res.ID, Task: res.Task, MaxChars: maxChars, Compact: compact,
+		ID: res.ID, Task: res.Task, MaxChars: maxChars,
+		Compact: rendered.EffectiveCompact, RequestedCompact: compact, AdaptedCompact: rendered.AdaptedCompact,
 		LegacyV1Only: res.LegacyV1Only, SelectedIDs: selectedIDs, OmittedIDs: omittedIDs,
 		BrokenRefIDs: brokenIDs, CharCount: utf8.RuneCountInString(rendered.Text), Output: rendered.Text,
 	}

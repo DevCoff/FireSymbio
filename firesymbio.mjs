@@ -3,7 +3,7 @@
 import { setProjectAlias } from './src/aliases.mjs';
 import { HELP_TEXT, parseCliArgs, validatePocOptions } from './src/args.mjs';
 import { addDecision, checkProject, formatCheckReport, initProject } from './src/decisions.mjs';
-import { parseMaxChars, renderContextResult } from './src/format-context.mjs';
+import { parseMaxChars, renderContextResult, runeLength } from './src/format-context.mjs';
 import { LEGACY_COMMANDS, runLegacyCommand } from './src/legacy.mjs';
 import { selectContext } from './src/selector.mjs';
 
@@ -53,11 +53,13 @@ async function runContext(positionals, values) {
       task: result.task,
       maxChars,
       compact,
+      requestedCompact: compact,
+      adaptedCompact: false,
       legacyV1Only: result.legacyV1Only,
       selectedIds: rendered.selected.map((c) => c.decision.id),
       omittedIds: rendered.omitted.map((c) => c.decision.id),
       brokenRefIds: rendered.selected.filter((c) => c.brokenRefs.length).map((c) => c.decision.id),
-      charCount: rendered.text.length,
+      charCount: runeLength(rendered.text),
       output: rendered.text,
     }, null, 2));
     return;

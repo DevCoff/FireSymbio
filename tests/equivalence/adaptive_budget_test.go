@@ -53,11 +53,13 @@ func TestAdaptiveBudgetManualRegression3Of3At300Chars(t *testing.T) {
 	}
 
 	var cmpJSON, adaptJSON struct {
-		Compact     bool     `json:"compact"`
-		SelectedIDs []string `json:"selectedIds"`
-		OmittedIDs  []string `json:"omittedIds"`
-		CharCount   int      `json:"charCount"`
-		Output      string   `json:"output"`
+		Compact          bool     `json:"compact"`
+		RequestedCompact bool     `json:"requestedCompact"`
+		AdaptedCompact   bool     `json:"adaptedCompact"`
+		SelectedIDs      []string `json:"selectedIds"`
+		OmittedIDs       []string `json:"omittedIds"`
+		CharCount        int      `json:"charCount"`
+		Output           string   `json:"output"`
 	}
 	if err := json.Unmarshal([]byte(cmp.stdout), &cmpJSON); err != nil {
 		t.Fatal(err)
@@ -68,8 +70,11 @@ func TestAdaptiveBudgetManualRegression3Of3At300Chars(t *testing.T) {
 	if len(cmpJSON.SelectedIDs) != 3 || len(adaptJSON.SelectedIDs) != 3 {
 		t.Fatalf("expected 3/3 decisions at 300 chars: compact=%v adaptive=%v", cmpJSON.SelectedIDs, adaptJSON.SelectedIDs)
 	}
-	if !cmpJSON.Compact || adaptJSON.Compact {
-		t.Fatalf("JSON compact contract must reflect explicit flag: cmp=%v adapt=%v", cmpJSON.Compact, adaptJSON.Compact)
+	if !cmpJSON.Compact || !cmpJSON.RequestedCompact || cmpJSON.AdaptedCompact {
+		t.Fatalf("explicit compact JSON mismatch: %+v", cmpJSON)
+	}
+	if !adaptJSON.Compact || adaptJSON.RequestedCompact || !adaptJSON.AdaptedCompact {
+		t.Fatalf("adaptive compact JSON mismatch: %+v", adaptJSON)
 	}
 	if adaptJSON.CharCount > 300 || utf8.RuneCountInString(adaptJSON.Output) > 300 {
 		t.Fatalf("adaptive 300 exceeded budget: %d", adaptJSON.CharCount)

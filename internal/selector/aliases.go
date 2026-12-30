@@ -3,6 +3,7 @@ package selector
 
 import (
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/DevCoff/FireSymbio/internal/security"
@@ -95,12 +96,26 @@ func BuildAliasLookup(aliasMap map[string][]string) map[string]map[string]struct
 	return lookup
 }
 
-// ExpandWithAliases returns alias-expanded tokens mapped back to their source task token.
+// ExpandWithAliases returns deterministic alias-expanded tokens mapped to their source task token.
 func ExpandWithAliases(taskTokens map[string]struct{}, aliasMap map[string][]string) map[string]string {
 	expanded := map[string]string{}
 	lookup := BuildAliasLookup(aliasMap)
+	sortedTokens := make([]string, 0, len(taskTokens))
 	for token := range taskTokens {
-		for peer := range lookup[token] {
+		sortedTokens = append(sortedTokens, token)
+	}
+	sort.Strings(sortedTokens)
+	for _, token := range sortedTokens {
+		peers := lookup[token]
+		if len(peers) == 0 {
+			continue
+		}
+		sortedPeers := make([]string, 0, len(peers))
+		for peer := range peers {
+			sortedPeers = append(sortedPeers, peer)
+		}
+		sort.Strings(sortedPeers)
+		for _, peer := range sortedPeers {
 			if _, direct := taskTokens[peer]; direct {
 				continue
 			}
