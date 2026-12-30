@@ -17,14 +17,14 @@ function Add-PathEntry([string]$CurrentPath, [string]$Dir) {
   $targetNorm = Normalize-PathEntry $Dir
   $entries = @()
   if ($CurrentPath) {
-    $entries = $CurrentPath.Split(';') | Where-Object { $_.Trim() -ne "" }
+    $entries = @($CurrentPath.Split(';') | Where-Object { $_.Trim() -ne "" })
   }
   foreach ($e in $entries) {
     if ((Normalize-PathEntry $e) -eq $targetNorm) {
       return ($entries -join ';'), $false
     }
   }
-  $updated = @($entries + $Dir)
+  $updated = @($entries) + @($Dir)
   return ($updated -join ';'), $true
 }
 
@@ -43,16 +43,50 @@ function Get-Sha256Hex([string]$Path) {
   }
 }
 
+function Read-ManagedMarker([string]$MarkerPath) {
+  $meta = @{ Exists = $false; Sha256 = ""; PathAdded = $false; HasPathMeta = $false; Valid = $false }
+  if (-not (Test-Path -LiteralPath $MarkerPath)) { return $meta }
+  $meta.Exists = $true
+  $raw = [System.IO.File]::ReadAllText($MarkerPath, [System.Text.Encoding]::UTF8)
+  $lines = @($raw -split "`r?`n" | Where-Object { $_.Trim() -ne "" })
+  foreach ($line in $lines) {
+    $trimmed = $line.Trim()
+    if ($trimmed -match '^sha256=([0-9a-fA-F]{64})$') {
+      if ($meta.Sha256 -ne "") { $meta.Valid = $false; return $meta }
+      $meta.Sha256 = $Matches[1].ToLowerInvariant()
+    } elseif ($trimmed -match '^path_added=(true|false)$') {
+      if ($meta.HasPathMeta) { $meta.Valid = $false; return $meta }
+      $meta.HasPathMeta = $true
+      $meta.PathAdded = ($Matches[1] -eq "true")
+    } else {
+      $meta.Valid = $false
+      return $meta
+    }
+  }
+  $meta.Valid = ($meta.Sha256 -ne "")
+  return $meta
+}
+
+function Write-ManagedMarker([string]$MarkerPath, [string]$Sha256, [bool]$PathAdded) {
+  $flag = if ($PathAdded) { "true" } else { "false" }
+  $content = "sha256=$Sha256`npath_added=$flag`n"
+  [System.IO.File]::WriteAllText($MarkerPath, $content, (New-Object System.Text.UTF8Encoding($false)))
+}
+
 function Assert-SafeTarget([string]$ExePath, [string]$MarkerPath) {
-  if (-not (Test-Path -LiteralPath $ExePath)) { return }
-  if (-not (Test-Path -LiteralPath $MarkerPath)) {
+  if (-not (Test-Path -LiteralPath $ExePath)) { return $null }
+  $meta = Read-ManagedMarker -MarkerPath $MarkerPath
+  if (-not $meta.Exists) {
     throw "Refusing to overwrite unknown executable at '$ExePath' (missing .firesymbio-managed marker)."
   }
-  $expected = [System.IO.File]::ReadAllText($MarkerPath, [System.Text.Encoding]::UTF8).Trim()
-  $actual = "sha256=" + (Get-Sha256Hex -Path $ExePath)
-  if ($expected -ne $actual) {
+  if (-not $meta.Valid) {
+    throw "Refusing to overwrite executable at '$ExePath' (invalid .firesymbio-managed marker)."
+  }
+  $actual = Get-Sha256Hex -Path $ExePath
+  if ($meta.Sha256 -ne $actual) {
     throw "Refusing to overwrite modified or unknown executable at '$ExePath' (hash mismatch)."
   }
+  return $meta
 }
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -60,7 +94,8 @@ $exeTarget = Join-Path $InstallDir "firesymbio.exe"
 $markerPath = Join-Path $InstallDir ".firesymbio-managed"
 
 New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
-Assert-SafeTarget -ExePath $exeTarget -MarkerPath $markerPath
+$priorMeta = Assert-SafeTarget -ExePath $exeTarget -MarkerPath $markerPath
+$pathAdded = ($null -ne $priorMeta -and $priorMeta.HasPathMeta -and $priorMeta.PathAdded)
 
 $tempExe = Join-Path $InstallDir ("firesymbio." + [guid]::NewGuid().ToString("N") + ".tmp.exe")
 try {
@@ -84,20 +119,28 @@ try {
 }
 
 $hash = Get-Sha256Hex -Path $exeTarget
-[System.IO.File]::WriteAllText($markerPath, "sha256=$hash`n", (New-Object System.Text.UTF8Encoding($false)))
+Write-ManagedMarker -MarkerPath $markerPath -Sha256 $hash -PathAdded $pathAdded
 
 $pathStatus = "skipped"
 if (-not $SkipPathUpdate) {
   if ($PathFile -ne "") {
     $cur = if (Test-Path -LiteralPath $PathFile) { [System.IO.File]::ReadAllText($PathFile, [System.Text.Encoding]::UTF8) } else { "" }
     $next, $changed = Add-PathEntry -CurrentPath $cur.Trim() -Dir $InstallDir
-    [System.IO.File]::WriteAllText($PathFile, $next, (New-Object System.Text.UTF8Encoding($false)))
-    $pathStatus = if ($changed) { "added (path-file)" } else { "already present (path-file)" }
+    if ($changed) {
+      [System.IO.File]::WriteAllText($PathFile, $next, (New-Object System.Text.UTF8Encoding($false)))
+      $pathAdded = $true
+      Write-ManagedMarker -MarkerPath $markerPath -Sha256 $hash -PathAdded $true
+      $pathStatus = "added (path-file)"
+    } else {
+      $pathStatus = "already present (path-file)"
+    }
   } else {
     $cur = [Environment]::GetEnvironmentVariable("Path", "User")
     $next, $changed = Add-PathEntry -CurrentPath $cur -Dir $InstallDir
     if ($changed) {
       [Environment]::SetEnvironmentVariable("Path", $next, "User")
+      $pathAdded = $true
+      Write-ManagedMarker -MarkerPath $markerPath -Sha256 $hash -PathAdded $true
       $pathStatus = "added to User PATH (open a new terminal to use 'firesymbio')"
     } else {
       $pathStatus = "already present in User PATH"
