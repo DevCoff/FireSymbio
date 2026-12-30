@@ -103,6 +103,28 @@ func readJSONStrict(path string, target any) error {
 	return nil
 }
 
+func writeSyncedTemp(tempPath string, data []byte) error {
+	f, err := os.OpenFile(tempPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err := f.Write(data); err != nil {
+		_ = f.Close()
+		_ = os.Remove(tempPath)
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		_ = f.Close()
+		_ = os.Remove(tempPath)
+		return err
+	}
+	if err := f.Close(); err != nil {
+		_ = os.Remove(tempPath)
+		return err
+	}
+	return nil
+}
+
 func writeAtomicJSON(dest string, payload any, allowOverwrite bool) error {
 	if err := os.MkdirAll(filepath.Dir(dest), 0o700); err != nil {
 		return err
@@ -120,22 +142,7 @@ func writeAtomicJSON(dest string, payload any, allowOverwrite bool) error {
 		return err
 	}
 	tempPath := dest + "." + suffix + ".tmp"
-	f, err := os.OpenFile(tempPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
-	if err != nil {
-		return err
-	}
-	if _, err := f.Write(encoded); err != nil {
-		_ = f.Close()
-		_ = os.Remove(tempPath)
-		return err
-	}
-	if err := f.Sync(); err != nil {
-		_ = f.Close()
-		_ = os.Remove(tempPath)
-		return err
-	}
-	if err := f.Close(); err != nil {
-		_ = os.Remove(tempPath)
+	if err := writeSyncedTemp(tempPath, encoded); err != nil {
 		return err
 	}
 	if err := RenameWithRetry(tempPath, dest, 6); err != nil {
