@@ -6,7 +6,13 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const PROTOCOL_PATH = join(ROOT, 'docs', 'evidence', 'independent-protocol.json');
+const DEFAULT_PROTOCOL_PATH = join(ROOT, 'docs', 'evidence', 'independent-protocol.json');
+
+function resolveProtocolPath() {
+  const idx = process.argv.indexOf('--protocol');
+  if (idx !== -1 && process.argv[idx + 1]) return process.argv[idx + 1];
+  return DEFAULT_PROTOCOL_PATH;
+}
 
 function resolveBinary() {
   if (process.env.FIRESYMBIO_BIN) return { bin: process.env.FIRESYMBIO_BIN, prefix: [] };
@@ -95,7 +101,8 @@ function summarizeSplit(rows) {
 
 function main() {
   const includeBlind = process.argv.includes('--include-blind');
-  const protocol = JSON.parse(readFileSync(PROTOCOL_PATH, 'utf8'));
+  const protocolPath = resolveProtocolPath();
+  const protocol = JSON.parse(readFileSync(protocolPath, 'utf8'));
   const runner = resolveBinary();
   const base = mkdtempSync(join(tmpdir(), 'fs-eval-'));
   const home = join(base, 'store');
