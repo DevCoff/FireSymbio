@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/DevCoff/FireSymbio/internal/security"
@@ -128,6 +130,38 @@ func ReadProject(id string) (ProjectRecord, error) {
 		return ProjectRecord{}, err
 	}
 	return rec, nil
+}
+
+// ListProjects reads all valid v2 project records in deterministic ID order without mutating storage.
+func ListProjects() ([]ProjectRecord, error) {
+	root, err := GetStoreRoot()
+	if err != nil {
+		return nil, err
+	}
+	entries, err := os.ReadDir(filepath.Join(root, "projects"))
+	if err != nil {
+		if os.IsNotExist(err) {
+			return []ProjectRecord{}, nil
+		}
+		return nil, err
+	}
+	records := []ProjectRecord{}
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(strings.ToLower(entry.Name()), ".json") {
+			continue
+		}
+		var rec ProjectRecord
+		p := filepath.Join(root, "projects", entry.Name())
+		if err := readJSONStrict(p, &rec); err != nil {
+			continue
+		}
+		if err := ValidateProjectRecord(&rec); err != nil {
+			continue
+		}
+		records = append(records, rec)
+	}
+	sort.Slice(records, func(i, j int) bool { return records[i].ID < records[j].ID })
+	return records, nil
 }
 
 func UpdateProject(id string, mutator func(*ProjectRecord) error) error {
