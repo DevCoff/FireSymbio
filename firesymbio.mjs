@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 import { HELP_TEXT, parseCliArgs, validatePocOptions } from './src/args.mjs';
 import { addDecision, checkProject, formatCheckReport, initProject } from './src/decisions.mjs';
+import { parseMaxChars, renderContextResult } from './src/format-context.mjs';
 import { LEGACY_COMMANDS, runLegacyCommand } from './src/legacy.mjs';
+import { selectContext } from './src/selector.mjs';
 
 async function runInit(positionals) {
   const [, id, folder] = positionals;
@@ -33,6 +35,31 @@ async function runDecide(positionals, values) {
   }
 }
 
+async function runContext(positionals, values) {
+  const [, id, task] = positionals;
+  if (positionals.length !== 3 || !id || !task) {
+    throw new Error('Usage: node firesymbio.mjs context <id> "<task>" [--max-chars 1500]');
+  }
+  const maxChars = parseMaxChars(values['max-chars'], 1500);
+  const result = await selectContext(id, task);
+  const rendered = renderContextResult(result, maxChars);
+  if (values.format === 'json') {
+    console.log(JSON.stringify({
+      id: result.id,
+      task: result.task,
+      maxChars,
+      legacyV1Only: result.legacyV1Only,
+      selectedIds: rendered.selected.map((c) => c.decision.id),
+      omittedIds: rendered.omitted.map((c) => c.decision.id),
+      brokenRefIds: rendered.selected.filter((c) => c.brokenRefs.length).map((c) => c.decision.id),
+      charCount: rendered.text.length,
+      output: rendered.text,
+    }, null, 2));
+    return;
+  }
+  console.log(rendered.text);
+}
+
 async function runCheck(positionals, values) {
   const [, id] = positionals;
   if (positionals.length !== 2 || !id) {
@@ -58,6 +85,7 @@ async function main() {
   validatePocOptions(cmd, values);
   if (cmd === 'init') return runInit(positionals);
   if (cmd === 'decide') return runDecide(positionals, values);
+  if (cmd === 'context') return runContext(positionals, values);
   if (cmd === 'check') return runCheck(positionals, values);
   throw new Error('Command not implemented yet.');
 }
