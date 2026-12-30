@@ -1,5 +1,5 @@
 import { sanitizeInlineText } from './security.mjs';
-import { readProject, saveProject } from './storage.mjs';
+import { updateProject } from './storage.mjs';
 
 export function foldText(text) {
   return sanitizeInlineText(text)
@@ -32,13 +32,13 @@ export async function setProjectAlias(id, rawTerm, rawTargets) {
   const unique = [...new Set(targets)];
   if (!unique.length) throw new Error('Provide at least one valid target alias.');
 
-  const project = await readProject(id);
-  const aliases = { ...(project.aliases || {}) };
-  const merged = new Set([...(aliases[term] || []), ...unique]);
-  aliases[term] = [...merged].sort();
-  project.aliases = aliases;
-  await saveProject(id, project);
-  return { term, targets: aliases[term] };
+  return updateProject(id, (project) => {
+    const aliases = { ...(project.aliases || {}) };
+    const merged = new Set([...(aliases[term] || []), ...unique]);
+    aliases[term] = [...merged].sort();
+    project.aliases = aliases;
+    return { term, targets: aliases[term] };
+  });
 }
 
 export function buildAliasLookup(aliasMap) {

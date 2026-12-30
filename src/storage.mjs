@@ -1,7 +1,8 @@
-import { access, mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
+import { renameWithRetry, withFileLock } from './lock.mjs';
 import { isWithinRoot, validateId } from './security.mjs';
 
 const LEGACY_FIELDS = ['project', 'goal', 'limits', 'criteria', 'history'];
@@ -44,7 +45,7 @@ async function readJsonFile(path) {
   try {
     return JSON.parse(raw.replace(/^\uFEFF/, ''));
   } catch {
-    throw new Error('Invalid JSON content.');
+    throw new Error('Corrupted record: invalid JSON content.');
   }
 }
 
@@ -54,7 +55,7 @@ async function writeAtomicJson(dest, data, allowOverwrite) {
   const payload = `${JSON.stringify(data, null, 2)}\n`;
   try {
     await writeFile(temp, payload, { flag: 'wx', mode: 0o600 });
-    if (allowOverwrite) await rename(temp, dest);
+    if (allowOverwrite) await renameWithRetry(temp, dest);
   } catch (err) {
     if (allowOverwrite) await unlink(temp).catch(() => {});
     if (err.code === 'EEXIST') {
@@ -62,6 +63,44 @@ async function writeAtomicJson(dest, data, allowOverwrite) {
     }
     throw err;
   }
+}
+
+function validateDecisionsArray(decisions) {
+  const seenIds = new Set();
+  for (const item of decisions) {
+    if (!item || typeof item !== 'object') {
+      throw new Error('Corrupted project record: invalid decision entry.');
+    }
+    const validStatus = item.status === 'active' || item.status === 'superseded';
+    if (typeof item.id !== 'string' || !item.id.trim() || typeof item.decision !== 'string'
+      || typeof item.why !== 'string' || !validStatus || !Array.isArray(item.refs)) {
+      throw new Error(`Corrupted project record: malformed decision "${item.id || '?'}".`);
+    }
+    const key = item.id.trim().toUpperCase();
+    if (seenIds.has(key)) {
+      throw new Error(`Corrupted project record: duplicate decision ID "${item.id}".`);
+    }
+    seenIds.add(key);
+  }
+}
+
+function validateProjectRecord(data) {
+  if (!data || data.version !== 2 || typeof data.id !== 'string'
+    || typeof data.rootPath !== 'string' || !Array.isArray(data.decisions)) {
+    throw new Error('Corrupted project record: invalid store format.');
+  }
+  validateDecisionsArray(data.decisions);
+  if (data.aliases !== undefined) {
+    if (!data.aliases || typeof data.aliases !== 'object' || Array.isArray(data.aliases)) {
+      throw new Error('Corrupted project record: invalid aliases structure.');
+    }
+    for (const list of Object.values(data.aliases)) {
+      if (!Array.isArray(list) || list.some((v) => typeof v !== 'string')) {
+        throw new Error('Corrupted project record: invalid alias targets.');
+      }
+    }
+  }
+  return data;
 }
 
 export async function readLegacy(source, isImport = false) {
@@ -92,22 +131,29 @@ export async function hasLegacy(id) {
 
 export async function createProject(id, record) {
   const dest = projectPath(id);
-  if (await fileExists(legacyPath(id))) {
-    throw new Error('ID already exists in legacy store. Choose another ID.');
-  }
-  await writeAtomicJson(dest, record, false);
+  validateProjectRecord(record);
+  await withFileLock(dest, async () => {
+    if (await fileExists(legacyPath(id))) {
+      throw new Error('ID already exists in legacy store. Choose another ID.');
+    }
+    await writeAtomicJson(dest, record, false);
+  });
 }
 
 export async function readProject(id) {
   const data = await readJsonFile(projectPath(id));
-  if (data?.version !== 2 || !Array.isArray(data.decisions) || typeof data.rootPath !== 'string') {
-    throw new Error('Invalid project store format.');
-  }
-  return data;
+  return validateProjectRecord(data);
 }
 
-export async function saveProject(id, record) {
-  await writeAtomicJson(projectPath(id), record, true);
+export async function updateProject(id, mutator) {
+  const dest = projectPath(id);
+  return withFileLock(dest, async () => {
+    const project = validateProjectRecord(await readJsonFile(dest));
+    const outcome = await mutator(project);
+    validateProjectRecord(project);
+    await writeAtomicJson(dest, project, true);
+    return outcome;
+  });
 }
 
 export async function hasProject(id) {

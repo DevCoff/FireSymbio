@@ -10,7 +10,7 @@ import {
   assertStoreOutside,
   createProject,
   readProject,
-  saveProject,
+  updateProject,
 } from './storage.mjs';
 
 function parseTags(rawTags) {
@@ -78,38 +78,52 @@ export async function initProject(id, folder) {
   return record;
 }
 
+function nextDecisionId(decisions) {
+  const used = new Set(decisions.map((d) => d.id.toUpperCase()));
+  let maxNum = decisions.length;
+  for (const d of decisions) {
+    const match = /^DEC-(\d+)$/i.exec(d.id);
+    if (match) maxNum = Math.max(maxNum, Number(match[1]));
+  }
+  let candidateNum = maxNum + 1;
+  while (used.has(`DEC-${String(candidateNum).padStart(3, '0')}`)) {
+    candidateNum += 1;
+  }
+  return `DEC-${String(candidateNum).padStart(3, '0')}`;
+}
+
 export async function addDecision(id, text, opts = {}) {
   const cleanText = sanitizeInlineText(text);
   const cleanWhy = sanitizeInlineText(opts.why);
   if (!cleanText) throw new Error('Decision summary is required.');
   if (!cleanWhy) throw new Error('Reason is required (--why).');
 
-  const project = await readProject(id);
-  const realRoot = await resolveProjectDir(project.rootPath).catch(() => null);
-  const target = findReplacementTarget(project.decisions, opts.replaces);
-  const { refs, missingRefs } = await validateRefs(realRoot, opts.refs);
-  const now = new Date().toISOString();
-  const newId = `DEC-${String(project.decisions.length + 1).padStart(3, '0')}`;
+  return updateProject(id, async (project) => {
+    const realRoot = await resolveProjectDir(project.rootPath).catch(() => null);
+    const target = findReplacementTarget(project.decisions, opts.replaces);
+    const { refs, missingRefs } = await validateRefs(realRoot, opts.refs);
+    const now = new Date().toISOString();
+    const newId = nextDecisionId(project.decisions);
 
-  if (target) {
-    target.status = 'superseded';
-    target.supersededBy = newId;
-    target.supersededAt = now;
-  }
-  const entry = {
-    id: newId,
-    decision: cleanText,
-    why: cleanWhy,
-    tags: parseTags(opts.tags),
-    refs,
-    status: 'active',
-    replaces: target ? target.id : null,
-    supersededBy: null,
-    createdAt: now,
-  };
-  project.decisions.push(entry);
-  await saveProject(id, project);
-  return { entry, missingRefs };
+    if (target) {
+      target.status = 'superseded';
+      target.supersededBy = newId;
+      target.supersededAt = now;
+    }
+    const entry = {
+      id: newId,
+      decision: cleanText,
+      why: cleanWhy,
+      tags: parseTags(opts.tags),
+      refs,
+      status: 'active',
+      replaces: target ? target.id : null,
+      supersededBy: null,
+      createdAt: now,
+    };
+    project.decisions.push(entry);
+    return { entry, missingRefs };
+  });
 }
 
 export async function inspectDecisionRefs(realRoot, decision) {
