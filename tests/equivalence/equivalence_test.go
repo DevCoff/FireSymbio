@@ -109,7 +109,7 @@ func TestNodeGoEndToEndEquivalence(t *testing.T) {
 		{"context", "loja", "Corrigir confirmação do carrinho", "--max-chars", "1500", "--compact"},
 		{"context", "loja", "Fix cart", "--no-aliases", "--format", "json"},
 		{"context", "loja", "Fix cart", "--format", "json"},
-		{"context", "loja", "Corrigir carrinho", "--max-chars", "280"},
+		{"context", "loja", "Corrigir carrinho", "--compact", "--max-chars", "280"},
 		{"context", "loja", "Exportar áudio WAV"},
 		{"check", "loja"},
 		{"init", "loja", proj},
@@ -127,6 +127,23 @@ func TestNodeGoEndToEndEquivalence(t *testing.T) {
 		if goRes.code == 0 && goRes.stdout != nodeRes.stdout {
 			t.Fatalf("stdout mismatch for %v\n--- GO ---\n%s\n--- NODE ---\n%s", args, goRes.stdout, nodeRes.stdout)
 		}
+	}
+
+	// Intentional Go evolution (Stage 01D): adaptive budget at tight --max-chars 280 without --compact.
+	// Node prototype (untouched) stays detailed (0 selected); Go adapts to compact (>=1 selected) within budget.
+	nodeTight := runCLI("node", []string{nodeScript}, nodeHome, base, "context", "loja", "Corrigir carrinho", "--max-chars", "280", "--format", "json")
+	goTight := runCLI(goBin, nil, goHome, base, "context", "loja", "Corrigir carrinho", "--max-chars", "280", "--format", "json")
+	if nodeTight.code != 0 || goTight.code != 0 {
+		t.Fatalf("tight budget failed: node=%d go=%d", nodeTight.code, goTight.code)
+	}
+	var nOut, gOut struct {
+		SelectedIDs []string `json:"selectedIds"`
+		CharCount   int      `json:"charCount"`
+	}
+	_ = json.Unmarshal([]byte(nodeTight.stdout), &nOut)
+	_ = json.Unmarshal([]byte(goTight.stdout), &gOut)
+	if nOut.CharCount > 280 || gOut.CharCount > 280 || len(gOut.SelectedIDs) <= len(nOut.SelectedIDs) {
+		t.Fatalf("expected Go adaptive budget to select more decisions within 280 chars: node=%+v go=%+v", nOut, gOut)
 	}
 }
 
