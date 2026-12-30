@@ -75,3 +75,42 @@ func TestValidateProjectRecordRejectsMissingFieldsAndDuplicates(t *testing.T) {
 		t.Fatalf("expected duplicate IDs to fail validation")
 	}
 }
+
+func TestValidateProjectRecordRejectsReplacementCyclesAndDanglingRefs(t *testing.T) {
+	strPtr := func(s string) *string { return &s }
+	cases := []struct {
+		name string
+		decs []Decision
+	}{
+		{"superseded-missing-target", []Decision{{ID: "DEC-001", Decision: "A", Why: "W", Status: "superseded", Refs: []string{}}}},
+		{"self-superseded", []Decision{{ID: "DEC-001", Decision: "A", Why: "W", Status: "superseded", SupersededBy: strPtr("DEC-001"), Refs: []string{}}}},
+		{"dangling-supersededBy", []Decision{{ID: "DEC-001", Decision: "A", Why: "W", Status: "superseded", SupersededBy: strPtr("DEC-999"), Refs: []string{}}}},
+		{"dangling-replaces", []Decision{{ID: "DEC-002", Decision: "B", Why: "W", Status: "active", Replaces: strPtr("DEC-001"), Refs: []string{}}}},
+		{"replaces-still-active", []Decision{
+			{ID: "DEC-001", Decision: "A", Why: "W", Status: "active", Refs: []string{}},
+			{ID: "DEC-002", Decision: "B", Why: "W", Status: "active", Replaces: strPtr("DEC-001"), Refs: []string{}},
+		}},
+		{"cycle-supersededBy", []Decision{
+			{ID: "DEC-001", Decision: "A", Why: "W", Status: "superseded", SupersededBy: strPtr("DEC-002"), Refs: []string{}},
+			{ID: "DEC-002", Decision: "B", Why: "W", Status: "superseded", SupersededBy: strPtr("DEC-001"), Refs: []string{}},
+		}},
+	}
+	for _, tc := range cases {
+		rec := &ProjectRecord{Version: 2, ID: "p", RootPath: "/tmp/p", Decisions: tc.decs}
+		if err := ValidateProjectRecord(rec); err == nil {
+			t.Fatalf("case %s: expected validation error, got nil", tc.name)
+		}
+	}
+	// Valid multi-hop chain DEC-001 -> DEC-002 -> DEC-003 (active) must pass.
+	valid := &ProjectRecord{
+		Version: 2, ID: "p", RootPath: "/tmp/p",
+		Decisions: []Decision{
+			{ID: "DEC-001", Decision: "A", Why: "W", Status: "superseded", SupersededBy: strPtr("DEC-002"), Refs: []string{}},
+			{ID: "DEC-002", Decision: "B", Why: "W", Status: "superseded", Replaces: strPtr("DEC-001"), SupersededBy: strPtr("DEC-003"), Refs: []string{}},
+			{ID: "DEC-003", Decision: "C", Why: "W", Status: "active", Replaces: strPtr("DEC-002"), Refs: []string{}},
+		},
+	}
+	if err := ValidateProjectRecord(valid); err != nil {
+		t.Fatalf("expected valid multi-hop chain to pass, got %v", err)
+	}
+}

@@ -106,3 +106,44 @@ func TestMultilingualStopwordsCyrillicAndReplacesBridge(t *testing.T) {
 		t.Fatalf("expected alias not to match k8s/ ref directory, got %+v", dirPollute.Candidates)
 	}
 }
+
+func TestReplacesChainHistoricalAttributionAndApprovedProductBehavior(t *testing.T) {
+	strPtr := func(s string) *string { return &s }
+	// 1) Valid multi-hop chain DEC-001 -> DEC-002 -> DEC-003 (active).
+	chainRec := storage.ProjectRecord{
+		Version: 2, ID: "chain", RootPath: t.TempDir(),
+		Decisions: []storage.Decision{
+			{ID: "DEC-001", Decision: "Store sessions in Memcached", Why: "V1", Tags: []string{"memcached"}, Refs: []string{}, Status: "superseded", SupersededBy: strPtr("DEC-002")},
+			{ID: "DEC-002", Decision: "Store sessions in Redis", Why: "V2", Tags: []string{"redis"}, Refs: []string{}, Status: "superseded", Replaces: strPtr("DEC-001"), SupersededBy: strPtr("DEC-003")},
+			{ID: "DEC-003", Decision: "Store sessions in PostgreSQL", Why: "V3 durable", Tags: []string{"postgresql"}, Refs: []string{}, Status: "active", Replaces: strPtr("DEC-002")},
+		},
+	}
+	sel := EvaluateRecord(chainRec, chainRec.RootPath, "memcached", true)
+	if len(sel.Candidates) != 1 || sel.Candidates[0].Decision.ID != "DEC-003" {
+		t.Fatalf("expected only active replacement DEC-003, got %+v", sel.Candidates)
+	}
+	rendered := RenderContextResult(sel, 1500, false)
+	if !strings.Contains(rendered.Text, "History: matched via superseded decision(s) [DEC-001]") {
+		t.Fatalf("expected explicit History attribution in detailed output:\n%s", rendered.Text)
+	}
+	if strings.Contains(rendered.Text, "Store sessions in Memcached") || strings.Contains(rendered.Text, "Store sessions in Redis") {
+		t.Fatalf("obsolete rule text must never be presented as active:\n%s", rendered.Text)
+	}
+
+	// 2) Approved product behavior mirroring historical T07 (without altering T07 evidence).
+	ecomRec := storage.ProjectRecord{
+		Version: 2, ID: "ecom-approved", RootPath: t.TempDir(),
+		Decisions: []storage.Decision{
+			{ID: "DEC-001", Decision: "Descontar estoque ao adicionar item no carrinho", Why: "Antiga", Tags: []string{"carrinho", "estoque"}, Refs: []string{}, Status: "superseded", SupersededBy: strPtr("DEC-002")},
+			{ID: "DEC-002", Decision: "Descontar apenas itens confirmados no carrinho", Why: "Vigente", Tags: []string{"carrinho", "checkout"}, Refs: []string{}, Status: "active", Replaces: strPtr("DEC-001")},
+		},
+	}
+	ecomSel := EvaluateRecord(ecomRec, ecomRec.RootPath, "Alterar regra de estoque inicial", true)
+	if len(ecomSel.Candidates) != 1 || ecomSel.Candidates[0].Decision.ID != "DEC-002" {
+		t.Fatalf("approved product behavior: expected active DEC-002 via historical estoque term, got %+v", ecomSel.Candidates)
+	}
+	ecomOut := RenderContextResult(ecomSel, 1500, false)
+	if !strings.Contains(ecomOut.Text, "History: matched via superseded decision(s) [DEC-001]") {
+		t.Fatalf("expected explicit History line on approved product test:\n%s", ecomOut.Text)
+	}
+}

@@ -63,12 +63,13 @@ func ValidateProjectRecord(rec *ProjectRecord) error {
 }
 
 func validateDecisionList(decisions []Decision) error {
-	seenIDs := make(map[string]struct{}, len(decisions))
+	byID := make(map[string]Decision, len(decisions))
 	for _, item := range decisions {
 		validStatus := item.Status == "active" || item.Status == "superseded"
 		missingText := strings.TrimSpace(item.Decision) == "" || strings.TrimSpace(item.Why) == ""
 		badActive := item.Status == "active" && item.SupersededBy != nil
-		if strings.TrimSpace(item.ID) == "" || !validStatus || missingText || badActive || item.Refs == nil {
+		badSuperseded := item.Status == "superseded" && (item.SupersededBy == nil || strings.TrimSpace(*item.SupersededBy) == "")
+		if strings.TrimSpace(item.ID) == "" || !validStatus || missingText || badActive || badSuperseded || item.Refs == nil {
 			idLabel := item.ID
 			if idLabel == "" {
 				idLabel = "?"
@@ -76,10 +77,65 @@ func validateDecisionList(decisions []Decision) error {
 			return fmt.Errorf("Corrupted project record: malformed decision %q.", idLabel)
 		}
 		key := strings.ToUpper(strings.TrimSpace(item.ID))
-		if _, dup := seenIDs[key]; dup {
+		if _, dup := byID[key]; dup {
 			return fmt.Errorf("Corrupted project record: duplicate decision ID %q.", item.ID)
 		}
-		seenIDs[key] = struct{}{}
+		byID[key] = item
+	}
+	return validateReplacementGraph(decisions, byID)
+}
+
+func validateReplacementGraph(decisions []Decision, byID map[string]Decision) error {
+	for _, item := range decisions {
+		selfKey := strings.ToUpper(strings.TrimSpace(item.ID))
+		if item.SupersededBy != nil {
+			nextKey := strings.ToUpper(strings.TrimSpace(*item.SupersededBy))
+			if nextKey == selfKey {
+				return fmt.Errorf("Corrupted project record: decision %q supersedes itself.", item.ID)
+			}
+			if _, ok := byID[nextKey]; !ok {
+				return fmt.Errorf("Corrupted project record: decision %q references missing supersededBy %q.", item.ID, *item.SupersededBy)
+			}
+			if hasChainCycle(selfKey, byID, func(d Decision) *string { return d.SupersededBy }) {
+				return fmt.Errorf("Corrupted project record: replacement cycle detected at %q.", item.ID)
+			}
+		}
+		if item.Replaces != nil {
+			oldKey := strings.ToUpper(strings.TrimSpace(*item.Replaces))
+			if oldKey == selfKey {
+				return fmt.Errorf("Corrupted project record: decision %q replaces itself.", item.ID)
+			}
+			target, ok := byID[oldKey]
+			if !ok {
+				return fmt.Errorf("Corrupted project record: decision %q replaces missing %q.", item.ID, *item.Replaces)
+			}
+			if target.Status != "superseded" {
+				return fmt.Errorf("Corrupted project record: replaced decision %q is not marked superseded.", target.ID)
+			}
+			if hasChainCycle(selfKey, byID, func(d Decision) *string { return d.Replaces }) {
+				return fmt.Errorf("Corrupted project record: replacement cycle detected at %q.", item.ID)
+			}
+		}
 	}
 	return nil
+}
+
+func hasChainCycle(startKey string, byID map[string]Decision, nextFn func(Decision) *string) bool {
+	visited := map[string]bool{startKey: true}
+	cur := startKey
+	for {
+		ptr := nextFn(byID[cur])
+		if ptr == nil {
+			return false
+		}
+		nextKey := strings.ToUpper(strings.TrimSpace(*ptr))
+		if visited[nextKey] {
+			return true
+		}
+		if _, ok := byID[nextKey]; !ok {
+			return false
+		}
+		visited[nextKey] = true
+		cur = nextKey
+	}
 }
