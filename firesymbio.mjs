@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { setProjectAlias } from './src/aliases.mjs';
 import { HELP_TEXT, parseCliArgs, validatePocOptions } from './src/args.mjs';
 import { addDecision, checkProject, formatCheckReport, initProject } from './src/decisions.mjs';
 import { parseMaxChars, renderContextResult } from './src/format-context.mjs';
@@ -42,7 +43,8 @@ async function runContext(positionals, values) {
   }
   const maxChars = parseMaxChars(values['max-chars'], 1500);
   const compact = Boolean(values.compact);
-  const result = await selectContext(id, task);
+  const useAliases = !values['no-aliases'];
+  const result = await selectContext(id, task, { useAliases });
   const rendered = renderContextResult(result, maxChars, { compact });
   if (values.format === 'json') {
     console.log(JSON.stringify({
@@ -60,6 +62,15 @@ async function runContext(positionals, values) {
     return;
   }
   console.log(rendered.text);
+}
+
+async function runAlias(positionals) {
+  const [, id, term, targets] = positionals;
+  if (positionals.length !== 4 || !id || !term || !targets) {
+    throw new Error('Usage: node firesymbio.mjs alias <id> <term> "<alias1,alias2>"');
+  }
+  const saved = await setProjectAlias(id, term, targets);
+  console.log(`Saved alias "${saved.term}" -> [${saved.targets.join(', ')}] in "${id}".`);
 }
 
 async function runCheck(positionals, values) {
@@ -88,6 +99,7 @@ async function main() {
   if (cmd === 'init') return runInit(positionals);
   if (cmd === 'decide') return runDecide(positionals, values);
   if (cmd === 'context') return runContext(positionals, values);
+  if (cmd === 'alias') return runAlias(positionals);
   if (cmd === 'check') return runCheck(positionals, values);
   throw new Error('Command not implemented yet.');
 }

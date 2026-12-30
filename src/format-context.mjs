@@ -15,6 +15,7 @@ function buildReasonLine(candidate) {
   const parts = [];
   if (candidate.matchedTags.length) parts.push(`tags=${candidate.matchedTags.join(',')}`);
   if (candidate.matchedTerms.length) parts.push(`terms=${candidate.matchedTerms.join(',')}`);
+  if (candidate.matchedAliases?.length) parts.push(`aliases=${candidate.matchedAliases.join(',')}`);
   return parts.join('; ');
 }
 
