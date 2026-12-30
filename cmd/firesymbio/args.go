@@ -15,7 +15,7 @@ type parsedArgs struct {
 }
 
 var stringFlags = map[string]bool{
-	"why": true, "tags": true, "ref": true, "replaces": true,
+	"why": true, "tags": true, "tag": true, "ref": true, "replaces": true,
 	"max-chars": true, "format": true, "lang": true,
 	"projeto": true, "objetivo": true, "limites": true,
 	"criterios": true, "historico": true, "modo": true,
@@ -23,6 +23,7 @@ var stringFlags = map[string]bool{
 
 var boolFlags = map[string]bool{
 	"help": true, "compact": true, "no-aliases": true,
+	"all": true, "superseded": true,
 }
 
 var allowedPocFlags = map[string]map[string]bool{
@@ -31,6 +32,8 @@ var allowedPocFlags = map[string]map[string]bool{
 	"context": {"max-chars": true, "compact": true, "no-aliases": true, "format": true, "lang": true},
 	"alias":   {"lang": true},
 	"check":   {"format": true, "lang": true},
+	"list":    {"all": true, "superseded": true, "tag": true, "format": true, "lang": true},
+	"show":    {"format": true, "lang": true},
 }
 
 func isKnownFlagToken(tok string) bool {
