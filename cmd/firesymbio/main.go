@@ -26,6 +26,23 @@ func resolveHelp(parsed parsedArgs, lang string) (string, bool) {
 	return "", false
 }
 
+func dispatchPrimary(parsed parsedArgs, cat i18n.Catalog) (string, int, error) {
+	switch parsed.cmd {
+	case "init":
+		return runInit(parsed, cat)
+	case "decide":
+		return runDecide(parsed, cat)
+	case "context":
+		return runContext(parsed)
+	case "alias":
+		return runAlias(parsed, cat)
+	case "check":
+		return runCheck(parsed, cat)
+	default:
+		return "", 1, fmt.Errorf("Unknown command: %s. Use --help.", parsed.cmd)
+	}
+}
+
 func dispatch(args []string) (string, int, error) {
 	parsed, err := parseCLIArgs(args)
 	if err != nil {
@@ -51,21 +68,7 @@ func dispatch(args []string) (string, int, error) {
 	if err := validatePocFlags(parsed); err != nil {
 		return "", 1, err
 	}
-	cat := i18n.Get(lang)
-	switch parsed.cmd {
-	case "init":
-		return runInit(parsed, cat)
-	case "decide":
-		return runDecide(parsed, cat)
-	case "context":
-		return runContext(parsed)
-	case "alias":
-		return runAlias(parsed, cat)
-	case "check":
-		return runCheck(parsed, cat)
-	default:
-		return "", 1, fmt.Errorf("Unknown command: %s. Use --help.", parsed.cmd)
-	}
+	return dispatchPrimary(parsed, i18n.Get(lang))
 }
 
 func main() {
