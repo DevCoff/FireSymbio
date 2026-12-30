@@ -38,6 +38,8 @@ The initial focus is software development, with an architecture designed to supp
 
 FireSymbio is currently in its planning stage. There is no installable release yet.
 
+An experimental, reversible local proof of concept is documented in [docs/poc-01a.md](docs/poc-01a.md) for evaluation purposes only.
+
 Follow the roadmap through GitHub Milestones and Issues.
 
 ## Contributing

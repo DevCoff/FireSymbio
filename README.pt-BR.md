@@ -38,6 +38,8 @@ O foco inicial será o desenvolvimento de software, com uma arquitetura preparad
 
 O FireSymbio está em fase de planejamento. Ainda não existe uma versão disponível para instalação.
 
+Uma prova de conceito local, experimental e reversível está documentada em [docs/poc-01a.pt-BR.md](docs/poc-01a.pt-BR.md) apenas para avaliação.
+
 O desenvolvimento pode ser acompanhado pelas Milestones e Issues do GitHub.
 
 ## Contribuições
