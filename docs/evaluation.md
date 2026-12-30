@@ -6,7 +6,7 @@ This document provides an impartial, reproducible evidence package so an indepen
 
 ## 1. Environment, Tool Versions, and Tested Commit
 
-- **Baseline commit:** `0bd9bf9` (branch `feature/initial-go-cli`, Draft PR `#78`)
+- **Initial baseline commit:** `0bd9bf9` (evaluated externally at `436f032`, updated in Stage 01F through `1346985` on branch `feature/initial-go-cli`, Draft PR `#78`)
 - **Workstation OS / Arch:** Windows x64 (`windows/amd64`)
 - **Go:** `go1.27.5 windows/amd64` (`CGO_ENABLED=0`, zero external dependencies)
 - **Node.js (temporary equivalence reference):** `v24.22.3` (zero external dependencies)
@@ -55,9 +55,10 @@ node tests/benchmark-scale.mjs
 node tests/benchmark-relevance.mjs
 node tests/benchmark-node-vs-go.mjs
 
-# 3) Independent 24-task evaluation protocol (public split vs. full + blind holdout)
+# 3) Regression protocol (24 tasks) or a future unknown external protocol
 node tests/run-evaluation-protocol.mjs
 node tests/run-evaluation-protocol.mjs --include-blind
+node tests/run-evaluation-protocol.mjs --protocol /path/to/external-protocol.json --include-blind
 ```
 
 *(On Windows, run `powershell -NoProfile -ExecutionPolicy Bypass -File tests/benchmark-os-metrics.ps1` to reproduce external OS `PeakWorkingSetSize` and `PeakPagefileUsage` measurements.)*
@@ -77,7 +78,7 @@ Dataset: [docs/evidence/independent-protocol.json](evidence/independent-protocol
 1. **No additional context:** Bare user task prompt only.
 2. **Static `README.md` + `AGENTS.md`:** High-level repo summary and general rules (no specific decision records).
 3. **Full history:** Every recorded decision including superseded ones.
-4. **Manual Markdown note:** Concise project-level list of active decisions maintained by hand.
+4. **Auto-generated vs. human-written Markdown:** The runner's `manualMd` baseline is deterministically generated from active decisions to approximate a project-level `DECISIONS.md`. It is **not** equivalent to task-specific prose hand-curated by a human engineer, which remains smaller and more expressive for individual tasks.
 5. **FireSymbio:** Automated deterministic selection (`context --max-chars 1500` and `--compact`).
 
 ### 4.3 Pre-Defined Evaluation Criteria
@@ -91,10 +92,12 @@ Dataset: [docs/evidence/independent-protocol.json](evidence/independent-protocol
 | **Budget & size** | Character count within `--max-chars` without mid-decision cuts | Exceeding cap or truncating mid-rule |
 | **Maintenance & cost** | Human effort to register/tag/alias vs. keeping one Markdown file | Setup overhead outweighs benefit on small projects |
 
-### 4.4 Public vs. Blind Holdout Split
+### 4.4 Regression Split Status (Previously Public & Holdout)
 
-- **Public split (`T01`–`T16`, 16 tasks):** Covers PT-BR direct, EN aliases, synonyms, ambiguities, intentional conflicts, broken refs, superseded-only terms, and no-match tasks. Measured public baseline: **20/20 expected recovered** (`precision 1.000`, `recall 1.000`, `0 irrelevant`, `3/3 broken refs flagged`, `7,715 total chars` vs. `9,176` manual Markdown and `15,944` full history).
-- **Blind holdout split (`B01`–`B08`, 8 tasks):** Reserved for external evaluators via `--include-blind`. **The selector was intentionally NOT tuned to these tasks.** They include unmapped synonyms (`sacola`, `feitico`, `codigo de retorno`) where lexical matching is expected to suffer omissions — revealing the real boundary of offline lexical search.
+> **Scientific integrity notice:** Once any evaluation set has been inspected or used to diagnose selector issues, it is permanently reclassified as a **regression set** and must never be presented as a blind test again. Future blind validation requires an unseen protocol passed via `--protocol <path>`.
+
+- **Author public split (`T01`–`T16`, 16 tasks):** At commit `436f032`: 20/20 recovered, `FP 0`, `Prec 1.000`, `Rec 1.000`. After Stage 01F (`1346985`): 20/20 recovered, `FP 1` (`T07` — see `--replaces` trade-off in Section 6), `Prec 0.952`, `Rec 1.000`, `3/3` broken refs flagged, `7,701` chars vs. `9,176` auto-generated project Markdown and `15,944` full history.
+- **Author holdout split (`B01`–`B08`, 8 tasks):** Previously blind; now a regression set. At `436f032`: `TP 5`, `FP 1`, `FN 3` (`F1 0.714`). At `1346985`: `TP 4`, `FP 0`, `FN 4` (`Prec 1.000`, `Rec 0.500`, `F1 0.667`) — unmapped synonyms (`sacola`, `feitico`, `codigo de retorno`) remain honest omissions of offline lexical search.
 
 ## 5. Known Limitations & When Manual Markdown Beats FireSymbio
 
@@ -107,3 +110,30 @@ An honest evaluator should expect **manual Markdown to beat FireSymbio** in thes
 5. **No absolute prompt-injection defense:** Inline sanitization and heuristic warnings reduce formatting/framing risks, but cannot prevent all malicious instructions inside stored text.
 6. **Cold-start variance on Windows:** Measured cold run #1 of a newly built Go `.exe` took ~208–221 ms locally (vs. ~24–37 ms warm).
 7. **Windows race detector:** `go test -race` requires CGO + `gcc`, so race detection runs natively on Linux and macOS in CI, not on CGO-free Windows environments.
+
+## 6. Stage 01F: External Reviews, IR Strategy Comparison & Methodology Fixes
+
+Two independent evaluations audited commit `436f032` before Stage 01F fixes (external protocol files are not redistributed in this repository to respect third-party authorship/licensing):
+
+- **Windows independent protocol (`FS-WIN-IND`, 20 tasks, SHA-256 `DCDB1FA2...0FEE82D`):** Exposed EN/ES stopword noise, alias directory matches, non-deterministic map iteration, and tight-budget empty outputs (`436f032` baseline: Exact `9/20`, `Prec 0.529`, `Rec 0.783`, `F1 0.632`).
+- **Linux independent protocol (`FS-IND-01`, 21 tasks: 19 scored retrieval + `T17` arg validation `--max-chars 25` + `T18` `check`, SHA-256 `78f632d9...ca882b64`):** Exposed symlinked storage-root escape, symlink-to-`.env` and `.envrc` gaps, 64-char ID overflowing `--max-chars 120` to 140 chars, and 82/18 alias non-determinism over 100 runs (`436f032` retrieval baseline: Exact `16/19`, `Prec 0.900`, `Rec 0.947`, `F1 0.923`).
+
+### 6.1 Three-Strategy Retrieval Experiment (63 Scored Tasks Total)
+
+All three strategies were measured on identical datasets, queries, and criteria (using Go standard library only):
+
+| Strategy | Exact (63) | TP | FP | FN | Precision | Recall | F1 | Avg Time | Alloc |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **A — Frozen `436f032`** | 46/63 | 61 | 19 | 9 | 0.762 | 0.871 | 0.813 | 115.9 µs | 2,414 KB |
+| **B — Corrected Lexical (adopted)** | 49/63 | 61 | 7 | 9 | 0.897 | 0.871 | 0.884 | 68.6 µs | 1,573 KB |
+| **C — Experimental Okapi BM25** | 50/63 | 60 | 5 | 10 | 0.923 | 0.857 | 0.889 | 58.5 µs | 2,289 KB |
+
+**Decision rationale:** Strategy **B** was adopted over BM25 (**C**). Strategy B delivers ~94% of the F1 improvement (`+0.071` vs. `+0.076`), cuts false positives from 19 to 7, reduces allocations by 35%, keeps transparent integer scoring (`score >= 2`), and avoids BM25's floating-point IDF/cutoff tuning complexity and lower recall (`60` vs. `61` TP, with regressions on short PT corpora such as `rpg`).
+
+### 6.2 Methodological Corrections & Documented Trade-Offs
+
+- **Uniform Unicode counting:** Both Go (`utf8.RuneCountInString`) and Node.js (`[...str].length`) now count Unicode code points identically instead of UTF-16 code units vs. runes.
+- **Retrieval vs. formatting separation:** Unbounded lexical F1 for Strategy B is `0.901` (`TP 64, FP 8, FN 6`); under strict budgets, `budget=1500` achieves `0.901`, `budget=500` achieves `0.906`, `budget=260` achieves `0.859` (`TP 55`), and `budget=120` returns `0` decisions across these datasets because decisions are never cut mid-text after reserving the mandatory safety notice.
+- **Argument validation vs. retrieval:** Cases such as `FS-IND-01` `T17` (`--max-chars 25`, below minimum 120) are classified as CLI argument validation (exit `1`), separate from retrieval recall/precision.
+- **Documented `--replaces` trade-off:** Bridging obsolete decision tokens to their active replacement fixes historical-term queries (`FS-WIN-IND`), but causes `FS-AUTHOR` `T07` (which expected `[]` for a superseded-only term) to surface the active replacement `DEC-002`. Both results are preserved transparently.
+- **Third blind protocol readiness:** External reviewers can run unseen datasets directly via `node tests/run-evaluation-protocol.mjs --protocol <file.json> --include-blind`.
