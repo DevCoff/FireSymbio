@@ -52,7 +52,7 @@ func sortCandidates(candidates []Candidate) {
 	})
 }
 
-func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded string, taskTokens map[string]struct{}, aliasTokens map[string]string) (int, []Candidate) {
+func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded string, taskTokens map[string]struct{}, aliasTokens map[string]string, checkRefs bool) (int, []Candidate) {
 	chains := buildSupersededChains(rec.Decisions)
 	candidates := []Candidate{}
 	activeCount := 0
@@ -65,11 +65,14 @@ func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded str
 		if sb.score < minRelevanceScore {
 			continue
 		}
-		refChecks := decisions.InspectDecisionRefs(realRoot, dec)
+		refChecks := []security.RefCheck{}
 		broken := []security.RefCheck{}
-		for _, rc := range refChecks {
-			if rc.Status != "ok" {
-				broken = append(broken, rc)
+		if checkRefs {
+			refChecks = decisions.InspectDecisionRefs(realRoot, dec)
+			for _, rc := range refChecks {
+				if rc.Status != "ok" {
+					broken = append(broken, rc)
+				}
 			}
 		}
 		flags := security.DetectSuspiciousText(dec.Decision + " " + dec.Why)
@@ -83,7 +86,7 @@ func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded str
 	return activeCount, candidates
 }
 
-// EvaluateRecord scores an in-memory project record deterministically without touching disk.
+// EvaluateRecord scores an in-memory project record deterministically; when realRoot is empty, ref disk checks are skipped.
 func EvaluateRecord(rec storage.ProjectRecord, realRoot, rawTask string, useAliases bool) SelectionResult {
 	task := security.SanitizeInlineText(rawTask)
 	taskTokens := Tokenize(task)
@@ -91,7 +94,7 @@ func EvaluateRecord(rec storage.ProjectRecord, realRoot, rawTask string, useAlia
 	if useAliases {
 		aliasTokens = ExpandWithAliases(taskTokens, rec.Aliases)
 	}
-	activeCount, candidates := evaluateActiveDecisions(rec, realRoot, security.FoldText(task), taskTokens, aliasTokens)
+	activeCount, candidates := evaluateActiveDecisions(rec, realRoot, security.FoldText(task), taskTokens, aliasTokens, realRoot != "")
 	return SelectionResult{
 		ID: rec.ID, Task: task, ActiveCount: activeCount,
 		SupersededCount: len(rec.Decisions) - activeCount, Candidates: candidates,
@@ -118,5 +121,14 @@ func SelectContext(id, rawTask string, useAliases bool) (SelectionResult, error)
 		return SelectionResult{}, err
 	}
 	realRoot, _ := project.ResolveProjectDir(rec.RootPath)
-	return EvaluateRecord(rec, realRoot, task, useAliases), nil
+	taskTokens := Tokenize(task)
+	aliasTokens := map[string]string{}
+	if useAliases {
+		aliasTokens = ExpandWithAliases(taskTokens, rec.Aliases)
+	}
+	activeCount, candidates := evaluateActiveDecisions(rec, realRoot, security.FoldText(task), taskTokens, aliasTokens, true)
+	return SelectionResult{
+		ID: rec.ID, Task: task, ActiveCount: activeCount,
+		SupersededCount: len(rec.Decisions) - activeCount, Candidates: candidates,
+	}, nil
 }
