@@ -72,6 +72,8 @@ firesymbio context "Audit checkout rules" --tag cart --compact
 firesymbio check
 ```
 
+If a decision does not fit, increase `--max-chars` and repeat the query. Use `--lang pt-BR` for budget notices in Brazilian Portuguese. When space is tight, the notice may show only the number of omitted decisions. In scripts, check `status` and `omittedIds` with `--format json`. The exit code can be zero even when no decision fits. Language settings do not change the JSON.
+
 Help is available globally and per command in English (default) or Brazilian Portuguese:
 
 ```bash

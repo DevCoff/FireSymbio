@@ -10,6 +10,7 @@ import (
 // RenderedContext holds the final formatted string, delivery status, and budget metadata.
 type RenderedContext struct {
 	Text             string
+	OmissionLine     string `json:"-"` // Exact suffix for localization after packing.
 	Status           string
 	Selected         []Candidate
 	Omitted          []Candidate
@@ -101,10 +102,12 @@ func renderWithMode(res SelectionResult, maxChars int, compact bool) RenderedCon
 	footer := buildOmissionLine(omitted, avail, len(selected) == 0 && len(omitted) > 0)
 	text := joinOutput(header, blocks, footer, compact, maxChars)
 	if utf8.RuneCountInString(text) > maxChars {
+		footer = ""
 		text = joinOutput(header, blocks, "", compact, maxChars)
 	}
 	return RenderedContext{
 		Text:             text,
+		OmissionLine:     footer,
 		Status:           resolveDeliveryStatus(len(selected), len(omitted)),
 		Selected:         selected,
 		Omitted:          omitted,

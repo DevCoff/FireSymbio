@@ -72,6 +72,8 @@ firesymbio context "Revisar regras do checkout" --tag carrinho --compact
 firesymbio check
 ```
 
+Se uma decisão não couber, aumente `--max-chars` e repita a consulta. Use `--lang pt-BR` para ver o aviso de orçamento em português. Com pouco espaço, o aviso pode mostrar apenas a quantidade que ficou de fora. Em scripts, consulte `status` e `omittedIds` com `--format json`. O código de saída pode ser zero mesmo quando nenhuma decisão couber. O idioma não altera o JSON.
+
 A ajuda está disponível no comando principal e por subcomando em inglês (padrão) ou português do Brasil:
 
 ```bash
