@@ -14,6 +14,7 @@ const (
 
 // Catalog centralizes translatable CLI messages without touching IDs, paths or JSON contracts.
 type Catalog struct {
+	Language          string
 	InitSaved         string
 	InitSignals       string
 	None              string
@@ -29,6 +30,7 @@ type Catalog struct {
 
 var catalogs = map[string]Catalog{
 	LangEN: {
+		Language:          LangEN,
 		InitSaved:         "Initialized project %q -> %s",
 		InitSignals:       "Root signals: %s | Guides: %s",
 		None:              "none",
@@ -42,6 +44,7 @@ var catalogs = map[string]Catalog{
 		CheckNote:         "Note: An existing file does not prove the decision is still technically valid.",
 	},
 	LangPTBR: {
+		Language:          LangPTBR,
 		InitSaved:         "Projeto %q inicializado -> %s",
 		InitSignals:       "Indícios na raiz: %s | Guias: %s",
 		None:              "nenhum",

@@ -34,7 +34,7 @@ func dispatchPrimary(parsed parsedArgs, cat i18n.Catalog) (string, int, error) {
 	case "decide":
 		return runDecide(parsed, cat)
 	case "context":
-		return runContext(parsed)
+		return runContext(parsed, cat)
 	case "alias":
 		return runAlias(parsed, cat)
 	case "check":

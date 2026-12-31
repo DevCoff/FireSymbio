@@ -87,7 +87,7 @@ func runDecide(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 	return strings.Join(lines, "\n"), 0, nil
 }
 
-func runContext(p parsedArgs) (string, int, error) {
+func runContext(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 	id, task, err := resolveIDAndArg(p.positionals, "Usage: firesymbio context [id] \"<task>\" [--ids DEC-001,DEC-002 | --tag <tag>] [--max-chars 1500]")
 	if err != nil {
 		return "", 1, err
@@ -117,6 +117,14 @@ func runContext(p parsedArgs) (string, int, error) {
 	rendered := selector.RenderContextResult(res, maxChars, compact)
 	if p.strings["format"] == "json" {
 		return formatContextJSON(res, rendered, maxChars, compact)
+	}
+	if cat.Language == i18n.LangPTBR && rendered.OmissionLine != "" {
+		ids := make([]string, len(rendered.Omitted))
+		for i, c := range rendered.Omitted {
+			ids[i] = c.Decision.ID
+		}
+		prefix := strings.TrimSuffix(rendered.Text, rendered.OmissionLine)
+		return i18n.BudgetTextPTBR(prefix, ids, len(rendered.Selected) == 0, maxChars), 0, nil
 	}
 	return rendered.Text, 0, nil
 }
