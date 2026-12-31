@@ -25,52 +25,90 @@ O FireSymbio está em **fase experimental** pronta para uso diário local em Win
 - **Experimental (verificação apenas de compilação):** Linux ARM64 (`linux/arm64`).
 - **Futuro (validação nativa adiada):** macOS (`darwin/amd64` e `darwin/arm64` são compilados de forma cruzada no CI sem reivindicar validação nativa nesta fase; acompanhado na Issue `#72`).
 
-## Compilação, Instalação de Usuário e Uso Diário
+## Primeiros passos
 
-Exige **Go** (testado com Go 1.27; sem pacotes externos, privilégios administrativos nem chaves de API):
+Vamos guardar uma regra do carrinho de compras e recuperar seu motivo em outra conversa. Se já instalou o FireSymbio, pule para [Sua primeira decisão](#sua-primeira-decisão).
 
-```bash
+### Instale uma vez
+
+Use Go 1.27 e um terminal comum, sem administrador ou chave de API. Confira a versão com `go version`. Se já tem o código, abra a pasta que contém `go.mod`. Para obtê-lo com Git, execute:
+
+```sh
 git clone https://github.com/DevCoff/FireSymbio.git
 cd FireSymbio
-go build -o dist/firesymbio ./cmd/firesymbio   # use dist/firesymbio.exe no Windows
 ```
 
-Instalação opcional e reversível por usuário (nunca sobrescreve executáveis desconhecidos; a desinstalação preserva `FIRESYMBIO_HOME`):
+Escolha **apenas o seu sistema**. O instalador já compila o programa e recusa sobrescrever executáveis desconhecidos.
 
-- **Windows x64 (PowerShell, sem administrador):**
-  ```powershell
-  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
-  # Para desinstalar mantendo seus dados:
-  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall.ps1
-  ```
-- **Linux x64 (`~/.local/bin`, sem alterar perfis de shell silenciosamente):**
-  ```bash
-  sh scripts/install.sh
-  # Para desinstalar mantendo seus dados:
-  sh scripts/uninstall.sh
-  ```
+**Windows x64 (PowerShell)**
 
-Execute um fluxo local isolado (funciona sem Git; dentro de uma pasta registrada ou subdiretório você pode omitir `<id>`):
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
+```
+
+Abra um novo PowerShell para carregar o PATH atualizado.
+
+**Linux x64 (Bash)**
 
 ```bash
-export FIRESYMBIO_HOME=/tmp/firesymbio-demo
-mkdir -p /tmp/demo-loja/src
-touch /tmp/demo-loja/src/carrinho.js
+sh scripts/install.sh
+export PATH="$HOME/.local/bin:$PATH"
+```
 
-firesymbio init loja /tmp/demo-loja
-cd /tmp/demo-loja
-firesymbio decide "Descontar só itens confirmados" \
-  --why "Preservar adições posteriores" \
-  --tags "carrinho,checkout" \
-  --ref "src/carrinho.js"
+A segunda linha vale para o terminal atual. Repita-a em novos terminais se necessário. O instalador não edita seu perfil.
+
+### Sua primeira decisão
+
+Use um terminal dedicado ao exemplo. Confira a instalação com `firesymbio --help --lang pt-BR`. Escolha um bloco abaixo para criar uma pasta temporária e separar os dados da demonstração dos seus projetos. Se a preparação falhar, pare aqui.
+
+**Windows (PowerShell)**
+
+```powershell
+$demo = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+$env:FIRESYMBIO_HOME = Join-Path $demo 'store'
+New-Item -ItemType Directory -Path "$demo/shop" -ErrorAction Stop | Out-Null
+Set-Location -LiteralPath "$demo/shop"
+```
+
+**Linux (Bash)**
+
+```bash
+demo=$(mktemp -d) && mkdir "$demo/shop" && cd "$demo/shop" && export FIRESYMBIO_HOME="$demo/store"
+```
+
+Na mesma janela, registre a pasta atual (`.`), grave uma regra com seu motivo e procure a regra. O ID `loja` é opcional após o registro se você estiver nessa pasta ou em uma subpasta.
+
+```sh
+firesymbio init loja .
+firesymbio decide "No carrinho, descontar só itens confirmados" --why "Preservar adições posteriores"
+firesymbio context "Corrigir carrinho"
+```
+
+Procure estas duas linhas na resposta:
+
+```text
+DEC-001 [ACTIVE] No carrinho, descontar só itens confirmados
+  Why: Preservar adições posteriores
+```
+
+`Why` indica o motivo. Revise a regra, remova dados sensíveis e cole o trecho relevante na conversa com a IA. Experimente pedir **“Como corrigir o carrinho sem perder produtos adicionados depois da confirmação?”** O FireSymbio não envia nada à IA.
+
+### Depois da primeira busca
+
+Na mesma demonstração, adicione uma segunda regra com a tag `carrinho` e associe `cesta` a ela. Procure `DEC-002` na resposta. Use `list` e `show` para conferir o registro e `--ids` ou `--tag` para escolher o contexto diretamente.
+
+```sh
+firesymbio decide "Reservar estoque por dez minutos" --why "Liberar reservas abandonadas" --tags carrinho
 firesymbio alias carrinho "cesta,cart"
+firesymbio context "Revisar cesta"
 firesymbio list --tag carrinho
-firesymbio show DEC-001
-firesymbio context "Corrigir confirmação da cesta" --max-chars 600
-firesymbio context "Revisar regras do checkout" --ids DEC-001 --compact
-firesymbio context "Revisar regras do checkout" --tag carrinho --compact
+firesymbio show DEC-002
+firesymbio context "Revisar estoque" --ids DEC-002 --compact
+firesymbio context "Revisar estoque" --tag carrinho --compact
 firesymbio check
 ```
+
+Em um projeto real, acrescente `--ref` ao `decide` com um caminho relativo existente. `check` verifica as referências. **Feche o terminal da demonstração antes de usar seus projetos** para deixar de usar o armazenamento temporário. A pasta de teste permanece no diretório temporário do sistema.
 
 ### Quando o contexto vem vazio
 
@@ -83,11 +121,22 @@ Use `--lang pt-BR` para receber orientações em português. Em scripts, consult
 
 Se apenas parte das decisões couber (`partial`), o aviso pode mostrar só a quantidade omitida.
 
-A ajuda está disponível no comando principal e por subcomando em inglês (padrão) ou português do Brasil:
+Consulte `firesymbio context --help --lang pt-BR` para ver todas as opções. Para compilar sem instalar, execute `go build -o dist/firesymbio ./cmd/firesymbio` na pasta do código (use `dist/firesymbio.exe` no Windows). Ao mudar de pasta, use o caminho absoluto do executável no lugar de `firesymbio`.
+
+### Desinstale apenas se necessário
+
+Na pasta do código, execute o comando do seu sistema. Suas decisões serão preservadas.
+
+**Windows**
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall.ps1
+```
+
+**Linux**
 
 ```bash
-./dist/firesymbio --help --lang pt-BR
-./dist/firesymbio context --help --lang pt-BR
+sh scripts/uninstall.sh
 ```
 
 ## Privacidade, Segurança e Limitações

@@ -25,52 +25,90 @@ FireSymbio is in an **experimental stage** ready for daily local CLI use on Wind
 - **Experimental (compile-only verification):** Linux ARM64 (`linux/arm64`).
 - **Future (deferred native validation):** macOS (`darwin/amd64` and `darwin/arm64` are cross-compiled in CI without claiming native validation yet; tracked in Issue `#72`).
 
-## Local Build, User Install, and Daily Usage
+## Getting started
 
-Requires **Go** (tested with Go 1.27; no external packages, admin privileges, or API keys needed):
+Save a shopping cart rule and retrieve its rationale for another conversation. Already installed FireSymbio? Skip to [Your first decision](#your-first-decision).
 
-```bash
+### Install once
+
+Use Go 1.27 and a regular terminal. No administrator privileges or API key are required. Check with `go version`. If you have the source, open the folder containing `go.mod`. To get the source with Git, run:
+
+```sh
 git clone https://github.com/DevCoff/FireSymbio.git
 cd FireSymbio
-go build -o dist/firesymbio ./cmd/firesymbio   # use dist/firesymbio.exe on Windows
 ```
 
-Optional reversible user-level installation (never overwrites unknown binaries; uninstall preserves `FIRESYMBIO_HOME`):
+Choose **only your platform**. The installer builds the program and refuses to overwrite unknown executables.
 
-- **Windows x64 (PowerShell, no admin):**
-  ```powershell
-  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
-  # Uninstall cleanly later:
-  powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall.ps1
-  ```
-- **Linux x64 (`~/.local/bin`, never edits shell profiles silently):**
-  ```bash
-  sh scripts/install.sh
-  # Uninstall cleanly later:
-  sh scripts/uninstall.sh
-  ```
+**Windows x64 (PowerShell)**
 
-Run an isolated local workflow (works without Git; inside a registered folder or subdirectory you can omit `<id>`):
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install.ps1
+```
+
+Open a new PowerShell window to load the updated PATH.
+
+**Linux x64 (Bash)**
 
 ```bash
-export FIRESYMBIO_HOME=/tmp/firesymbio-demo
-mkdir -p /tmp/demo-shop/src
-touch /tmp/demo-shop/src/cart.js
+sh scripts/install.sh
+export PATH="$HOME/.local/bin:$PATH"
+```
 
-firesymbio init shop /tmp/demo-shop
-cd /tmp/demo-shop
-firesymbio decide "Deduct only confirmed cart items" \
-  --why "Preserve later cart additions" \
-  --tags "cart,checkout" \
-  --ref "src/cart.js"
+The second line applies to this terminal. Repeat it in new terminals if needed. The installer leaves your shell profile untouched.
+
+### Your first decision
+
+Use a dedicated terminal for the example. Verify the installation with `firesymbio --help`. Choose one block below to create a temporary folder and isolate the demo data from your projects. If setup fails, stop here.
+
+**Windows (PowerShell)**
+
+```powershell
+$demo = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+$env:FIRESYMBIO_HOME = Join-Path $demo 'store'
+New-Item -ItemType Directory -Path "$demo/shop" -ErrorAction Stop | Out-Null
+Set-Location -LiteralPath "$demo/shop"
+```
+
+**Linux (Bash)**
+
+```bash
+demo=$(mktemp -d) && mkdir "$demo/shop" && cd "$demo/shop" && export FIRESYMBIO_HOME="$demo/store"
+```
+
+In the same window, register the current folder (`.`), save a rule with its rationale and look it up. After registration, you can omit the `shop` ID inside this folder or a subdirectory.
+
+```sh
+firesymbio init shop .
+firesymbio decide "Deduct only confirmed cart items" --why "Preserve later additions"
+firesymbio context "Fix cart"
+```
+
+Look for these two lines in the output:
+
+```text
+DEC-001 [ACTIVE] Deduct only confirmed cart items
+  Why: Preserve later additions
+```
+
+Review the rule and rationale, remove sensitive data and paste the relevant excerpt into your AI chat. Try asking **“How can I fix the cart without losing products added after confirmation?”** FireSymbio sends nothing to the AI.
+
+### After the first search
+
+In the same demo, add a second rule tagged `cart` and link `basket` to that tag. Look for `DEC-002` in the output. Use `list` and `show` to inspect the record and `--ids` or `--tag` to select context explicitly.
+
+```sh
+firesymbio decide "Reserve stock for ten minutes" --why "Release abandoned reservations" --tags cart
 firesymbio alias cart "basket,carrinho"
+firesymbio context "Review basket"
 firesymbio list --tag cart
-firesymbio show DEC-001
-firesymbio context "Fix basket confirmation" --max-chars 600
-firesymbio context "Audit checkout rules" --ids DEC-001 --compact
-firesymbio context "Audit checkout rules" --tag cart --compact
+firesymbio show DEC-002
+firesymbio context "Review stock" --ids DEC-002 --compact
+firesymbio context "Review stock" --tag cart --compact
 firesymbio check
 ```
+
+In a real project, add `--ref` to `decide` with an existing relative path. Use `check` to validate references. **Close the demo terminal before working on your own projects** to stop using the temporary store. The test folder remains in your system's temporary directory.
 
 ### When context is empty
 
@@ -83,11 +121,22 @@ Use `--lang pt-BR` for guidance in Brazilian Portuguese. In scripts, check `stat
 
 If only some decisions fit (`partial`), the notice may show just the omitted count.
 
-Help is available globally and per command in English (default) or Brazilian Portuguese:
+See `firesymbio context --help` for all options. For a local build without installation, run `go build -o dist/firesymbio ./cmd/firesymbio` from the source folder (use `dist/firesymbio.exe` on Windows). Call the binary by its absolute path instead of `firesymbio` after changing folders.
+
+### Uninstall only if needed
+
+Run the command for your system from the source folder. Your saved decisions are preserved.
+
+**Windows**
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/uninstall.ps1
+```
+
+**Linux**
 
 ```bash
-./dist/firesymbio --help
-./dist/firesymbio context --help --lang pt-BR
+sh scripts/uninstall.sh
 ```
 
 ## Privacy, Security, and Limitations
