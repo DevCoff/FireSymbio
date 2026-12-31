@@ -17,11 +17,10 @@ Opções globais:
   -h, --help                       Exibe ajuda geral ou por comando (ex.: firesymbio context --help)
   --lang en|pt-BR                  Define o idioma da ajuda e das mensagens da CLI
 
-Exemplo rápido:
-  firesymbio init loja ./exemplo
-  firesymbio decide loja "Descontar só itens confirmados" --why "Preservar adições" --tags "carrinho" --ref "src/carrinho.js"
-  firesymbio context loja "Corrigir carrinho" --max-chars 600
-  firesymbio check loja
+Exemplo rápido (em uma pasta de teste existente, com ID livre):
+  firesymbio init loja .
+  firesymbio decide "No carrinho, descontar só itens confirmados" --why "Preservar adições posteriores"
+  firesymbio context "Corrigir carrinho"
 
 Comandos legados v0.2.0 (compatibilidade JSON v1, isolados da base v2):
   analisar [pasta] | iniciar <id> [pasta] | importar <id> <arquivo.json>
@@ -36,11 +35,12 @@ Associa um identificador em minúsculas a uma pasta explícita em modo somente l
 Lê apenas nomes na raiz e grava metadados fora da pasta analisada.
 
 Exemplo:
-  firesymbio init loja ./meu-projeto`,
+  firesymbio init loja .`,
 
-	"decide": `Uso: firesymbio decide <id> "<decisão>" --why "<motivo>" [opções]
+	"decide": `Uso: firesymbio decide [id] "<decisão>" --why "<motivo>" [opções]
 
 Registra uma decisão vigente com identificador estável (DEC-001, ...).
+Omita [id] dentro de uma pasta registrada ou de um subdiretório dela.
 
 Opções:
   --why "<motivo>"     Justificativa obrigatória da decisão
@@ -50,7 +50,7 @@ Opções:
   --lang en|pt-BR      Idioma das mensagens da CLI
 
 Exemplo:
-  firesymbio decide loja "Descontar só itens confirmados" --why "Preservar adições" --tags "carrinho,checkout" --ref "src/carrinho.js"`,
+  firesymbio decide "No carrinho, descontar só itens confirmados" --why "Preservar adições posteriores"`,
 
 	"context": `Uso: firesymbio context [id] "<tarefa>" [opções]
 
@@ -69,18 +69,18 @@ Opções:
   --lang en|pt-BR      Idioma das mensagens da CLI
 
 Exemplos:
-  firesymbio context loja "Corrigir confirmação do carrinho" --max-chars 300
+  firesymbio context "Corrigir carrinho" --max-chars 300
   firesymbio context "Revisar arquitetura" --ids DEC-001,DEC-004 --compact
   firesymbio context "Auditar segurança" --tag seguranca --compact`,
 
-	"alias": `Uso: firesymbio alias <id> <termo> "<alias1,alias2>" [--lang en|pt-BR]
+	"alias": `Uso: firesymbio alias [id] <termo> "<alias1,alias2>" [--lang en|pt-BR]
 
 Configura sinônimos locais ao projeto (1 salto, offline, sem dicionário global).
 
 Exemplo:
-  firesymbio alias loja carrinho "cesta,cart"`,
+  firesymbio alias carrinho "cesta,cart"`,
 
-	"check": `Uso: firesymbio check <id> [--format text|json] [--lang en|pt-BR]
+	"check": `Uso: firesymbio check [id] [--format text|json] [--lang en|pt-BR]
 
 Verifica se a pasta raiz e todas as referências de decisões vigentes existem dentro da raiz.
 Somente leitura: nunca modifica arquivos do projeto nem o JSON armazenado.

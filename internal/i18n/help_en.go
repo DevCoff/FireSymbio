@@ -17,11 +17,10 @@ Global options:
   -h, --help                       Show main help or per-command help (e.g. firesymbio context --help)
   --lang en|pt-BR                  Display CLI help and status messages in English or Brazilian Portuguese
 
-Quick example:
-  firesymbio init loja ./exemplo
-  firesymbio decide loja "Descontar só itens confirmados" --why "Preservar adições" --tags "carrinho" --ref "src/carrinho.js"
-  firesymbio context loja "Corrigir carrinho" --max-chars 600
-  firesymbio check loja
+Quick example (in an existing test folder with an unused ID):
+  firesymbio init shop .
+  firesymbio decide "Deduct only confirmed cart items" --why "Preserve later additions"
+  firesymbio context "Fix cart"
 
 Legacy v0.2.0 commands (v1 JSON compatibility, isolated from v2 stores):
   analisar [dir] | iniciar <id> [dir] | importar <id> <file.json>
@@ -36,11 +35,12 @@ Bind a lowercase project ID to an explicit folder in read-only mode.
 Inspects only root entry names and stores metadata outside the analyzed folder.
 
 Example:
-  firesymbio init loja ./meu-projeto`,
+  firesymbio init shop .`,
 
-	"decide": `Usage: firesymbio decide <id> "<decision>" --why "<reason>" [options]
+	"decide": `Usage: firesymbio decide [id] "<decision>" --why "<reason>" [options]
 
 Record an active project decision with a stable ID (DEC-001, ...).
+Omit [id] inside a registered project folder or subdirectory.
 
 Options:
   --why "<reason>"     Required rationale for the decision
@@ -50,7 +50,7 @@ Options:
   --lang en|pt-BR      CLI message language
 
 Example:
-  firesymbio decide loja "Descontar só itens confirmados" --why "Preservar adições" --tags "carrinho,checkout" --ref "src/carrinho.js"`,
+  firesymbio decide "Deduct only confirmed cart items" --why "Preserve later additions"`,
 
 	"context": `Usage: firesymbio context [id] "<task>" [options]
 
@@ -69,18 +69,18 @@ Options:
   --lang en|pt-BR      CLI message language
 
 Examples:
-  firesymbio context loja "Corrigir confirmação do carrinho" --max-chars 300
+  firesymbio context "Fix cart" --max-chars 300
   firesymbio context "Review architecture" --ids DEC-001,DEC-004 --compact
   firesymbio context "Audit security" --tag security --compact`,
 
-	"alias": `Usage: firesymbio alias <id> <term> "<alias1,alias2>" [--lang en|pt-BR]
+	"alias": `Usage: firesymbio alias [id] <term> "<alias1,alias2>" [--lang en|pt-BR]
 
 Add project-local synonym aliases (1-hop, offline, no global dictionary).
 
 Example:
-  firesymbio alias loja carrinho "cesta,cart"`,
+  firesymbio alias cart "basket,carrinho"`,
 
-	"check": `Usage: firesymbio check <id> [--format text|json] [--lang en|pt-BR]
+	"check": `Usage: firesymbio check [id] [--format text|json] [--lang en|pt-BR]
 
 Verify that the project root and all active decision references exist safely inside the root.
 Strictly read-only: never modifies project files or stored JSON.
@@ -91,7 +91,7 @@ Exit codes:
   1  Command usage, validation or corrupted store error
 
 Example:
-  firesymbio check loja
+  firesymbio check shop
   firesymbio check`,
 
 	"list": `Usage: firesymbio list [id] [--all|--superseded] [--tag <tag>] [--format text|json] [--lang en|pt-BR]
@@ -117,5 +117,5 @@ Omit [id] when running inside a registered project directory or subdirectory.
 
 Examples:
   firesymbio show DEC-001
-  firesymbio show loja DEC-002 --format json`,
+  firesymbio show shop DEC-002 --format json`,
 }
