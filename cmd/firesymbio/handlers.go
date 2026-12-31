@@ -118,15 +118,25 @@ func runContext(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 	if p.strings["format"] == "json" {
 		return formatContextJSON(res, rendered, maxChars, compact)
 	}
-	if cat.Language == i18n.LangPTBR && rendered.OmissionLine != "" {
+	if cat.Language == i18n.LangPTBR {
+		return contextTextPTBR(res, rendered, maxChars), 0, nil
+	}
+	return rendered.Text, 0, nil
+}
+
+func contextTextPTBR(res selector.SelectionResult, rendered selector.RenderedContext, maxChars int) string {
+	if rendered.Status == "no_match" {
+		return i18n.NoMatchPTBR(res.ID, res.Task, res.SelectionMode, res.ActiveCount, res.SupersededCount, maxChars)
+	}
+	if rendered.OmissionLine != "" {
 		ids := make([]string, len(rendered.Omitted))
 		for i, c := range rendered.Omitted {
 			ids[i] = c.Decision.ID
 		}
 		prefix := strings.TrimSuffix(rendered.Text, rendered.OmissionLine)
-		return i18n.BudgetTextPTBR(prefix, ids, len(rendered.Selected) == 0, maxChars), 0, nil
+		return i18n.BudgetTextPTBR(prefix, ids, len(rendered.Selected) == 0, maxChars)
 	}
-	return rendered.Text, 0, nil
+	return rendered.Text
 }
 
 func formatContextJSON(res selector.SelectionResult, rendered selector.RenderedContext, maxChars int, compact bool) (string, int, error) {

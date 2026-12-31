@@ -72,7 +72,16 @@ firesymbio context "Revisar regras do checkout" --tag carrinho --compact
 firesymbio check
 ```
 
-Se uma decisão não couber, aumente `--max-chars` e repita a consulta. Use `--lang pt-BR` para ver o aviso de orçamento em português. Com pouco espaço, o aviso pode mostrar apenas a quantidade que ficou de fora. Em scripts, consulte `status` e `omittedIds` com `--format json`. O código de saída pode ser zero mesmo quando nenhuma decisão couber. O idioma não altera o JSON.
+### Quando o contexto vem vazio
+
+Use `--lang pt-BR` para receber orientações em português. Em scripts, consulte `status` e `omittedIds` com `--format json`. O idioma não altera o JSON. Os dois casos abaixo podem retornar código de saída zero.
+
+| Estado | O que fazer |
+|---|---|
+| `no_match` | Nenhuma decisão vigente correspondeu à consulta. Tente outros termos ou confira as tags com `firesymbio list`. Se não houver decisões vigentes, use `firesymbio list --all` para consultar o histórico. |
+| `omitted_by_budget` | A busca encontrou decisões, mas nenhuma coube. Aumente `--max-chars` e repita a consulta. |
+
+Se apenas parte das decisões couber (`partial`), o aviso pode mostrar só a quantidade omitida.
 
 A ajuda está disponível no comando principal e por subcomando em inglês (padrão) ou português do Brasil:
 
