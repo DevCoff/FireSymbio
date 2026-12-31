@@ -56,6 +56,8 @@ Exemplo:
 
 Seleciona decisões vigentes automaticamente para a tarefa ou de forma explícita via --ids ou --tag.
 Adapta automaticamente para formato compacto quando --max-chars for restrito, sem cortar decisões no meio.
+Sem correspondência (no_match), revise os termos ou a tag.
+Se nenhuma decisão couber (omitted_by_budget), aumente --max-chars.
 
 Opções:
   --ids <DEC-ID,...>   Seleciona exclusivamente os IDs vigentes informados na ordem (incompatível com --tag)

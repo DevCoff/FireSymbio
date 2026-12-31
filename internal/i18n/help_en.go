@@ -56,6 +56,8 @@ Example:
 
 Select active decisions matching the task automatically, or select explicitly with --ids or --tag.
 Automatically adapts to compact output when --max-chars is tight, without cutting decisions mid-way.
+If nothing matches (no_match), review your terms or tag.
+If no matching decision fits (omitted_by_budget), increase --max-chars.
 
 Options:
   --ids <DEC-ID,...>   Select exclusively the listed active decision IDs in order (cannot combine with --tag)
