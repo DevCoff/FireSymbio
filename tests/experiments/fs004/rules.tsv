@@ -1,0 +1,17 @@
+project	tag	rule	why	ref
+jardim	mudas	Separar 18 mudas por caixa.	Facilitar a conferência no viveiro.	box.go
+jardim	irrigacao	Iniciar a irrigação às 6h.	Reduzir a evaporação.	water.go
+jardim	canteiros	Usar a cor verde nos canteiros.	Identificar a área de cultivo.	beds.go
+jardim	adubo	Repor o adubo a cada 23 dias.	Acompanhar o ciclo das hortaliças.	compost.go
+jardim	colheita	Reservar a sexta para a colheita.	Garantir produtos frescos na feira.	harvest.go
+jardim	estufa	Limitar a estufa a 7 visitantes.	Manter o corredor livre para circulação.	greenhouse.go
+jardim	sementes	Fechar os pacotes de sementes com fita azul.	Evitar a abertura no transporte.	seeds.go
+jardim	poda	Concluir a poda em agosto.	Preparar o pomar para a primavera.	prune.go
+teatro	ensaio	Cada ensaio dura 75 minutos.	Permitir a troca de equipes no palco.	rehearsal.go
+teatro	figurino	O figurino recebe o código LUA.	Separar os lotes de vestuário.	costume.go
+teatro	bilheteria	Abrir a bilheteria às 17h.	Organizar o fluxo de entrada.	tickets.go
+teatro	camarim	Disponibilizar 8 cadeiras por camarim.	Liberar espaço para os equipamentos.	dressing.go
+teatro	cortina	Escolher a cortina roxa.	Criar contraste com o cenário.	curtain.go
+teatro	estreia	Marcar a estreia para outubro.	Conciliar a programação com o festival.	premiere.go
+teatro	intervalo	Manter um intervalo de 14 minutos.	Permitir a reorganização dos objetos de cena.	break.go
+teatro	programa	Imprimir o programa em papel bege.	Melhorar a leitura sob luz indireta.	leaflet.go

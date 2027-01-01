@@ -48,8 +48,7 @@ func IsSensitivePath(relPosixPath string) bool {
 		if _, blocked := blockedSegments[seg]; blocked {
 			return true
 		}
-		if strings.HasPrefix(seg, ".env.") || strings.HasSuffix(seg, ".env") ||
-			strings.HasPrefix(seg, ".envrc.") || strings.HasSuffix(seg, ".envrc") {
+		if strings.HasPrefix(seg, ".env") || strings.HasSuffix(seg, ".env") || strings.HasSuffix(seg, ".envrc") {
 			return true
 		}
 	}

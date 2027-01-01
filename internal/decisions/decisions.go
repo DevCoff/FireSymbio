@@ -47,7 +47,7 @@ func InitProject(id, folder string) (storage.ProjectRecord, error) {
 	if err := storage.AssertStoreOutside(realRoot); err != nil {
 		return storage.ProjectRecord{}, err
 	}
-	info, err := project.ScanRoot(realRoot)
+	info, err := project.ScanProject(realRoot)
 	if err != nil {
 		return storage.ProjectRecord{}, err
 	}

@@ -1,0 +1,39 @@
+{
+  "baseline": {
+    "exact": 8,
+    "questions": 12,
+    "controls_empty": 4,
+    "controls": 4,
+    "tp": 10,
+    "fp": 0,
+    "fn": 4,
+    "correct": 7,
+    "tokens": 2093,
+    "chars": 3317
+  },
+  "full": {
+    "exact": 12,
+    "questions": 12,
+    "controls_empty": 4,
+    "controls": 4,
+    "tp": 14,
+    "fp": 0,
+    "fn": 0,
+    "correct": 8,
+    "tokens": 2257,
+    "chars": 3813
+  },
+  "compact": {
+    "exact": 12,
+    "questions": 12,
+    "controls_empty": 4,
+    "controls": 4,
+    "tp": 14,
+    "fp": 0,
+    "fn": 0,
+    "correct": 4,
+    "tokens": 1753,
+    "chars": 2131
+  },
+  "matching_selections": 16
+}

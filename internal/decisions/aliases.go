@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"sort"
 	"strings"
-	"unicode"
 	"unicode/utf8"
 
 	"github.com/DevCoff/FireSymbio/internal/security"
@@ -13,13 +12,7 @@ import (
 )
 
 func cleanAliasTerm(raw string) string {
-	var b strings.Builder
-	for _, r := range security.FoldText(raw) {
-		if unicode.IsLetter(r) || unicode.IsNumber(r) || r == '-' {
-			b.WriteRune(r)
-		}
-	}
-	folded := b.String()
+	folded := strings.Join(security.AliasWords(raw), " ")
 	n := utf8.RuneCountInString(folded)
 	if n < 2 || n > security.MaxRefLength {
 		return ""

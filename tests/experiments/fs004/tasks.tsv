@@ -1,0 +1,17 @@
+project	expected	task	A	B	C	D	answer
+jardim	1	Quantas mudas vão em cada caixa?	12	16	18	24	C
+jardim	2	Quando começa a irrigação?	6h	7h	8h	9h	A
+jardim	3	Qual é a cor dos canteiros?	azul	roxa	branca	verde	D
+jardim	4	De quantos em quantos dias é a reposição do adubo?	21	23	25	27	B
+jardim	5	Que dia da semana fica reservado para a colheita?	segunda	terça	sexta	sábado	C
+jardim	6	Quantos visitantes podem entrar na estufa?	4	5	6	7	D
+jardim	3,7	Qual é a cor dos canteiros e qual a da fita das sementes?	verde e azul	verde e branca	roxa e azul	roxa e branca	A
+jardim	2,8	Em que mês termina a poda e a que horas começa a irrigação?	julho e 6h	agosto e 6h	agosto e 8h	julho e 8h	B
+teatro	1	Quantos minutos dura um ensaio?	60	75	80	90	B
+teatro	2	Qual é o código do figurino?	MAR	SOL	AR	LUA	D
+teatro	3	A que horas a bilheteria abre?	17h	18h	19h	20h	A
+teatro	4	Quantas cadeiras há em cada camarim?	4	6	8	10	C
+teatro	5	Que cor terá a cortina?	verde	roxa	azul	cinza	B
+teatro	6	Em que mês será a estreia?	outubro	novembro	julho	junho	A
+teatro	1,7	Quantos minutos duram o ensaio e o intervalo, respectivamente?	60 e 14	60 e 15	75 e 15	75 e 14	D
+teatro	5,8	Quais são as cores da cortina e do papel do programa?	verde e bege	verde e branco	roxa e bege	roxa e branco	C

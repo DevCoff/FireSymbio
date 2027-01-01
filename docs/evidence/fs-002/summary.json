@@ -1,0 +1,38 @@
+{
+  "selection": {
+    "exact": 13,
+    "tp": 18,
+    "fp": 0,
+    "fn": 7,
+    "median_ms": 5.8995
+  },
+  "results": {
+    "empty": {
+      "correct": 6,
+      "tokens": 1806,
+      "chars": 0
+    },
+    "manual": {
+      "correct": 11,
+      "tokens": 2874,
+      "chars": 3008
+    },
+    "handoff": {
+      "correct": 13,
+      "tokens": 3684,
+      "chars": 6098
+    }
+  },
+  "handoff_vs": {
+    "empty": {
+      "better": 8,
+      "worse": 1,
+      "tie": 11
+    },
+    "manual": {
+      "better": 5,
+      "worse": 3,
+      "tie": 12
+    }
+  }
+}

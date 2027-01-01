@@ -1,0 +1,120 @@
+{
+  "fresh": {
+    "questions": 16,
+    "results": {
+      "full": {
+        "correct": 13,
+        "tokens": 3084,
+        "chars": 5263,
+        "gained": [],
+        "lost": [],
+        "tokens_saved": 0
+      },
+      "no_paths": {
+        "correct": 13,
+        "tokens": 2865,
+        "chars": 4514,
+        "gained": [],
+        "lost": [],
+        "tokens_saved": 219
+      },
+      "no_reasons": {
+        "correct": 13,
+        "tokens": 2808,
+        "chars": 4302,
+        "gained": [],
+        "lost": [],
+        "tokens_saved": 276
+      },
+      "neither": {
+        "correct": 12,
+        "tokens": 2589,
+        "chars": 3553,
+        "gained": [],
+        "lost": [
+          16
+        ],
+        "tokens_saved": 495
+      },
+      "compact": {
+        "correct": 10,
+        "tokens": 2365,
+        "chars": 2897,
+        "gained": [
+          7,
+          15
+        ],
+        "lost": [
+          1,
+          4,
+          8,
+          9,
+          16
+        ],
+        "tokens_saved": 719
+      }
+    }
+  },
+  "regression": {
+    "questions": 12,
+    "results": {
+      "full": {
+        "correct": 8,
+        "tokens": 2257,
+        "chars": 3813,
+        "gained": [],
+        "lost": [],
+        "tokens_saved": 0
+      },
+      "no_paths": {
+        "correct": 8,
+        "tokens": 2115,
+        "chars": 3310,
+        "gained": [],
+        "lost": [],
+        "tokens_saved": 142
+      },
+      "no_reasons": {
+        "correct": 6,
+        "tokens": 2063,
+        "chars": 3126,
+        "gained": [],
+        "lost": [
+          5,
+          11
+        ],
+        "tokens_saved": 194
+      },
+      "neither": {
+        "correct": 6,
+        "tokens": 1921,
+        "chars": 2623,
+        "gained": [
+          9
+        ],
+        "lost": [
+          5,
+          11,
+          14
+        ],
+        "tokens_saved": 336
+      },
+      "compact": {
+        "correct": 4,
+        "tokens": 1753,
+        "chars": 2131,
+        "gained": [
+          9
+        ],
+        "lost": [
+          5,
+          6,
+          10,
+          11,
+          14
+        ],
+        "tokens_saved": 504
+      }
+    }
+  }
+}

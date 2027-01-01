@@ -76,7 +76,7 @@ func pruneRelativeNoise(candidates []Candidate) []Candidate {
 
 func evaluateActiveDecisions(rec storage.ProjectRecord, realRoot, taskFolded string, q QuerySignals, aliasTokens map[string]string, checkRefs bool) (int, []Candidate) {
 	chains := buildSupersededChains(rec.Decisions)
-	docs, bodyDF := prepareActiveTokens(rec.Decisions)
+	docs, bodyDF := prepareActiveTokens(rec.Decisions, aliasTokens)
 	activeCount := len(docs)
 	candidates := []Candidate{}
 	for _, td := range docs {
@@ -112,7 +112,7 @@ func EvaluateRecord(rec storage.ProjectRecord, realRoot, rawTask string, useAlia
 	q := ExtractQuerySignals(task)
 	aliasTokens := map[string]string{}
 	if useAliases {
-		aliasTokens = ExpandWithAliases(q.Tokens, rec.Aliases)
+		aliasTokens = taskAliases(task, q.Tokens, rec.Aliases)
 	}
 	activeCount, candidates := evaluateActiveDecisions(rec, realRoot, security.FoldText(task), q, aliasTokens, realRoot != "")
 	return SelectionResult{
@@ -144,7 +144,7 @@ func SelectContext(id, rawTask string, useAliases bool) (SelectionResult, error)
 	q := ExtractQuerySignals(task)
 	aliasTokens := map[string]string{}
 	if useAliases {
-		aliasTokens = ExpandWithAliases(q.Tokens, rec.Aliases)
+		aliasTokens = taskAliases(task, q.Tokens, rec.Aliases)
 	}
 	activeCount, candidates := evaluateActiveDecisions(rec, realRoot, security.FoldText(task), q, aliasTokens, true)
 	return SelectionResult{

@@ -82,3 +82,10 @@ func DetectSuspiciousText(value string) []string {
 	}
 	return flags
 }
+
+// AliasWords keeps words in order and preserves connectors inside phrases.
+func AliasWords(raw string) []string {
+	return strings.FieldsFunc(FoldText(raw), func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+	})
+}

@@ -1,0 +1,17 @@
+project	kind	expected	task	A	B	C	D	answer
+acervo	direct	5	Em qual mês ocorre o inventário?	março	maio	julho	setembro	B
+acervo	phrase	1	Qual é o prazo em dias na retirada de livros?	10	15	20	19	D
+acervo	summary	3	Quantos créditos custa a penalidade?	7	3	5	8	A
+acervo	reverse	4	Quantas pessoas podem abrir o ebook ao mesmo tempo?	2	3	4	5	C
+acervo	pair	1,2	Quantos dias para o empréstimo e quantas horas na lista de espera?	15 e 31	19 e 31	15 e 24	19 e 24	B
+acervo	single	5	Em que mês acontece o balanço?	maio	março	janeiro	dezembro	A
+acervo	partial		Como funciona a retirada no balcão?
+acervo	order		Qual é a espera para cadastrar uma lista?
+oficina	direct	5	A que horas ocorre a entrega?	12h	14h	15h	16h	D
+oficina	phrase	1	Quantos minutos exige uma revisão de rotina?	32	40	42	44	C
+oficina	summary	3	Quantos refis ficam separados?	5	7	9	11	C
+oficina	reverse	4	Qual é o prefixo de cada chamado?	SOL	MAR	LUA	AR	A
+oficina	pair	1,2	Quantos minutos leva a inspeção e quantos meses inclui a cobertura de serviço?	35 e 12	42 e 12	35 e 14	42 e 14	D
+oficina	single	5	Qual o horário do despacho?	14h	16h	17h	18h	B
+oficina	partial		Como planejar a rotina?
+oficina	order		Qual serviço de cobertura escolher?

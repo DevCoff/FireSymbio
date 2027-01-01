@@ -97,6 +97,33 @@ A ajuda está disponível no comando principal e por subcomando em inglês (padr
 - **Proteção de caminhos:** Bloqueia caminhos absolutos, travessia `..`, symlinks/junctions que escapam da raiz, `.env*`, chaves privadas e arquivos de credenciais.
 - **Limitações honestas:** A seleção é lexical (termos, tags e aliases locais por projeto); `check` valida existência de arquivo, não validade semântica; sanitização e avisos de texto suspeito **não** garantem proteção absoluta contra injeção de instruções — revisão humana continua obrigatória.
 
+## Registro e sinônimos locais
+
+Em novos registros, `init` reconhece guias como `Readme.md` e detecta PHP pela presença de `composer.json`, de um arquivo PHP na raiz ou de `public/index.php`. A consulta usa apenas metadados. Os registros existentes e a análise legada permanecem inalterados.
+
+Um sinônimo local pode ser uma expressão como `sacola de compras`. As palavras precisam aparecer juntas na ordem cadastrada. Espaços e hífens separam palavras. A busca usa apenas as associações diretas. Cadastre novamente as expressões que versões antigas gravaram como uma palavra só. Use `--no-aliases` para desativar a expansão.
+
+## Retomar o trabalho em outro assistente
+
+Na pasta registrada de um projeto com a tag `carrinho`, defina um sinônimo e gere um resumo para revisão.
+
+```bash
+firesymbio alias carrinho "cesta,cart,sacola de compras"
+firesymbio handoff "Retomar o checkout" --tag carrinho --pending "Testar o carrinho vazio" --lang pt-BR
+firesymbio handoff "Revisar a sacola de compras" --no-paths --lang pt-BR
+firesymbio handoff "Revisar a sacola de compras" --compact --lang pt-BR
+```
+
+O comando exibe no terminal um texto compatível com Markdown. Copie o texto revisado ou redirecione a saída para um novo arquivo privado **fora do projeto**. A CLI não envia o resumo, não lê o histórico de conversas e não salva as pendências. O histórico do terminal pode guardar os argumentos.
+
+- A seleção segue o comando `context`. Use apenas a tarefa para seleção automática, `--ids DEC-001,DEC-004` para definir a ordem ou `--tag carrinho` para filtrar por uma tag. Repita `--pending` para incluir mais pendências.
+- Por padrão, cada decisão incluída traz a justificativa e os caminhos relativos existentes. A verificação consulta apenas metadados. O resumo informa quantos caminhos ficaram sem verificação e omite seus nomes. Confirme se a decisão continua válida e remova dados sensíveis antes de compartilhar.
+- Use `--no-paths` para manter os motivos e ocultar as linhas de caminhos verificados. A CLI ainda verifica as referências e informa quantas ficaram sem confirmação. Revise o texto livre, pois caminhos digitados ali continuam visíveis. Em conjunto com `--compact`, prevalece o formato compacto.
+- `--compact` omite justificativas e caminhos verificados. Mantém IDs, texto das decisões, pendências e avisos. Prefira o modo completo para revisar os motivos ou as referências.
+- O padrão de `--max-chars` é 1500 caracteres Unicode, sem contar a quebra de linha final. O mínimo aceito é 120. O resumo mantém as decisões inteiras, em ordem, e informa as omissões. Se a tarefa, as pendências e os avisos obrigatórios não couberem, aumente o limite. Em caso de erro, nenhum resumo parcial será exibido.
+
+O resumo serve para revisar o contexto de um projeto v2 registrado. Ele não permite restaurar um projeto ou importar decisões.
+
 ## Documentação e Testes
 
 - [Princípios Fundamentais](docs/principles.pt-BR.md)
@@ -105,6 +132,9 @@ A ajuda está disponível no comando principal e por subcomando em inglês (padr
 - [Guia Inicial em Go](docs/go-guide.pt-BR.md)
 - [Guia Seguro de Testes Manuais](docs/manual-testing.pt-BR.md)
 - [Experimento FS-001: Seleção e Redução de Contexto](docs/experiments/FS-001-context-selection.pt-BR.md)
+- [Experimento FS-002 sobre transferência de contexto](docs/experiments/FS-002-handoff.pt-BR.md)
+- [FS-003 sobre expressões locais e resumo compacto](docs/experiments/FS-003-compact.pt-BR.md)
+- [FS-004 sobre motivos, caminhos e consumo de tokens](docs/experiments/FS-004-fields.pt-BR.md)
 - [Pacote de Avaliação Independente e Evidências](docs/evaluation.pt-BR.md)
 - [Proposta para Próximas Etapas](docs/roadmap-next-stages.pt-BR.md)
 - [Regras para Agentes e Contribuidores](AGENTS.md)

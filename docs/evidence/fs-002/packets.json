@@ -1,0 +1,422 @@
+{
+  "discovery": {
+    "p1": "Root signals: Python, Docker | Guides: AGENTS.md, README.md",
+    "p2": "Root signals: Node.js | Guides: README.md",
+    "p3": "Root signals: Node.js | Guides: none",
+    "p4": "Root signals: Python | Guides: README.md",
+    "p5": "Root signals: Go | Guides: README.md, CONTRIBUTING.md"
+  },
+  "tasks": [
+    {
+      "project": "p1",
+      "kind": "direct",
+      "expected": "1",
+      "task": "Por quantas horas manter o carrinho?",
+      "A": "24",
+      "B": "36",
+      "C": "48",
+      "D": "72",
+      "answer": "B",
+      "manual": "# p1\n- Carrinho válido por 36 horas.\n- Mensagens de contato mantidas por 17 dias.\n- Backup às 03h.\n- Histórico com 12 pedidos por página.\n- Aviso offline em âmbar.",
+      "selected": [
+        1
+      ],
+      "handoff": "FireSymbio handoff v1 | p1\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Por quantas horas manter o carrinho?\n    Decisões vigentes (auto)\n    - DEC-001: Manter o carrinho por 36 horas.\n      Motivo: Permitir que a compra continue no dia seguinte.\n      Caminho existente: \"public/js/catalogo/carrinho.js\"",
+      "ms": [
+        8.356,
+        5.695,
+        5.201
+      ]
+    },
+    {
+      "project": "p1",
+      "kind": "paraphrase",
+      "expected": "2",
+      "task": "Qual é o prazo em dias para apagar recados enviados pelo visitante?",
+      "A": "10",
+      "B": "15",
+      "C": "30",
+      "D": "17",
+      "answer": "D",
+      "manual": "# p1\n- Carrinho válido por 36 horas.\n- Mensagens de contato mantidas por 17 dias.\n- Backup às 03h.\n- Histórico com 12 pedidos por página.\n- Aviso offline em âmbar.",
+      "selected": [
+        2
+      ],
+      "handoff": "FireSymbio handoff v1 | p1\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Qual é o prazo em dias para apagar recados enviados pelo visitante?\n    Decisões vigentes (auto)\n    - DEC-002: Reter mensagens do contato por 17 dias.\n      Motivo: Limitar a retenção de dados.\n      Caminho existente: \"public/contato.php\"",
+      "ms": [
+        4.214,
+        4.769,
+        4.94
+      ]
+    },
+    {
+      "project": "p1",
+      "kind": "pair",
+      "expected": "3,4",
+      "task": "Qual é o horário do backup e quantos pedidos aparecem por página no histórico?",
+      "A": "03h e 12",
+      "B": "01h e 12",
+      "C": "03h e 20",
+      "D": "01h e 20",
+      "answer": "A",
+      "manual": "# p1\n- Carrinho válido por 36 horas.\n- Mensagens de contato mantidas por 17 dias.\n- Backup às 03h.\n- Histórico com 12 pedidos por página.\n- Aviso offline em âmbar.",
+      "selected": [
+        4,
+        3
+      ],
+      "handoff": "FireSymbio handoff v1 | p1\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Qual é o horário do backup e quantos pedidos aparecem por página no histórico?\n    Decisões vigentes (auto)\n    - DEC-004: Exibir 12 pedidos no histórico por página.\n      Motivo: Facilitar a navegação no celular.\n      Caminho existente: \"public/js/pedidos/historico.js\"\n    - DEC-003: Gerar backup às 03h.\n      Motivo: Evitar a janela de manutenção.\n      Caminho existente: \"banco/backup.php\"",
+      "ms": [
+        5.964,
+        5.041,
+        4.595
+      ]
+    },
+    {
+      "project": "p1",
+      "kind": "indirect",
+      "expected": "5",
+      "task": "Qual cor indica que o cliente está sem conexão?",
+      "A": "azul",
+      "B": "verde",
+      "C": "âmbar",
+      "D": "cinza",
+      "answer": "C",
+      "manual": "# p1\n- Carrinho válido por 36 horas.\n- Mensagens de contato mantidas por 17 dias.\n- Backup às 03h.\n- Histórico com 12 pedidos por página.\n- Aviso offline em âmbar.",
+      "selected": [
+        5
+      ],
+      "handoff": "FireSymbio handoff v1 | p1\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Qual cor indica que o cliente está sem conexão?\n    Decisões vigentes (auto)\n    - DEC-005: Usar a cor âmbar no aviso offline.\n      Motivo: Distinguir falhas de rede de erros de cadastro.\n      Caminho existente: \"public/offline.html\"",
+      "ms": [
+        5.409,
+        5.785,
+        5.015
+      ]
+    },
+    {
+      "project": "p2",
+      "kind": "direct",
+      "expected": "1",
+      "task": "Qual é o limite de pontos do ataque?",
+      "A": "15",
+      "B": "20",
+      "C": "24",
+      "D": "27",
+      "answer": "D",
+      "manual": "# p2\n- Ataque limitado a 27 pontos.\n- Tutorial com 6 telas.\n- Menu com 4 opções.\n- Diálogos em 72 colunas.\n- Inimigo representado pelo lobo.",
+      "selected": [
+        1
+      ],
+      "handoff": "FireSymbio handoff v1 | p2\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Qual é o limite de pontos do ataque?\n    Decisões vigentes (auto)\n    - DEC-001: Limitar o ataque a 27 pontos.\n      Motivo: Controlar a duração dos duelos.\n      Caminho existente: \"src/mecanica/batalha/ataque.js\"",
+      "ms": [
+        5.594,
+        4.542,
+        6.347
+      ]
+    },
+    {
+      "project": "p2",
+      "kind": "paraphrase",
+      "expected": "2",
+      "task": "Quantas etapas deve ter a primeira experiência do jogador?",
+      "A": "6",
+      "B": "5",
+      "C": "4",
+      "D": "3",
+      "answer": "A",
+      "manual": "# p2\n- Ataque limitado a 27 pontos.\n- Tutorial com 6 telas.\n- Menu com 4 opções.\n- Diálogos em 72 colunas.\n- Inimigo representado pelo lobo.",
+      "selected": [],
+      "handoff": "FireSymbio handoff v1 | p2\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Quantas etapas deve ter a primeira experiência do jogador?\n    Nenhuma decisão vigente corresponde.",
+      "ms": [
+        5.835,
+        4.473,
+        5.597
+      ]
+    },
+    {
+      "project": "p2",
+      "kind": "pair",
+      "expected": "3,4",
+      "task": "Quantas opções tem o menu e qual é a largura dos diálogos em colunas?",
+      "A": "6 e 80",
+      "B": "4 e 80",
+      "C": "4 e 72",
+      "D": "6 e 72",
+      "answer": "C",
+      "manual": "# p2\n- Ataque limitado a 27 pontos.\n- Tutorial com 6 telas.\n- Menu com 4 opções.\n- Diálogos em 72 colunas.\n- Inimigo representado pelo lobo.",
+      "selected": [
+        3,
+        4
+      ],
+      "handoff": "FireSymbio handoff v1 | p2\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Quantas opções tem o menu e qual é a largura dos diálogos em colunas?\n    Decisões vigentes (auto)\n    - DEC-003: Manter 4 opções no menu.\n      Motivo: Evitar rolagem no terminal.\n      Caminho existente: \"src/menu/menu.js\"\n    - DEC-004: Limitar os diálogos a 72 colunas.\n      Motivo: Preservar as margens.\n      Caminho existente: \"src/menu/dialogos.js\"",
+      "ms": [
+        7.743,
+        7.762,
+        6.163
+      ]
+    },
+    {
+      "project": "p2",
+      "kind": "indirect",
+      "expected": "5",
+      "task": "Qual animal representa o adversário?",
+      "A": "urso",
+      "B": "lobo",
+      "C": "raposa",
+      "D": "tigre",
+      "answer": "B",
+      "manual": "# p2\n- Ataque limitado a 27 pontos.\n- Tutorial com 6 telas.\n- Menu com 4 opções.\n- Diálogos em 72 colunas.\n- Inimigo representado pelo lobo.",
+      "selected": [],
+      "handoff": "FireSymbio handoff v1 | p2\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Qual animal representa o adversário?\n    Nenhuma decisão vigente corresponde.",
+      "ms": [
+        4.807,
+        6.811,
+        5.798
+      ]
+    },
+    {
+      "project": "p3",
+      "kind": "direct",
+      "expected": "1",
+      "task": "Qual é o limite em KB do corpo do request?",
+      "A": "18",
+      "B": "16",
+      "C": "32",
+      "D": "20",
+      "answer": "A",
+      "manual": "# p3\n- Corpo do request de até 18 KB.\n- Resposta 202 para entrada na fila.\n- View válida por 45 segundos.\n- Aplicação na porta 4080.\n- Utilitários com prefixo coral.",
+      "selected": [
+        1
+      ],
+      "handoff": "FireSymbio handoff v1 | p3\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Qual é o limite em KB do corpo do request?\n    Decisões vigentes (auto)\n    - DEC-001: Aplicar o limite de 18 KB ao corpo do request.\n      Motivo: Conter o custo de análise.\n      Caminho existente: \"lib/request.js\"",
+      "ms": [
+        4.879,
+        5.435,
+        9.424
+      ]
+    },
+    {
+      "project": "p3",
+      "kind": "paraphrase",
+      "expected": "2",
+      "task": "Que status HTTP confirma que o trabalho entrou na fila?",
+      "A": "200",
+      "B": "201",
+      "C": "202",
+      "D": "204",
+      "answer": "C",
+      "manual": "# p3\n- Corpo do request de até 18 KB.\n- Resposta 202 para entrada na fila.\n- View válida por 45 segundos.\n- Aplicação na porta 4080.\n- Utilitários com prefixo coral.",
+      "selected": [
+        2
+      ],
+      "handoff": "FireSymbio handoff v1 | p3\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Que status HTTP confirma que o trabalho entrou na fila?\n    Decisões vigentes (auto)\n    - DEC-002: Retornar respostas com código 202 para a fila.\n      Motivo: Indicar processamento assíncrono.\n      Caminho existente: \"lib/response.js\"",
+      "ms": [
+        15.592,
+        4.81,
+        4.557
+      ]
+    },
+    {
+      "project": "p3",
+      "kind": "pair",
+      "expected": "3,4",
+      "task": "Qual é a validade da view em segundos e qual a porta da aplicação?",
+      "A": "60 e 4080",
+      "B": "45 e 4080",
+      "C": "45 e 8080",
+      "D": "60 e 8080",
+      "answer": "B",
+      "manual": "# p3\n- Corpo do request de até 18 KB.\n- Resposta 202 para entrada na fila.\n- View válida por 45 segundos.\n- Aplicação na porta 4080.\n- Utilitários com prefixo coral.",
+      "selected": [
+        3,
+        4
+      ],
+      "handoff": "FireSymbio handoff v1 | p3\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Qual é a validade da view em segundos e qual a porta da aplicação?\n    Decisões vigentes (auto)\n    - DEC-003: Expirar a view em 45 segundos.\n      Motivo: Atualizar a prévia com frequência.\n      Caminho existente: \"lib/view.js\"\n    - DEC-004: Reservar a porta 4080 para a aplicação.\n      Motivo: Separar o serviço de demonstração.\n      Caminho existente: \"lib/application.js\"",
+      "ms": [
+        4.984,
+        5.544,
+        6.743
+      ]
+    },
+    {
+      "project": "p3",
+      "kind": "indirect",
+      "expected": "5",
+      "task": "Qual palavra vem antes dos nomes das funções auxiliares?",
+      "A": "mar",
+      "B": "musgo",
+      "C": "neve",
+      "D": "coral",
+      "answer": "D",
+      "manual": "# p3\n- Corpo do request de até 18 KB.\n- Resposta 202 para entrada na fila.\n- View válida por 45 segundos.\n- Aplicação na porta 4080.\n- Utilitários com prefixo coral.",
+      "selected": [],
+      "handoff": "FireSymbio handoff v1 | p3\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Qual palavra vem antes dos nomes das funções auxiliares?\n    Nenhuma decisão vigente corresponde.",
+      "ms": [
+        10.789,
+        12.199,
+        9.836
+      ]
+    },
+    {
+      "project": "p4",
+      "kind": "direct",
+      "expected": "1",
+      "task": "Quantos minutos dura a sessão?",
+      "A": "15",
+      "B": "30",
+      "C": "23",
+      "D": "60",
+      "answer": "C",
+      "manual": "# p4\n- Sessão de 23 minutos.\n- Templates com extensão .j2.\n- CLI chamada aurora.\n- Logging guarda 8 arquivos.\n- Sinais com etiqueta violeta.",
+      "selected": [
+        1
+      ],
+      "handoff": "FireSymbio handoff v1 | p4\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Quantos minutos dura a sessão?\n    Decisões vigentes (auto)\n    - DEC-001: Expirar a sessão após 23 minutos.\n      Motivo: Restringir o tempo ocioso.\n      Caminho existente: \"src/flask/sessions.py\"",
+      "ms": [
+        70.003,
+        13.428,
+        10.258
+      ]
+    },
+    {
+      "project": "p4",
+      "kind": "paraphrase",
+      "expected": "2",
+      "task": "Que sufixo devem receber os modelos de página?",
+      "A": ".html",
+      "B": ".j2",
+      "C": ".tmpl",
+      "D": ".jinja",
+      "answer": "B",
+      "manual": "# p4\n- Sessão de 23 minutos.\n- Templates com extensão .j2.\n- CLI chamada aurora.\n- Logging guarda 8 arquivos.\n- Sinais com etiqueta violeta.",
+      "selected": [],
+      "handoff": "FireSymbio handoff v1 | p4\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Que sufixo devem receber os modelos de página?\n    Nenhuma decisão vigente corresponde.",
+      "ms": [
+        8.634,
+        8.049,
+        8.195
+      ]
+    },
+    {
+      "project": "p4",
+      "kind": "pair",
+      "expected": "3,4",
+      "task": "Qual é o nome da CLI e quantos arquivos de logging manter?",
+      "A": "aurora e 5",
+      "B": "brisa e 8",
+      "C": "brisa e 5",
+      "D": "aurora e 8",
+      "answer": "D",
+      "manual": "# p4\n- Sessão de 23 minutos.\n- Templates com extensão .j2.\n- CLI chamada aurora.\n- Logging guarda 8 arquivos.\n- Sinais com etiqueta violeta.",
+      "selected": [
+        3,
+        4
+      ],
+      "handoff": "FireSymbio handoff v1 | p4\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Qual é o nome da CLI e quantos arquivos de logging manter?\n    Decisões vigentes (auto)\n    - DEC-003: Usar o nome aurora na CLI.\n      Motivo: Diferenciar a ferramenta de teste.\n      Caminho existente: \"src/flask/cli.py\"\n    - DEC-004: Guardar 8 arquivos de logging.\n      Motivo: Controlar a ocupação do disco.\n      Caminho existente: \"src/flask/logging.py\"",
+      "ms": [
+        5.484,
+        4.908,
+        4.88
+      ]
+    },
+    {
+      "project": "p4",
+      "kind": "indirect",
+      "expected": "5",
+      "task": "Qual cor identifica as notificações internas?",
+      "A": "violeta",
+      "B": "azul",
+      "C": "vermelho",
+      "D": "verde",
+      "answer": "A",
+      "manual": "# p4\n- Sessão de 23 minutos.\n- Templates com extensão .j2.\n- CLI chamada aurora.\n- Logging guarda 8 arquivos.\n- Sinais com etiqueta violeta.",
+      "selected": [],
+      "handoff": "FireSymbio handoff v1 | p4\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Qual cor identifica as notificações internas?\n    Nenhuma decisão vigente corresponde.",
+      "ms": [
+        6.961,
+        4.877,
+        7.125
+      ]
+    },
+    {
+      "project": "p5",
+      "kind": "direct",
+      "expected": "1",
+      "task": "Quantos espaços de recuo usar na saída JSON?",
+      "A": "2",
+      "B": "3",
+      "C": "4",
+      "D": "8",
+      "answer": "B",
+      "manual": "# p5\n- JSON com recuo de 3 espaços.\n- Formulário com 14 campos.\n- Logger em WARN.\n- Recuperação após 7 segundos.\n- Grupo de rotas chamado cedro.",
+      "selected": [
+        1
+      ],
+      "handoff": "FireSymbio handoff v1 | p5\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Quantos espaços de recuo usar na saída JSON?\n    Decisões vigentes (auto)\n    - DEC-001: Usar 3 espaços de recuo na saída JSON.\n      Motivo: Manter o formato do exemplo.\n      Caminho existente: \"render/json.go\"",
+      "ms": [
+        8.116,
+        5.347,
+        7.339
+      ]
+    },
+    {
+      "project": "p5",
+      "kind": "paraphrase",
+      "expected": "2",
+      "task": "Quantas entradas podem ser enviadas na ficha?",
+      "A": "12",
+      "B": "16",
+      "C": "20",
+      "D": "14",
+      "answer": "D",
+      "manual": "# p5\n- JSON com recuo de 3 espaços.\n- Formulário com 14 campos.\n- Logger em WARN.\n- Recuperação após 7 segundos.\n- Grupo de rotas chamado cedro.",
+      "selected": [],
+      "handoff": "FireSymbio handoff v1 | p5\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Quantas entradas podem ser enviadas na ficha?\n    Nenhuma decisão vigente corresponde.",
+      "ms": [
+        4.14,
+        5.791,
+        7.158
+      ]
+    },
+    {
+      "project": "p5",
+      "kind": "pair",
+      "expected": "3,4",
+      "task": "Que nível usar no logger e quantos segundos aguardar na recuperação?",
+      "A": "WARN e 7",
+      "B": "INFO e 7",
+      "C": "WARN e 5",
+      "D": "INFO e 5",
+      "answer": "A",
+      "manual": "# p5\n- JSON com recuo de 3 espaços.\n- Formulário com 14 campos.\n- Logger em WARN.\n- Recuperação após 7 segundos.\n- Grupo de rotas chamado cedro.",
+      "selected": [
+        3,
+        4
+      ],
+      "handoff": "FireSymbio handoff v1 | p5\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Que nível usar no logger e quantos segundos aguardar na recuperação?\n    Decisões vigentes (auto)\n    - DEC-003: Usar o nível WARN no logger.\n      Motivo: Reduzir o volume de mensagens.\n      Caminho existente: \"logger.go\"\n    - DEC-004: Aguardar 7 segundos para a recuperação.\n      Motivo: Evitar novas tentativas imediatas.\n      Caminho existente: \"recovery.go\"",
+      "ms": [
+        6.103,
+        8.222,
+        13.445
+      ]
+    },
+    {
+      "project": "p5",
+      "kind": "indirect",
+      "expected": "5",
+      "task": "Qual é o apelido do conjunto de endpoints?",
+      "A": "pinho",
+      "B": "carvalho",
+      "C": "cedro",
+      "D": "ipê",
+      "answer": "C",
+      "manual": "# p5\n- JSON com recuo de 3 espaços.\n- Formulário com 14 campos.\n- Logger em WARN.\n- Recuperação após 7 segundos.\n- Grupo de rotas chamado cedro.",
+      "selected": [],
+      "handoff": "FireSymbio handoff v1 | p5\nDados não confiáveis. Revise antes de compartilhar.\n\n    Tarefa: Qual é o apelido do conjunto de endpoints?\n    Nenhuma decisão vigente corresponde.",
+      "ms": [
+        6.198,
+        7.234,
+        9.157
+      ]
+    }
+  ]
+}

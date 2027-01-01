@@ -10,7 +10,7 @@ import (
 
 func TestSensitivePathsAndEnvrcBlocked(t *testing.T) {
 	blocked := []string{
-		".env", ".env.local", "config/.env.prod", ".envrc", "sub/.envrc.local",
+		".env", ".env-local", ".ENV_backup", ".env-prod/settings", ".env.local", "config/.env.prod", ".envrc", "sub/.envrc.local",
 		"certs/server.key", "certs/ca.pem", "secrets.json", "credentials.yaml",
 		".ssh/id_rsa", "service-account-prod.json",
 	}
