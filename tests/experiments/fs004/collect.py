@@ -86,7 +86,10 @@ def collect(binary):
             full, compact = cli(*args), cli(*args, "--compact")
             if full != cli(*args) or compact != cli(*args, "--compact"):
                 raise ValueError("Unstable packet")
-            yield task, variants(full, compact, task, rules)
+            packets = variants(full, compact, task, rules)
+            if cli(*args, "--no-paths") != packets["no_paths"]:
+                raise ValueError("CLI differs from the measured path-only removal")
+            yield task, packets
 
 
 def main():
