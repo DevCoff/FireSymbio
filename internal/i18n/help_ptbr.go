@@ -7,7 +7,7 @@ Comandos principais (nomes mantidos em inglês):
   init <id> <pasta>                Associa um ID a uma pasta explícita (somente leitura)
   decide [id] "<texto>" --why "<m>" Registra decisão vigente (--tags, --ref, --replaces)
   context [id] "<tarefa>"          Seleciona decisões vigentes (--ids, --tag, --max-chars, --compact, --no-aliases)
-  handoff [id] "<tarefa>"          Prepara um resumo offline para revisar e copiar (--pending, --ids, --tag, --compact)
+  handoff [id] "<tarefa>"          Prepara um resumo offline para revisar e copiar (--pending, --ids, --tag, --no-paths, --compact)
   list [id]                        Lista decisões (--all, --superseded, --tag, --format)
   show [id] <DEC-ID>               Exibe detalhes e histórico de substituição (--format)
   alias [id] <termo> "<a,b>"       Configura sinônimos locais do projeto (offline)
@@ -40,6 +40,7 @@ Opções:
   --pending "<item>"   Inclui uma pendência só neste resumo (repetível)
   --ids <DEC-ID,...>   Inclui apenas essas decisões vigentes, na ordem indicada
   --tag <tag>          Inclui apenas decisões vigentes com essa tag (incompatível com --ids)
+  --no-paths           Omite os caminhos verificados e preserva os motivos
   --compact            Omite motivos e caminhos verificados, mantém os avisos
   --no-aliases         Desativa os aliases na seleção automática
   --max-chars <N>      Limite em caracteres Unicode sem a quebra final (padrão 1500, mínimo 120)

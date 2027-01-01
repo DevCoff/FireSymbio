@@ -62,7 +62,14 @@ func handoffHeader(res SelectionResult, pending []string, labels i18n.HandoffLab
 	return strings.Join(lines, "\n"), nil
 }
 
-func handoffBlock(c Candidate, labels i18n.HandoffLabels, compact bool) (string, error) {
+// HandoffOptions controls which fields consume the budget. Reference checks
+// and warnings remain active for every format.
+type HandoffOptions struct {
+	Compact   bool
+	OmitPaths bool
+}
+
+func handoffBlock(c Candidate, labels i18n.HandoffLabels, opts HandoffOptions) (string, error) {
 	d := c.Decision
 	if d.Status != "active" || !explicitDecIDRe.MatchString(d.ID) {
 		return "", fmt.Errorf("Invalid active decision in handoff.")
@@ -70,14 +77,14 @@ func handoffBlock(c Candidate, labels i18n.HandoffLabels, compact bool) (string,
 	lines := []string{
 		"    - " + d.ID + handoffWarning(c.SuspiciousFlags, labels) + ": " + handoffText(d.Decision),
 	}
-	if !compact {
+	if !opts.Compact {
 		lines = append(lines, "      "+labels.Why+": "+handoffText(d.Why))
 	}
 	unverified := 0
 	for _, check := range c.RefChecks {
 		if check.Status != "ok" {
 			unverified++
-		} else if !compact {
+		} else if !opts.Compact && !opts.OmitPaths {
 			lines = append(lines, "      "+labels.Exists+": "+strconv.Quote(check.Ref))
 		}
 	}
@@ -90,8 +97,8 @@ func handoffBlock(c Candidate, labels i18n.HandoffLabels, compact bool) (string,
 // RenderHandoff preserves the task and all pending items. Only complete decision
 // blocks fit, in selection order. Compact output drops rationale and verified
 // paths but retains every warning on the decisions it includes.
-func RenderHandoff(res SelectionResult, pending []string, maxChars int, labels i18n.HandoffLabels, compact bool) (string, error) {
-	header, err := handoffHeader(res, pending, labels, compact)
+func RenderHandoff(res SelectionResult, pending []string, maxChars int, labels i18n.HandoffLabels, opts HandoffOptions) (string, error) {
+	header, err := handoffHeader(res, pending, labels, opts.Compact)
 	if err != nil {
 		return "", err
 	}
@@ -99,7 +106,7 @@ func RenderHandoff(res SelectionResult, pending []string, maxChars int, labels i
 	packet.WriteString(header)
 	remaining := maxChars - utf8.RuneCountInString(header)
 	for i, c := range res.Candidates {
-		block, err := handoffBlock(c, labels, compact)
+		block, err := handoffBlock(c, labels, opts)
 		if err != nil {
 			return "", err
 		}

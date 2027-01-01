@@ -7,7 +7,7 @@ Primary commands:
   init <id> <dir>                  Register project ID for an explicit folder (read-only)
   decide [id] "<text>" --why "<r>" Record an active decision (--tags, --ref, --replaces)
   context [id] "<task>"            Select active decisions (--ids, --tag, --max-chars, --compact, --no-aliases)
-  handoff [id] "<task>"            Prepare an offline summary to review and copy (--pending, --ids, --tag, --compact)
+  handoff [id] "<task>"            Prepare an offline summary to review and copy (--pending, --ids, --tag, --no-paths, --compact)
   list [id]                        List decisions (--all, --superseded, --tag, --format)
   show [id] <DEC-ID>               Show decision details and replacement history (--format)
   alias [id] <term> "<a,b>"        Configure project-local synonym aliases (offline)
@@ -40,6 +40,7 @@ Options:
   --pending "<item>"   Add an open item for this summary only (repeatable)
   --ids <DEC-ID,...>   Include only these active decisions, in order
   --tag <tag>          Include only active decisions with this tag (incompatible with --ids)
+  --no-paths           Omit verified reference paths and keep rationale
   --compact            Omit rationale and verified paths, keep warnings
   --no-aliases         Disable aliases during automatic selection
   --max-chars <N>      Unicode budget excluding final newline (default 1500, minimum 120)

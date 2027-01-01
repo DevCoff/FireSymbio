@@ -23,7 +23,7 @@ var stringFlags = map[string]bool{
 }
 
 var boolFlags = map[string]bool{
-	"help": true, "compact": true, "no-aliases": true,
+	"help": true, "compact": true, "no-paths": true, "no-aliases": true,
 	"all": true, "superseded": true,
 }
 
@@ -31,7 +31,7 @@ var allowedPocFlags = map[string]map[string]bool{
 	"init":    {"lang": true},
 	"decide":  {"why": true, "tags": true, "ref": true, "replaces": true, "lang": true},
 	"context": {"max-chars": true, "compact": true, "no-aliases": true, "ids": true, "tag": true, "format": true, "lang": true},
-	"handoff": {"compact": true, "max-chars": true, "pending": true, "no-aliases": true, "ids": true, "tag": true, "lang": true},
+	"handoff": {"compact": true, "no-paths": true, "max-chars": true, "pending": true, "no-aliases": true, "ids": true, "tag": true, "lang": true},
 	"alias":   {"lang": true},
 	"check":   {"format": true, "lang": true},
 	"list":    {"all": true, "superseded": true, "tag": true, "format": true, "lang": true},

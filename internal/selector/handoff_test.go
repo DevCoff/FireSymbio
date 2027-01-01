@@ -19,13 +19,13 @@ func TestHandoffBudgetNeverCutsDecisionsOrPendingItems(t *testing.T) {
 	}
 	pending := []string{"Conferir autorização 🔐"}
 	labels := i18n.Get(i18n.LangPTBR).Handoff
-	full, err := selector.RenderHandoff(res, pending, 1500, labels, false)
+	full, err := selector.RenderHandoff(res, pending, 1500, labels, selector.HandoffOptions{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	size := utf8.RuneCountInString(full)
 	for limit := 120; limit <= size; limit++ {
-		got, err := selector.RenderHandoff(res, pending, limit, labels, false)
+		got, err := selector.RenderHandoff(res, pending, limit, labels, selector.HandoffOptions{})
 		if err != nil {
 			if got != "" || !strings.Contains(err.Error(), "--max-chars") || limit == size {
 				t.Fatalf("limit %d: %q %v", limit, got, err)

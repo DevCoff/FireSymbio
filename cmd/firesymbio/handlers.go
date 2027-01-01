@@ -157,7 +157,8 @@ func runHandoff(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 	if res.LegacyV1Only || res.ID != id {
 		return "", 1, fmt.Errorf("Handoff requires a matching v2 project record.")
 	}
-	out, err := selector.RenderHandoff(res, p.pending, maxChars, cat.Handoff, p.bools["compact"])
+	options := selector.HandoffOptions{Compact: p.bools["compact"], OmitPaths: p.bools["no-paths"]}
+	out, err := selector.RenderHandoff(res, p.pending, maxChars, cat.Handoff, options)
 	if err != nil {
 		return "", 1, err
 	}
