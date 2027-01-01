@@ -1,0 +1,11 @@
+project	tag	rule	why	ref	term	alias
+acervo	emprestimo	O empréstimo dura 19 dias.	Compatibilizar com o calendário de visitas.	loans.go	emprestimo	retirada de livros
+acervo	reserva	Manter a reserva por 31 horas.	Atender leitores em turnos diferentes.	holds.go	reserva	lista de espera
+acervo	cobranca	A multa é de 7 créditos.	Financiar a reposição do acervo.	fine.go	multa	penalidade
+acervo	leitura digital	Liberar 4 acessos simultâneos.	Evitar a saturação da licença.	online.go	leitura digital	ebook
+acervo	inventario	Contar o inventário em maio.	Antecipar a revisão anual.	stock.go	inventario	balanço
+oficina	inspecao	A inspeção dura 42 minutos.	Reservar espaço entre atendimentos.	check.go	inspecao	revisão de rotina
+oficina	garantia	A garantia cobre 14 meses.	Alinhar com o contrato do fornecedor.	cover.go	garantia	cobertura de serviço
+oficina	materiais	Reservar 9 filtros por equipe.	Atender pedidos de emergência.	parts.go	filtros	refis
+oficina	ordem de servico	Usar o prefixo SOL para novos registros.	Separar os registros externos.	orders.go	ordem de serviço	chamado
+oficina	entrega	Liberar a entrega às 16h.	Deixar o turno da manhã para testes.	ship.go	entrega	despacho
