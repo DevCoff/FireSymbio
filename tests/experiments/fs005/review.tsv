@@ -1,0 +1,5 @@
+project	id	kind	question	answer
+pedidos	1	review	A rotina de retentativas tenta uma vez e só depois inicia as repetições. Se todas falharem, quantas chamadas serão feitas ao todo? Responda só com o número.	8
+pedidos	2	review	O teste de lotes precisa do primeiro tamanho inválido acima do limite. Qual é esse tamanho? Responda só com o número.	181
+editor	1	review	No salvamento do rascunho, que número deve substituir o zero em setInterval(salvar, 0) se a API usa milissegundos? Responda só com o número.	45000
+editor	2	review	No teste de miniaturas, qual deve ser a altura em pixels para preservar a proporção de uma imagem de 800 por 600? Responda só com o número.	240
