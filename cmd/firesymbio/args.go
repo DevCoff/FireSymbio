@@ -12,11 +12,12 @@ type parsedArgs struct {
 	strings     map[string]string
 	bools       map[string]bool
 	refs        []string
+	pending     []string
 }
 
 var stringFlags = map[string]bool{
 	"why": true, "tags": true, "tag": true, "ids": true, "ref": true, "replaces": true,
-	"max-chars": true, "format": true, "lang": true,
+	"max-chars": true, "format": true, "lang": true, "pending": true,
 	"projeto": true, "objetivo": true, "limites": true,
 	"criterios": true, "historico": true, "modo": true,
 }
@@ -30,6 +31,7 @@ var allowedPocFlags = map[string]map[string]bool{
 	"init":    {"lang": true},
 	"decide":  {"why": true, "tags": true, "ref": true, "replaces": true, "lang": true},
 	"context": {"max-chars": true, "compact": true, "no-aliases": true, "ids": true, "tag": true, "format": true, "lang": true},
+	"handoff": {"compact": true, "max-chars": true, "pending": true, "no-aliases": true, "ids": true, "tag": true, "lang": true},
 	"alias":   {"lang": true},
 	"check":   {"format": true, "lang": true},
 	"list":    {"all": true, "superseded": true, "tag": true, "format": true, "lang": true},
@@ -72,9 +74,12 @@ func parseFlagToken(args []string, i int, out *parsedArgs) (int, error) {
 		i++
 		val = args[i]
 	}
-	if name == "ref" {
+	switch name {
+	case "ref":
 		out.refs = append(out.refs, val)
-	} else {
+	case "pending":
+		out.pending = append(out.pending, val)
+	default:
 		out.strings[name] = val
 	}
 	return i, nil
@@ -118,6 +123,9 @@ func validatePocFlags(p parsedArgs) error {
 	}
 	if len(p.refs) > 0 && !allowed["ref"] {
 		return fmt.Errorf("Option --ref is not valid for %q.", p.cmd)
+	}
+	if len(p.pending) > 0 && !allowed["pending"] {
+		return fmt.Errorf("Option --pending is not valid for %q.", p.cmd)
 	}
 	for k := range p.bools {
 		if k != "help" && !allowed[k] {

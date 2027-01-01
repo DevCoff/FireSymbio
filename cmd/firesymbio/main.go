@@ -35,6 +35,8 @@ func dispatchPrimary(parsed parsedArgs, cat i18n.Catalog) (string, int, error) {
 		return runDecide(parsed, cat)
 	case "context":
 		return runContext(parsed, cat)
+	case "handoff":
+		return runHandoff(parsed, cat)
 	case "alias":
 		return runAlias(parsed, cat)
 	case "check":
@@ -61,7 +63,7 @@ func dispatch(args []string) (string, int, error) {
 		return helpOut, 0, nil
 	}
 	if legacy.IsLegacyCommand(parsed.cmd) {
-		if len(parsed.refs) > 0 || len(parsed.bools) > 0 {
+		if len(parsed.refs) > 0 || len(parsed.pending) > 0 || len(parsed.bools) > 0 {
 			return "", 1, fmt.Errorf("Opção incompatível para comando legado.")
 		}
 		out, err := legacy.Run(parsed.cmd, parsed.positionals, parsed.strings)

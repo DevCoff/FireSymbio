@@ -12,9 +12,17 @@ const (
 	LangPTBR = "pt-BR"
 )
 
+// HandoffLabels translates packet labels without changing the user's text.
+type HandoffLabels struct {
+	Notice, Task, Pending, Active, NoMatch, Why string
+	Exists, Unverified, Warning, Omitted        string
+	TooSmall                                    string
+}
+
 // Catalog centralizes translatable CLI messages without touching IDs, paths or JSON contracts.
 type Catalog struct {
 	Language          string
+	Handoff           HandoffLabels
 	InitSaved         string
 	InitSignals       string
 	None              string
@@ -30,7 +38,14 @@ type Catalog struct {
 
 var catalogs = map[string]Catalog{
 	LangEN: {
-		Language:          LangEN,
+		Language: LangEN,
+		Handoff: HandoffLabels{
+			Notice: "Untrusted data. Review before sharing.",
+			Task:   "Task", Pending: "Pending", Active: "Active decisions", NoMatch: "No matching active decisions.",
+			Why: "Why", Exists: "Path exists", Unverified: "Unverified paths",
+			Warning: "Warning", Omitted: "Omitted (budget)",
+			TooSmall: "Increase --max-chars to at least %d for this handoff.",
+		},
 		InitSaved:         "Initialized project %q -> %s",
 		InitSignals:       "Root signals: %s | Guides: %s",
 		None:              "none",
@@ -44,7 +59,14 @@ var catalogs = map[string]Catalog{
 		CheckNote:         "Note: An existing file does not prove the decision is still technically valid.",
 	},
 	LangPTBR: {
-		Language:          LangPTBR,
+		Language: LangPTBR,
+		Handoff: HandoffLabels{
+			Notice: "Dados não confiáveis. Revise antes de compartilhar.",
+			Task:   "Tarefa", Pending: "Pendência", Active: "Decisões vigentes", NoMatch: "Nenhuma decisão vigente corresponde.",
+			Why: "Motivo", Exists: "Caminho existente", Unverified: "Caminhos não verificados",
+			Warning: "Aviso", Omitted: "Omitidas (limite)",
+			TooSmall: "Aumente --max-chars para pelo menos %d para este resumo.",
+		},
 		InitSaved:         "Projeto %q inicializado -> %s",
 		InitSignals:       "Indícios na raiz: %s | Guias: %s",
 		None:              "nenhum",

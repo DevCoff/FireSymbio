@@ -96,21 +96,8 @@ func runContext(p parsedArgs, cat i18n.Catalog) (string, int, error) {
 	if err != nil {
 		return "", 1, err
 	}
-	rawIDs, hasIDs := p.strings["ids"]
-	rawTag, hasTag := p.strings["tag"]
-	if hasIDs && hasTag {
-		return "", 1, fmt.Errorf("Cannot combine --ids and --tag in the same context command.")
-	}
 	compact := p.bools["compact"]
-	var res selector.SelectionResult
-	switch {
-	case hasIDs:
-		res, err = selector.SelectContextByIDs(id, task, rawIDs)
-	case hasTag:
-		res, err = selector.SelectContextByTag(id, task, rawTag)
-	default:
-		res, err = selector.SelectContext(id, task, !p.bools["no-aliases"])
-	}
+	res, err := selectDecisions(p, id, task)
 	if err != nil {
 		return "", 1, err
 	}
@@ -137,6 +124,44 @@ func contextTextPTBR(res selector.SelectionResult, rendered selector.RenderedCon
 		return i18n.BudgetTextPTBR(prefix, ids, len(rendered.Selected) == 0, maxChars)
 	}
 	return rendered.Text
+}
+
+func selectDecisions(p parsedArgs, id, task string) (selector.SelectionResult, error) {
+	rawIDs, hasIDs := p.strings["ids"]
+	rawTag, hasTag := p.strings["tag"]
+	switch {
+	case hasIDs && hasTag:
+		return selector.SelectionResult{}, fmt.Errorf("Cannot combine --ids and --tag in the same %s command.", p.cmd)
+	case hasIDs:
+		return selector.SelectContextByIDs(id, task, rawIDs)
+	case hasTag:
+		return selector.SelectContextByTag(id, task, rawTag)
+	default:
+		return selector.SelectContext(id, task, !p.bools["no-aliases"])
+	}
+}
+
+func runHandoff(p parsedArgs, cat i18n.Catalog) (string, int, error) {
+	id, task, err := resolveIDAndArg(p.positionals, "Usage: firesymbio handoff [id] \"<task>\" [--pending \"<item>\"]")
+	if err != nil {
+		return "", 1, err
+	}
+	maxChars, err := selector.ParseMaxChars(p.strings["max-chars"], 1500)
+	if err != nil {
+		return "", 1, err
+	}
+	res, err := selectDecisions(p, id, task)
+	if err != nil {
+		return "", 1, err
+	}
+	if res.LegacyV1Only || res.ID != id {
+		return "", 1, fmt.Errorf("Handoff requires a matching v2 project record.")
+	}
+	out, err := selector.RenderHandoff(res, p.pending, maxChars, cat.Handoff, p.bools["compact"])
+	if err != nil {
+		return "", 1, err
+	}
+	return out, 0, nil
 }
 
 func formatContextJSON(res selector.SelectionResult, rendered selector.RenderedContext, maxChars int, compact bool) (string, int, error) {
