@@ -55,7 +55,24 @@ func buildSupersededChains(list []storage.Decision) map[string][]storage.Decisio
 	return chains
 }
 
-func prepareActiveTokens(list []storage.Decision) ([]tokenizedDecision, map[string]int) {
+// Count matching summary phrases alongside individual words for noise filtering.
+// Query tokens never contain spaces, so only alias expansion scores these keys.
+func addSummaryPhrases(td tokenizedDecision, aliases map[string]string) {
+	var summary string
+	for target := range aliases {
+		if !strings.Contains(target, " ") {
+			continue
+		}
+		if summary == "" {
+			summary = " " + aliasPhrase(td.dec.Decision) + " "
+		}
+		if strings.Contains(summary, " "+target+" ") {
+			td.summary[target] = struct{}{}
+		}
+	}
+}
+
+func prepareActiveTokens(list []storage.Decision, aliases map[string]string) ([]tokenizedDecision, map[string]int) {
 	docs := make([]tokenizedDecision, 0, len(list))
 	bodyDF := map[string]int{}
 	for _, d := range list {
@@ -68,6 +85,7 @@ func prepareActiveTokens(list []storage.Decision) ([]tokenizedDecision, map[stri
 			why:     Tokenize(d.Why),
 			refs:    Tokenize(RefBasenames(d.Refs)),
 		}
+		addSummaryPhrases(td, aliases)
 		seen := make(map[string]struct{}, len(td.summary)+len(td.why)+len(td.refs))
 		for tok := range td.summary {
 			seen[tok] = struct{}{}
@@ -105,9 +123,14 @@ func matchTags(tags []string, taskFolded string, q QuerySignals, aliasTokens map
 		if direct || phraseHit || upperHit || soleHit || (corroborated && rawHit) {
 			matchedTags = append(matchedTags, tag)
 			score += 5
-		} else if origin, viaAlias := aliasTokens[tagStem]; viaAlias {
+		} else if len(aliasTokens) > 0 {
+			key := aliasPhrase(tag)
+			origin, ok := aliasTokens[key]
+			if !ok {
+				continue
+			}
 			matchedTags = append(matchedTags, tag)
-			matchedAliases[origin+"->"+tagStem] = struct{}{}
+			matchedAliases[origin+"->"+key] = struct{}{}
 			score += 4
 		}
 	}
@@ -189,12 +212,10 @@ func scoreDecision(td tokenizedDecision, replaced []storage.Decision, taskFolded
 		activeMatched[t] = struct{}{}
 	}
 
-	// Aliases match tags and summary only (never parent directory segments of refs).
-	for aliasTerm, origin := range aliasTokens {
-		if _, ok := td.summary[aliasTerm]; ok && !isUbiquitousTerm(aliasTerm, bodyDF, activeCount) {
-			score += 1
-			matchedAliases[origin+"->"+aliasTerm] = struct{}{}
-		}
+	score += scoreSummaryAliases(td, aliasTokens, bodyDF, activeCount, matchedAliases)
+	// A user-defined synonym for a distinctive summary term can stand alone.
+	if score < minRelevanceScore && len(matchedAliases) > 0 {
+		score = minRelevanceScore
 	}
 	bridgeScore, bridgedIDs := scoreSupersededBridge(replaced, q.Tokens, activeMatched, bodyDF, activeCount)
 	score += bridgeScore
@@ -208,4 +229,17 @@ func scoreDecision(td tokenizedDecision, replaced []storage.Decision, taskFolded
 		score: score, tags: matchedTags, terms: matchedTerms,
 		aliases: aliasList, replaces: bridgedIDs,
 	}
+}
+
+// Only the summary supplies extra alias evidence, never paths or rationale.
+func scoreSummaryAliases(td tokenizedDecision, aliasTokens map[string]string, bodyDF map[string]int, activeCount int, matches map[string]struct{}) int {
+	score := 0
+	for aliasTerm, origin := range aliasTokens {
+		_, hit := td.summary[aliasTerm]
+		if hit && !isUbiquitousTerm(aliasTerm, bodyDF, activeCount) {
+			score++
+			matches[origin+"->"+aliasTerm] = struct{}{}
+		}
+	}
+	return score
 }
