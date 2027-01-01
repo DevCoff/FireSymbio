@@ -55,7 +55,24 @@ func buildSupersededChains(list []storage.Decision) map[string][]storage.Decisio
 	return chains
 }
 
-func prepareActiveTokens(list []storage.Decision) ([]tokenizedDecision, map[string]int) {
+// Count matching summary phrases alongside individual words for noise filtering.
+// Query tokens never contain spaces, so only alias expansion scores these keys.
+func addSummaryPhrases(td tokenizedDecision, aliases map[string]string) {
+	var summary string
+	for target := range aliases {
+		if !strings.Contains(target, " ") {
+			continue
+		}
+		if summary == "" {
+			summary = " " + aliasPhrase(td.dec.Decision) + " "
+		}
+		if strings.Contains(summary, " "+target+" ") {
+			td.summary[target] = struct{}{}
+		}
+	}
+}
+
+func prepareActiveTokens(list []storage.Decision, aliases map[string]string) ([]tokenizedDecision, map[string]int) {
 	docs := make([]tokenizedDecision, 0, len(list))
 	bodyDF := map[string]int{}
 	for _, d := range list {
@@ -68,6 +85,7 @@ func prepareActiveTokens(list []storage.Decision) ([]tokenizedDecision, map[stri
 			why:     Tokenize(d.Why),
 			refs:    Tokenize(RefBasenames(d.Refs)),
 		}
+		addSummaryPhrases(td, aliases)
 		seen := make(map[string]struct{}, len(td.summary)+len(td.why)+len(td.refs))
 		for tok := range td.summary {
 			seen[tok] = struct{}{}
@@ -216,15 +234,8 @@ func scoreDecision(td tokenizedDecision, replaced []storage.Decision, taskFolded
 // Only the summary supplies extra alias evidence, never paths or rationale.
 func scoreSummaryAliases(td tokenizedDecision, aliasTokens map[string]string, bodyDF map[string]int, activeCount int, matches map[string]struct{}) int {
 	score := 0
-	var summary string
 	for aliasTerm, origin := range aliasTokens {
 		_, hit := td.summary[aliasTerm]
-		if strings.Contains(aliasTerm, " ") {
-			if summary == "" {
-				summary = " " + aliasPhrase(td.dec.Decision) + " "
-			}
-			hit = strings.Contains(summary, " "+aliasTerm+" ")
-		}
 		if hit && !isUbiquitousTerm(aliasTerm, bodyDF, activeCount) {
 			score++
 			matches[origin+"->"+aliasTerm] = struct{}{}

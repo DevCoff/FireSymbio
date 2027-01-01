@@ -46,3 +46,14 @@ func TestPhraseTargetsAndSummaryAliases(t *testing.T) {
 		t.Fatal("alias matched only the rationale")
 	}
 }
+
+func TestCommonSummaryPhraseAloneIsInsufficient(t *testing.T) {
+	setupExplicitCLIProject(t)
+	mustDispatch(t, "alias", "app", "global policy", "manual")
+	for _, topic := range []string{"shoes", "tickets", "loans", "books", "rides"} {
+		mustDispatch(t, "decide", "app", "Global policy for "+topic, "--why", "Shared requirement")
+	}
+	if out := mustDispatch(t, "handoff", "app", "manual"); strings.Contains(out, "DEC-") {
+		t.Fatalf("ubiquitous phrase produced unrelated decisions: %s", out)
+	}
+}
