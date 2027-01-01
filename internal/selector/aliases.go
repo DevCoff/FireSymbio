@@ -2,8 +2,8 @@
 package selector
 
 import (
+	"maps"
 	"path"
-	"sort"
 	"strings"
 	"unicode"
 
@@ -163,16 +163,20 @@ func RefBasenames(refs []string) string {
 	return strings.Join(bases, " ")
 }
 
+func aliasPhrase(raw string) string {
+	parts := security.AliasWords(raw)
+	for i, word := range parts {
+		parts[i] = StemToken(word)
+	}
+	return strings.Join(parts, " ")
+}
+
 func cleanAliasKey(raw string) string {
-	folded := security.FoldText(raw)
-	parts := strings.FieldsFunc(folded, func(r rune) bool {
-		return !unicode.IsLetter(r) && !unicode.IsNumber(r) && r != '-'
-	})
-	cleaned := strings.Join(parts, "")
-	if len([]rune(cleaned)) < 2 {
+	key := aliasPhrase(raw)
+	if len([]rune(key)) < 2 {
 		return ""
 	}
-	return StemToken(cleaned)
+	return key
 }
 
 // BuildAliasLookup builds a 1-hop symmetric lookup from project-local aliases only.
@@ -204,29 +208,35 @@ func BuildAliasLookup(aliasMap map[string][]string) map[string]map[string]struct
 
 // ExpandWithAliases returns deterministic alias-expanded tokens mapped to their source task token.
 func ExpandWithAliases(taskTokens map[string]struct{}, aliasMap map[string][]string) map[string]string {
-	expanded := map[string]string{}
-	lookup := BuildAliasLookup(aliasMap)
-	sortedTokens := make([]string, 0, len(taskTokens))
-	for token := range taskTokens {
-		sortedTokens = append(sortedTokens, token)
+	return expandLookup(taskTokens, BuildAliasLookup(aliasMap))
+}
+
+// Only registered phrases found contiguously in the original task may trigger
+// expansion. Never re-expand generated peers or add connectors to normal scoring.
+func taskAliases(task string, tokens map[string]struct{}, aliases map[string][]string) map[string]string {
+	if len(aliases) == 0 {
+		return nil
 	}
-	sort.Strings(sortedTokens)
-	for _, token := range sortedTokens {
-		peers := lookup[token]
-		if len(peers) == 0 {
-			continue
+	lookup := BuildAliasLookup(aliases)
+	matches := maps.Clone(tokens)
+	words := " " + aliasPhrase(task) + " "
+	for key := range lookup {
+		if strings.Contains(key, " ") && strings.Contains(words, " "+key+" ") {
+			matches[key] = struct{}{}
 		}
-		sortedPeers := make([]string, 0, len(peers))
-		for peer := range peers {
-			sortedPeers = append(sortedPeers, peer)
-		}
-		sort.Strings(sortedPeers)
-		for _, peer := range sortedPeers {
-			if _, direct := taskTokens[peer]; direct {
+	}
+	return expandLookup(matches, lookup)
+}
+
+func expandLookup(matches map[string]struct{}, lookup map[string]map[string]struct{}) map[string]string {
+	expanded := map[string]string{}
+	for source := range matches {
+		for target := range lookup[source] {
+			if _, direct := matches[target]; direct {
 				continue
 			}
-			if _, exists := expanded[peer]; !exists {
-				expanded[peer] = token
+			if prev, found := expanded[target]; !found || source < prev {
+				expanded[target] = source
 			}
 		}
 	}

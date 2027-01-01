@@ -63,7 +63,7 @@ firesymbio decide "Descontar só itens confirmados" \
   --why "Preservar adições posteriores" \
   --tags "carrinho,checkout" \
   --ref "src/carrinho.js"
-firesymbio alias carrinho "cesta,cart"
+firesymbio alias carrinho "cesta,cart,sacola de compras"
 firesymbio list --tag carrinho
 firesymbio show DEC-001
 firesymbio context "Corrigir confirmação da cesta" --max-chars 600
@@ -71,6 +71,10 @@ firesymbio context "Revisar regras do checkout" --ids DEC-001 --compact
 firesymbio context "Revisar regras do checkout" --tag carrinho --compact
 firesymbio check
 ```
+
+Em novos registros, `init` reconhece guias como `Readme.md` e detecta PHP pela presença de `composer.json`, de um arquivo PHP na raiz ou de `public/index.php`. A consulta usa apenas metadados. Os registros existentes e a análise legada permanecem inalterados.
+
+Um sinônimo local pode ser uma expressão como `sacola de compras`. As palavras precisam aparecer juntas na ordem cadastrada. Espaços e hífens separam palavras. A busca usa apenas as associações diretas. Cadastre novamente as expressões que versões antigas gravaram como uma palavra só. Use `--no-aliases` para desativar a expansão.
 
 A ajuda está disponível no comando principal e por subcomando em inglês (padrão) ou português do Brasil:
 
@@ -85,12 +89,14 @@ Na pasta registrada acima, gere um resumo para revisão manual.
 
 ```bash
 firesymbio handoff "Retomar o checkout" --tag carrinho --pending "Testar o carrinho vazio" --lang pt-BR
+firesymbio handoff "Revisar a sacola de compras" --compact --lang pt-BR
 ```
 
 O comando exibe no terminal um texto compatível com Markdown. Copie o texto revisado ou redirecione a saída para um novo arquivo privado **fora do projeto**. A CLI não envia o resumo, não lê o histórico de conversas e não salva as pendências. O histórico do terminal pode guardar os argumentos.
 
 - A seleção segue o comando `context`. Use apenas a tarefa para seleção automática, `--ids DEC-001,DEC-004` para definir a ordem ou `--tag carrinho` para filtrar por uma tag. Repita `--pending` para incluir mais pendências.
-- Cada decisão incluída traz a justificativa e os caminhos relativos existentes. A verificação consulta apenas metadados. O resumo informa quantos caminhos ficaram sem verificação e omite seus nomes. Confirme se a decisão continua válida e remova dados sensíveis antes de compartilhar.
+- Por padrão, cada decisão incluída traz a justificativa e os caminhos relativos existentes. A verificação consulta apenas metadados. O resumo informa quantos caminhos ficaram sem verificação e omite seus nomes. Confirme se a decisão continua válida e remova dados sensíveis antes de compartilhar.
+- `--compact` omite justificativas e caminhos verificados. Mantém IDs, texto das decisões, pendências e avisos. Prefira o modo completo para revisar os motivos ou as referências.
 - O padrão de `--max-chars` é 1500 caracteres Unicode, sem contar a quebra de linha final. O mínimo aceito é 120. O resumo mantém as decisões inteiras, em ordem, e informa as omissões. Se a tarefa, as pendências e os avisos obrigatórios não couberem, aumente o limite. Em caso de erro, nenhum resumo parcial será exibido.
 
 O resumo serve para revisar o contexto de um projeto v2 registrado. Ele não permite restaurar um projeto ou importar decisões.
@@ -111,6 +117,7 @@ O resumo serve para revisar o contexto de um projeto v2 registrado. Ele não per
 - [Guia Seguro de Testes Manuais](docs/manual-testing.pt-BR.md)
 - [Experimento FS-001: Seleção e Redução de Contexto](docs/experiments/FS-001-context-selection.pt-BR.md)
 - [Experimento FS-002 sobre transferência de contexto](docs/experiments/FS-002-handoff.pt-BR.md)
+- [FS-003 sobre expressões locais e resumo compacto](docs/experiments/FS-003-compact.pt-BR.md)
 - [Pacote de Avaliação Independente e Evidências](docs/evaluation.pt-BR.md)
 - [Proposta para Próximas Etapas](docs/roadmap-next-stages.pt-BR.md)
 - [Regras para Agentes e Contribuidores](AGENTS.md)

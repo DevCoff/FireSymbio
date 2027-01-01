@@ -11,7 +11,7 @@ Go organizes code by directory. Every `.go` file in a folder shares the same `pa
 - `cmd/firesymbio/` (`package main`) — builds the CLI executable (`main.go`, `args.go`, `handlers.go`).
 - `internal/*` — packages that Go's compiler prevents external modules from importing directly:
   - `internal/security` — ID/path validation, symlink boundary checks, text sanitization and Latin folding.
-  - `internal/project` — read-only root clue scanner (`os.ReadDir`).
+  - `internal/project` — read-only root metadata and a bounded `public/index.php` check for v2 registration.
   - `internal/storage` — isolated `FIRESYMBIO_HOME`, atomic lockfile, temp+rename writes, strict JSON validation.
   - `internal/decisions` — `init`, `decide`, `alias`, `check`.
   - `internal/selector` — tokenization, 1-hop project aliases, deterministic scoring, detailed/`--compact` formatting.

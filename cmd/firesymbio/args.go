@@ -31,7 +31,7 @@ var allowedPocFlags = map[string]map[string]bool{
 	"init":    {"lang": true},
 	"decide":  {"why": true, "tags": true, "ref": true, "replaces": true, "lang": true},
 	"context": {"max-chars": true, "compact": true, "no-aliases": true, "ids": true, "tag": true, "format": true, "lang": true},
-	"handoff": {"max-chars": true, "pending": true, "no-aliases": true, "ids": true, "tag": true, "lang": true},
+	"handoff": {"compact": true, "max-chars": true, "pending": true, "no-aliases": true, "ids": true, "tag": true, "lang": true},
 	"alias":   {"lang": true},
 	"check":   {"format": true, "lang": true},
 	"list":    {"all": true, "superseded": true, "tag": true, "format": true, "lang": true},

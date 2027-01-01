@@ -7,7 +7,7 @@ Comandos principais (nomes mantidos em inglês):
   init <id> <pasta>                Associa um ID a uma pasta explícita (somente leitura)
   decide [id] "<texto>" --why "<m>" Registra decisão vigente (--tags, --ref, --replaces)
   context [id] "<tarefa>"          Seleciona decisões vigentes (--ids, --tag, --max-chars, --compact, --no-aliases)
-  handoff [id] "<tarefa>"          Prepara um resumo offline para revisar e copiar (--pending, --ids, --tag)
+  handoff [id] "<tarefa>"          Prepara um resumo offline para revisar e copiar (--pending, --ids, --tag, --compact)
   list [id]                        Lista decisões (--all, --superseded, --tag, --format)
   show [id] <DEC-ID>               Exibe detalhes e histórico de substituição (--format)
   alias [id] <termo> "<a,b>"       Configura sinônimos locais do projeto (offline)
@@ -34,7 +34,8 @@ var commandHelpPTBR = map[string]string{
 	"init": `Uso: firesymbio init <id> <pasta> [--lang en|pt-BR]
 
 Associa um identificador em minúsculas a uma pasta explícita em modo somente leitura.
-Lê apenas nomes na raiz e grava metadados fora da pasta analisada.
+Verifica nomes e tipos na raiz e, quando aplicável, metadados de public/index.php.
+Grava os dados fora da pasta analisada e não lê o conteúdo dos arquivos.
 
 Exemplo:
   firesymbio init loja ./meu-projeto`,
@@ -81,6 +82,7 @@ Opções:
   --pending "<item>"   Inclui uma pendência só neste resumo (repetível)
   --ids <DEC-ID,...>   Inclui apenas essas decisões vigentes, na ordem indicada
   --tag <tag>          Inclui apenas decisões vigentes com essa tag (incompatível com --ids)
+  --compact            Omite motivos e caminhos verificados, mantém os avisos
   --no-aliases         Desativa os aliases na seleção automática
   --max-chars <N>      Limite em caracteres Unicode sem a quebra final (padrão 1500, mínimo 120)
   --lang en|pt-BR      Idioma dos rótulos do resumo
@@ -94,9 +96,10 @@ Exemplo:
 	"alias": `Uso: firesymbio alias <id> <termo> "<alias1,alias2>" [--lang en|pt-BR]
 
 Configura sinônimos locais ao projeto (1 salto, offline, sem dicionário global).
+Use aspas em expressões. As palavras devem aparecer juntas e na ordem cadastrada.
 
 Exemplo:
-  firesymbio alias loja carrinho "cesta,cart"`,
+  firesymbio alias loja carrinho "cesta,cart,sacola de compras"`,
 
 	"check": `Uso: firesymbio check <id> [--format text|json] [--lang en|pt-BR]
 

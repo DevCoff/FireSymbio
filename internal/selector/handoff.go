@@ -29,11 +29,19 @@ func handoffWarning(flags []string, labels i18n.HandoffLabels) string {
 	return " [" + labels.Warning + ": " + strings.Join(flags, ", ") + "]"
 }
 
-func handoffHeader(res SelectionResult, pending []string, labels i18n.HandoffLabels) (string, error) {
+func handoffHeader(res SelectionResult, pending []string, labels i18n.HandoffLabels, compact bool) (string, error) {
 	if _, err := security.ValidateID(res.ID); err != nil {
 		return "", err
 	}
-	lines := []string{"FireSymbio handoff v1 | " + res.ID, labels.Notice, ""}
+	mode := res.SelectionMode
+	if mode == "" {
+		mode = "auto"
+	}
+	title := "FireSymbio handoff v1 | " + res.ID
+	if compact {
+		title = "FS | " + res.ID + " | " + mode
+	}
+	lines := []string{title, labels.Notice, ""}
 	for i, raw := range append([]string{res.Task}, pending...) {
 		label := labels.Pending
 		if i == 0 {
@@ -48,32 +56,30 @@ func handoffHeader(res SelectionResult, pending []string, labels i18n.HandoffLab
 	}
 	if len(res.Candidates) == 0 {
 		lines = append(lines, "    "+labels.NoMatch)
-	} else {
-		mode := res.SelectionMode
-		if mode == "" {
-			mode = "auto"
-		}
+	} else if !compact {
 		lines = append(lines, "    "+labels.Active+" ("+mode+")")
 	}
 	return strings.Join(lines, "\n"), nil
 }
 
-func handoffBlock(c Candidate, labels i18n.HandoffLabels) (string, error) {
+func handoffBlock(c Candidate, labels i18n.HandoffLabels, compact bool) (string, error) {
 	d := c.Decision
 	if d.Status != "active" || !explicitDecIDRe.MatchString(d.ID) {
 		return "", fmt.Errorf("Invalid active decision in handoff.")
 	}
 	lines := []string{
 		"    - " + d.ID + handoffWarning(c.SuspiciousFlags, labels) + ": " + handoffText(d.Decision),
-		"      " + labels.Why + ": " + handoffText(d.Why),
+	}
+	if !compact {
+		lines = append(lines, "      "+labels.Why+": "+handoffText(d.Why))
 	}
 	unverified := 0
 	for _, check := range c.RefChecks {
 		if check.Status != "ok" {
 			unverified++
-			continue
+		} else if !compact {
+			lines = append(lines, "      "+labels.Exists+": "+strconv.Quote(check.Ref))
 		}
-		lines = append(lines, "      "+labels.Exists+": "+strconv.Quote(check.Ref))
 	}
 	if unverified > 0 {
 		lines = append(lines, fmt.Sprintf("      %s: %d", labels.Unverified, unverified))
@@ -82,9 +88,10 @@ func handoffBlock(c Candidate, labels i18n.HandoffLabels) (string, error) {
 }
 
 // RenderHandoff preserves the task and all pending items. Only complete decision
-// blocks fit, in selection order, including their evidence and warnings.
-func RenderHandoff(res SelectionResult, pending []string, maxChars int, labels i18n.HandoffLabels) (string, error) {
-	header, err := handoffHeader(res, pending, labels)
+// blocks fit, in selection order. Compact output drops rationale and verified
+// paths but retains every warning on the decisions it includes.
+func RenderHandoff(res SelectionResult, pending []string, maxChars int, labels i18n.HandoffLabels, compact bool) (string, error) {
+	header, err := handoffHeader(res, pending, labels, compact)
 	if err != nil {
 		return "", err
 	}
@@ -92,7 +99,7 @@ func RenderHandoff(res SelectionResult, pending []string, maxChars int, labels i
 	packet.WriteString(header)
 	remaining := maxChars - utf8.RuneCountInString(header)
 	for i, c := range res.Candidates {
-		block, err := handoffBlock(c, labels)
+		block, err := handoffBlock(c, labels, compact)
 		if err != nil {
 			return "", err
 		}
