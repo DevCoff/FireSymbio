@@ -105,9 +105,14 @@ func matchTags(tags []string, taskFolded string, q QuerySignals, aliasTokens map
 		if direct || phraseHit || upperHit || soleHit || (corroborated && rawHit) {
 			matchedTags = append(matchedTags, tag)
 			score += 5
-		} else if origin, viaAlias := aliasTokens[tagStem]; viaAlias {
+		} else if len(aliasTokens) > 0 {
+			key := aliasPhrase(tag)
+			origin, ok := aliasTokens[key]
+			if !ok {
+				continue
+			}
 			matchedTags = append(matchedTags, tag)
-			matchedAliases[origin+"->"+tagStem] = struct{}{}
+			matchedAliases[origin+"->"+key] = struct{}{}
 			score += 4
 		}
 	}
@@ -189,12 +194,10 @@ func scoreDecision(td tokenizedDecision, replaced []storage.Decision, taskFolded
 		activeMatched[t] = struct{}{}
 	}
 
-	// Aliases match tags and summary only (never parent directory segments of refs).
-	for aliasTerm, origin := range aliasTokens {
-		if _, ok := td.summary[aliasTerm]; ok && !isUbiquitousTerm(aliasTerm, bodyDF, activeCount) {
-			score += 1
-			matchedAliases[origin+"->"+aliasTerm] = struct{}{}
-		}
+	score += scoreSummaryAliases(td, aliasTokens, bodyDF, activeCount, matchedAliases)
+	// A user-defined synonym for a distinctive summary term can stand alone.
+	if score < minRelevanceScore && len(matchedAliases) > 0 {
+		score = minRelevanceScore
 	}
 	bridgeScore, bridgedIDs := scoreSupersededBridge(replaced, q.Tokens, activeMatched, bodyDF, activeCount)
 	score += bridgeScore
@@ -208,4 +211,24 @@ func scoreDecision(td tokenizedDecision, replaced []storage.Decision, taskFolded
 		score: score, tags: matchedTags, terms: matchedTerms,
 		aliases: aliasList, replaces: bridgedIDs,
 	}
+}
+
+// Only the summary supplies extra alias evidence, never paths or rationale.
+func scoreSummaryAliases(td tokenizedDecision, aliasTokens map[string]string, bodyDF map[string]int, activeCount int, matches map[string]struct{}) int {
+	score := 0
+	var summary string
+	for aliasTerm, origin := range aliasTokens {
+		_, hit := td.summary[aliasTerm]
+		if strings.Contains(aliasTerm, " ") {
+			if summary == "" {
+				summary = " " + aliasPhrase(td.dec.Decision) + " "
+			}
+			hit = strings.Contains(summary, " "+aliasTerm+" ")
+		}
+		if hit && !isUbiquitousTerm(aliasTerm, bodyDF, activeCount) {
+			score++
+			matches[origin+"->"+aliasTerm] = struct{}{}
+		}
+	}
+	return score
 }
