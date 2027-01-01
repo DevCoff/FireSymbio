@@ -7,7 +7,7 @@ Primary commands:
   init <id> <dir>                  Register project ID for an explicit folder (read-only)
   decide [id] "<text>" --why "<r>" Record an active decision (--tags, --ref, --replaces)
   context [id] "<task>"            Select active decisions (--ids, --tag, --max-chars, --compact, --no-aliases)
-  handoff [id] "<task>"            Prepare an offline summary to review and copy (--pending, --ids, --tag)
+  handoff [id] "<task>"            Prepare an offline summary to review and copy (--pending, --ids, --tag, --compact)
   list [id]                        List decisions (--all, --superseded, --tag, --format)
   show [id] <DEC-ID>               Show decision details and replacement history (--format)
   alias [id] <term> "<a,b>"        Configure project-local synonym aliases (offline)
@@ -34,7 +34,8 @@ var commandHelpEN = map[string]string{
 	"init": `Usage: firesymbio init <id> <dir> [--lang en|pt-BR]
 
 Bind a lowercase project ID to an explicit folder in read-only mode.
-Inspects only root entry names and stores metadata outside the analyzed folder.
+Inspects root names and types plus public/index.php metadata when applicable.
+Stores data outside the analyzed folder and never reads file contents.
 
 Example:
   firesymbio init loja ./meu-projeto`,
@@ -81,6 +82,7 @@ Options:
   --pending "<item>"   Add an open item for this summary only (repeatable)
   --ids <DEC-ID,...>   Include only these active decisions, in order
   --tag <tag>          Include only active decisions with this tag (incompatible with --ids)
+  --compact            Omit rationale and verified paths, keep warnings
   --no-aliases         Disable aliases during automatic selection
   --max-chars <N>      Unicode budget excluding final newline (default 1500, minimum 120)
   --lang en|pt-BR      Language of summary labels
@@ -94,9 +96,10 @@ Example:
 	"alias": `Usage: firesymbio alias <id> <term> "<alias1,alias2>" [--lang en|pt-BR]
 
 Add project-local synonym aliases (1-hop, offline, no global dictionary).
+Quote phrases. Their words must occur together in order.
 
 Example:
-  firesymbio alias loja carrinho "cesta,cart"`,
+  firesymbio alias loja carrinho "cesta,cart,shopping basket"`,
 
 	"check": `Usage: firesymbio check <id> [--format text|json] [--lang en|pt-BR]
 
