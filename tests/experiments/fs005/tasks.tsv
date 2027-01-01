@@ -1,0 +1,15 @@
+project	id	kind	question	answer
+pedidos	1	rule	Vou ajustar o consumidor. Qual é o limite de retentativas por evento? Responda só com o número.	7
+pedidos	2	rule	Estou escrevendo um teste de limite. Quantos itens cabem nos lotes? Responda só com o número.	180
+pedidos	3	reason	Por que deduplicar o estorno?	Evitar crédito duplicado.
+pedidos	4	reason	Por que invalidar a cotação ao mudar o endereço?	Evitar frete desatualizado.
+pedidos	5	path	Vou alterar o arredondamento da fatura. Qual é o caminho relativo do arquivo de referência?	internal/contas/total.go
+pedidos	6	path	Em qual arquivo devo revisar a confirmação do webhook? Informe o caminho relativo.	cmd/entrada/notificar.go
+pedidos	0	control	Qual é a versão mínima do PostgreSQL?	AUSENTE
+editor	1	rule	Para implementar o temporizador do rascunho, qual intervalo em segundos devo usar? Responda só com o número.	45
+editor	2	rule	Quantos pixels de largura devo configurar nas miniaturas? Responda só com o número.	320
+editor	3	reason	Por que agrupar a digitação antes de desfazer?	Evitar apagar uma letra por vez.
+editor	4	reason	Por que esperar pelas fontes antes da exportação?	Evitar quebras de linha incorretas.
+editor	5	path	Em qual arquivo devo revisar a resolução de atalhos? Informe o caminho relativo.	src/teclas/mapa.ts
+editor	6	path	Vou corrigir a restauração da paleta. Qual é o caminho relativo do arquivo de referência?	src/tema/estado.ts
+editor	0	control	Qual é a porta padrão do servidor de depuração?	AUSENTE

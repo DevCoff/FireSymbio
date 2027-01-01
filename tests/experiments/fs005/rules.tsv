@@ -1,0 +1,13 @@
+project	tag	decision	why	ref
+pedidos	retentativas	Limitar as retentativas a 7 por evento.	Evitar uma fila sem fim.	internal/fila/reenvio.go
+pedidos	lotes	Aceitar até 180 itens nos lotes.	Respeitar o limite do parceiro.	pkg/importacao/carga.go
+pedidos	estorno	Deduplicar o estorno pela chave da operação.	Evitar crédito duplicado.	internal/financeiro/reversao.go
+pedidos	cotacao	Invalidar a cotação ao trocar de endereço.	Evitar frete desatualizado.	pkg/transporte/preco.go
+pedidos	fatura	Arredondar o total da fatura no fechamento.	Conservar a precisão dos itens.	internal/contas/total.go
+pedidos	webhook	Confirmar o webhook após gravar o evento.	Permitir reentrega em caso de falha.	cmd/entrada/notificar.go
+editor	rascunho	Salvar o rascunho a cada 45 segundos.	Reduzir perdas após uma interrupção.	src/sessao/gravar.ts
+editor	miniaturas	Gerar miniaturas com largura de 320 pixels.	Reduzir o consumo de memória.	src/imagem/previa.ts
+editor	desfazer	Agrupar a digitação antes de desfazer.	Evitar apagar uma letra por vez.	src/historico/acoes.ts
+editor	fontes	Aguardar as fontes antes da exportação.	Evitar quebras de linha incorretas.	src/saida/renderizar.ts
+editor	atalhos	Resolver atalhos pelo painel ativo.	Separar comandos de edição e leitura.	src/teclas/mapa.ts
+editor	paleta	Restaurar a paleta ao abrir um documento.	Manter as cores do autor.	src/tema/estado.ts
