@@ -31,6 +31,26 @@ Legacy v0.2.0 commands (v1 JSON compatibility, isolated from v2 stores):
 Check exit codes: 0 = valid references, 2 = broken/invalid references, 1 = command/storage error.`
 
 var commandHelpEN = map[string]string{
+	"handoff": `Usage: firesymbio handoff [id] "<task>" [options]
+
+Print a Markdown-friendly summary of active decisions and checked paths for manual review.
+Omit [id] inside a registered project. The task selects decisions unless --ids or --tag is set.
+
+Options:
+  --pending "<item>"   Add an open item for this summary only (repeatable)
+  --ids <DEC-ID,...>   Include only these active decisions, in order
+  --tag <tag>          Include only active decisions with this tag (incompatible with --ids)
+  --compact            Omit rationale and verified paths, keep warnings
+  --no-aliases         Disable aliases during automatic selection
+  --max-chars <N>      Unicode budget excluding final newline (default 1500, minimum 120)
+  --lang en|pt-BR      Language of summary labels
+
+Review free text for secrets. Path checks confirm existence only. Referenced file contents are never read.
+Increase the budget if decisions are omitted or the task and open items do not fit.
+
+Example:
+  firesymbio handoff shop "Resume checkout" --tag cart --pending "Test an empty cart"`,
+
 	"init": `Usage: firesymbio init <id> <dir> [--lang en|pt-BR]
 
 Bind a lowercase project ID to an explicit folder in read-only mode.
@@ -75,33 +95,13 @@ Examples:
   firesymbio context "Review architecture" --ids DEC-001,DEC-004 --compact
   firesymbio context "Audit security" --tag security --compact`,
 
-	"handoff": `Usage: firesymbio handoff [id] "<task>" [options]
-
-Print a Markdown-friendly summary of active decisions and checked paths for manual review.
-Omit [id] inside a registered project. The task selects decisions unless --ids or --tag is set.
-
-Options:
-  --pending "<item>"   Add an open item for this summary only (repeatable)
-  --ids <DEC-ID,...>   Include only these active decisions, in order
-  --tag <tag>          Include only active decisions with this tag (incompatible with --ids)
-  --compact            Omit rationale and verified paths, keep warnings
-  --no-aliases         Disable aliases during automatic selection
-  --max-chars <N>      Unicode budget excluding final newline (default 1500, minimum 120)
-  --lang en|pt-BR      Language of summary labels
-
-Review free text for secrets. Path checks confirm existence only. Referenced file contents are never read.
-Increase the budget if decisions are omitted or the task and open items do not fit.
-
-Example:
-  firesymbio handoff shop "Resume checkout" --tag cart --pending "Test an empty cart"`,
-
 	"alias": `Usage: firesymbio alias <id> <term> "<alias1,alias2>" [--lang en|pt-BR]
 
 Add project-local synonym aliases (1-hop, offline, no global dictionary).
 Quote phrases. Their words must occur together in order.
 
 Example:
-  firesymbio alias loja carrinho "cesta,cart,shopping basket"`,
+  firesymbio alias loja carrinho "cesta,cart"`,
 
 	"check": `Usage: firesymbio check <id> [--format text|json] [--lang en|pt-BR]
 

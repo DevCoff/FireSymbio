@@ -63,7 +63,7 @@ firesymbio decide "Descontar só itens confirmados" \
   --why "Preservar adições posteriores" \
   --tags "carrinho,checkout" \
   --ref "src/carrinho.js"
-firesymbio alias carrinho "cesta,cart,sacola de compras"
+firesymbio alias carrinho "cesta,cart"
 firesymbio list --tag carrinho
 firesymbio show DEC-001
 firesymbio context "Corrigir confirmação da cesta" --max-chars 600
@@ -71,10 +71,6 @@ firesymbio context "Revisar regras do checkout" --ids DEC-001 --compact
 firesymbio context "Revisar regras do checkout" --tag carrinho --compact
 firesymbio check
 ```
-
-Em novos registros, `init` reconhece guias como `Readme.md` e detecta PHP pela presença de `composer.json`, de um arquivo PHP na raiz ou de `public/index.php`. A consulta usa apenas metadados. Os registros existentes e a análise legada permanecem inalterados.
-
-Um sinônimo local pode ser uma expressão como `sacola de compras`. As palavras precisam aparecer juntas na ordem cadastrada. Espaços e hífens separam palavras. A busca usa apenas as associações diretas. Cadastre novamente as expressões que versões antigas gravaram como uma palavra só. Use `--no-aliases` para desativar a expansão.
 
 ### Quando o contexto vem vazio
 
@@ -94,11 +90,25 @@ A ajuda está disponível no comando principal e por subcomando em inglês (padr
 ./dist/firesymbio context --help --lang pt-BR
 ```
 
+## Privacidade, Segurança e Limitações
+
+- **Offline e custo zero:** Sem APIs externas de IA, sem nuvem e sem telemetria.
+- **Inspeção somente leitura:** Nunca altera pastas analisadas, nunca executa scripts/hooks do projeto e nunca lê o conteúdo de arquivos referenciados.
+- **Proteção de caminhos:** Bloqueia caminhos absolutos, travessia `..`, symlinks/junctions que escapam da raiz, `.env*`, chaves privadas e arquivos de credenciais.
+- **Limitações honestas:** A seleção é lexical (termos, tags e aliases locais por projeto); `check` valida existência de arquivo, não validade semântica; sanitização e avisos de texto suspeito **não** garantem proteção absoluta contra injeção de instruções — revisão humana continua obrigatória.
+
+## Registro e sinônimos locais
+
+Em novos registros, `init` reconhece guias como `Readme.md` e detecta PHP pela presença de `composer.json`, de um arquivo PHP na raiz ou de `public/index.php`. A consulta usa apenas metadados. Os registros existentes e a análise legada permanecem inalterados.
+
+Um sinônimo local pode ser uma expressão como `sacola de compras`. As palavras precisam aparecer juntas na ordem cadastrada. Espaços e hífens separam palavras. A busca usa apenas as associações diretas. Cadastre novamente as expressões que versões antigas gravaram como uma palavra só. Use `--no-aliases` para desativar a expansão.
+
 ## Retomar o trabalho em outro assistente
 
-Na pasta registrada acima, gere um resumo para revisão manual.
+Na pasta registrada de um projeto com a tag `carrinho`, defina um sinônimo e gere um resumo para revisão.
 
 ```bash
+firesymbio alias carrinho "cesta,cart,sacola de compras"
 firesymbio handoff "Retomar o checkout" --tag carrinho --pending "Testar o carrinho vazio" --lang pt-BR
 firesymbio handoff "Revisar a sacola de compras" --compact --lang pt-BR
 ```
@@ -111,13 +121,6 @@ O comando exibe no terminal um texto compatível com Markdown. Copie o texto rev
 - O padrão de `--max-chars` é 1500 caracteres Unicode, sem contar a quebra de linha final. O mínimo aceito é 120. O resumo mantém as decisões inteiras, em ordem, e informa as omissões. Se a tarefa, as pendências e os avisos obrigatórios não couberem, aumente o limite. Em caso de erro, nenhum resumo parcial será exibido.
 
 O resumo serve para revisar o contexto de um projeto v2 registrado. Ele não permite restaurar um projeto ou importar decisões.
-
-## Privacidade, Segurança e Limitações
-
-- **Offline e custo zero:** Sem APIs externas de IA, sem nuvem e sem telemetria.
-- **Inspeção somente leitura:** Nunca altera pastas analisadas, nunca executa scripts/hooks do projeto e nunca lê o conteúdo de arquivos referenciados.
-- **Proteção de caminhos:** Bloqueia caminhos absolutos, travessia `..`, symlinks/junctions que escapam da raiz, `.env*`, chaves privadas e arquivos de credenciais.
-- **Limitações honestas:** A seleção é lexical (termos, tags e aliases locais por projeto); `check` valida existência de arquivo, não validade semântica; sanitização e avisos de texto suspeito **não** garantem proteção absoluta contra injeção de instruções — revisão humana continua obrigatória.
 
 ## Documentação e Testes
 

@@ -63,7 +63,7 @@ firesymbio decide "Deduct only confirmed cart items" \
   --why "Preserve later cart additions" \
   --tags "cart,checkout" \
   --ref "src/cart.js"
-firesymbio alias cart "basket,carrinho,shopping bag"
+firesymbio alias cart "basket,carrinho"
 firesymbio list --tag cart
 firesymbio show DEC-001
 firesymbio context "Fix basket confirmation" --max-chars 600
@@ -71,10 +71,6 @@ firesymbio context "Audit checkout rules" --ids DEC-001 --compact
 firesymbio context "Audit checkout rules" --tag cart --compact
 firesymbio check
 ```
-
-For new registrations, `init` recognizes mixed-case guide names such as `Readme.md` and PHP via `composer.json`, a root PHP file or `public/index.php`. It checks metadata only. Existing records and legacy scans are unchanged.
-
-A local alias can be a phrase such as `shopping bag`. The words must occur together in order. Spaces and hyphens separate words. Expansion uses one hop. Re-register phrases saved as a single joined word by older versions. Use `--no-aliases` to disable expansion.
 
 ### When context is empty
 
@@ -94,11 +90,25 @@ Help is available globally and per command in English (default) or Brazilian Por
 ./dist/firesymbio context --help --lang pt-BR
 ```
 
+## Privacy, Security, and Limitations
+
+- **Offline and zero-cost:** No external AI APIs, no cloud sync, no telemetry.
+- **Read-only project inspection:** Never modifies analyzed folders, never executes project scripts/hooks, and never reads referenced file contents.
+- **Path protection:** Blocks absolute paths, `..` traversal, escaping symlinks/junctions, `.env*`, private keys, and credential filenames.
+- **Honest limitations:** Matching is lexical (terms, tags, and optional per-project aliases); `check` verifies file existence, not semantic correctness; text sanitization and injection alerts do **not** guarantee absolute protection against prompt injection — human review remains required.
+
+## Registration and local aliases
+
+For new registrations, `init` recognizes mixed-case guide names such as `Readme.md` and PHP via `composer.json`, a root PHP file or `public/index.php`. It checks metadata only. Existing records and legacy scans are unchanged.
+
+A local alias can be a phrase such as `shopping bag`. The words must occur together in order. Spaces and hyphens separate words. Expansion uses one hop. Re-register phrases saved as a single joined word by older versions. Use `--no-aliases` to disable expansion.
+
 ## Resume work in another assistant
 
-From the registered folder above, generate a summary for manual review.
+In a registered project with a `cart` tag, add an alias and generate a summary for review.
 
 ```bash
+firesymbio alias cart "basket,carrinho,shopping bag"
 firesymbio handoff "Resume checkout" --tag cart --pending "Test an empty cart"
 firesymbio handoff "Review the shopping bag" --compact
 ```
@@ -111,13 +121,6 @@ The command writes plain text compatible with Markdown to stdout. Copy the revie
 - `--max-chars` defaults to 1500 Unicode code points excluding the final newline. The minimum accepted value is 120. The packet keeps whole decisions in order and reports omissions. If the task, pending items and required notices do not fit, increase the limit. No partial packet is printed on error.
 
 This is a reviewable summary of a registered v2 project. It cannot restore a project or import decisions.
-
-## Privacy, Security, and Limitations
-
-- **Offline and zero-cost:** No external AI APIs, no cloud sync, no telemetry.
-- **Read-only project inspection:** Never modifies analyzed folders, never executes project scripts/hooks, and never reads referenced file contents.
-- **Path protection:** Blocks absolute paths, `..` traversal, escaping symlinks/junctions, `.env*`, private keys, and credential filenames.
-- **Honest limitations:** Matching is lexical (terms, tags, and optional per-project aliases); `check` verifies file existence, not semantic correctness; text sanitization and injection alerts do **not** guarantee absolute protection against prompt injection — human review remains required.
 
 ## Documentation and Tests
 

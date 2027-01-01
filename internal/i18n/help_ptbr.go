@@ -31,6 +31,26 @@ Comandos legados v0.2.0 (compatibilidade JSON v1, isolados da base v2):
 Códigos de saída do check: 0 = referências válidas, 2 = referências quebradas/inválidas, 1 = erro de uso/armazenamento.`
 
 var commandHelpPTBR = map[string]string{
+	"handoff": `Uso: firesymbio handoff [id] "<tarefa>" [opções]
+
+Exibe um resumo para revisão manual em texto compatível com Markdown, com decisões vigentes e caminhos verificados.
+Omita [id] dentro de um projeto registrado. A tarefa seleciona decisões na ausência de --ids ou --tag.
+
+Opções:
+  --pending "<item>"   Inclui uma pendência só neste resumo (repetível)
+  --ids <DEC-ID,...>   Inclui apenas essas decisões vigentes, na ordem indicada
+  --tag <tag>          Inclui apenas decisões vigentes com essa tag (incompatível com --ids)
+  --compact            Omite motivos e caminhos verificados, mantém os avisos
+  --no-aliases         Desativa os aliases na seleção automática
+  --max-chars <N>      Limite em caracteres Unicode sem a quebra final (padrão 1500, mínimo 120)
+  --lang en|pt-BR      Idioma dos rótulos do resumo
+
+Revise o texto livre em busca de segredos. A verificação confirma a existência dos caminhos sem ler os arquivos referenciados.
+Aumente o limite se houver decisões omitidas ou se a tarefa e as pendências não couberem.
+
+Exemplo:
+  firesymbio handoff loja "Retomar checkout" --tag carrinho --pending "Testar carrinho vazio" --lang pt-BR`,
+
 	"init": `Uso: firesymbio init <id> <pasta> [--lang en|pt-BR]
 
 Associa um identificador em minúsculas a uma pasta explícita em modo somente leitura.
@@ -75,33 +95,13 @@ Exemplos:
   firesymbio context "Revisar arquitetura" --ids DEC-001,DEC-004 --compact
   firesymbio context "Auditar segurança" --tag seguranca --compact`,
 
-	"handoff": `Uso: firesymbio handoff [id] "<tarefa>" [opções]
-
-Exibe um resumo para revisão manual em texto compatível com Markdown, com decisões vigentes e caminhos verificados.
-Omita [id] dentro de um projeto registrado. A tarefa seleciona decisões na ausência de --ids ou --tag.
-
-Opções:
-  --pending "<item>"   Inclui uma pendência só neste resumo (repetível)
-  --ids <DEC-ID,...>   Inclui apenas essas decisões vigentes, na ordem indicada
-  --tag <tag>          Inclui apenas decisões vigentes com essa tag (incompatível com --ids)
-  --compact            Omite motivos e caminhos verificados, mantém os avisos
-  --no-aliases         Desativa os aliases na seleção automática
-  --max-chars <N>      Limite em caracteres Unicode sem a quebra final (padrão 1500, mínimo 120)
-  --lang en|pt-BR      Idioma dos rótulos do resumo
-
-Revise o texto livre em busca de segredos. A verificação confirma a existência dos caminhos sem ler os arquivos referenciados.
-Aumente o limite se houver decisões omitidas ou se a tarefa e as pendências não couberem.
-
-Exemplo:
-  firesymbio handoff loja "Retomar checkout" --tag carrinho --pending "Testar carrinho vazio" --lang pt-BR`,
-
 	"alias": `Uso: firesymbio alias <id> <termo> "<alias1,alias2>" [--lang en|pt-BR]
 
 Configura sinônimos locais ao projeto (1 salto, offline, sem dicionário global).
 Use aspas em expressões. As palavras devem aparecer juntas e na ordem cadastrada.
 
 Exemplo:
-  firesymbio alias loja carrinho "cesta,cart,sacola de compras"`,
+  firesymbio alias loja carrinho "cesta,cart"`,
 
 	"check": `Uso: firesymbio check <id> [--format text|json] [--lang en|pt-BR]
 
