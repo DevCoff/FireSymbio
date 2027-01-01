@@ -11,7 +11,7 @@ Em Go, cada pasta forma um pacote (`package`). Todos os arquivos `.go` na mesma 
 - `cmd/firesymbio/` (`package main`) — gera o executável da CLI (`main.go`, `args.go`, `handlers.go`).
 - `internal/*` — pacotes internos que o compilador impede outros repositórios de importar diretamente:
   - `internal/security` — validação de IDs/caminhos, limite de symlinks/junctions, sanitização e dobramento latino.
-  - `internal/project` — leitura somente de nomes na raiz (`os.ReadDir`).
+  - `internal/project` — consulta de metadados na raiz e verificação pontual de `public/index.php` no registro v2, em modo de leitura.
   - `internal/storage` — `FIRESYMBIO_HOME`, lock atômico, escrita temp+rename, validação estrita de JSON.
   - `internal/decisions` — `init`, `decide`, `alias`, `check`.
   - `internal/selector` — tokenização, aliases por projeto (1 salto), pontuação determinística e saída detalhada/`--compact`.

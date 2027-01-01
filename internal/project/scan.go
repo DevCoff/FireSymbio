@@ -59,6 +59,15 @@ func ResolveProjectDir(folder string) (string, error) {
 
 // ScanRoot inspects entry names at the folder root in read-only mode (never reads contents).
 func ScanRoot(folder string) (RootInfo, error) {
+	return scan(folder, false)
+}
+
+// ScanProject uses metadata for v2 registrations. Legacy commands keep exact root names.
+func ScanProject(folder string) (RootInfo, error) {
+	return scan(folder, true)
+}
+
+func scan(folder string, registration bool) (RootInfo, error) {
 	abs, err := filepath.Abs(folder)
 	if err != nil {
 		return RootInfo{}, err
@@ -68,24 +77,55 @@ func ScanRoot(folder string) (RootInfo, error) {
 		return RootInfo{}, err
 	}
 	names := make(map[string]struct{}, len(entries))
-	hasCsproj := false
+	hasCsproj, hasPHP, publicDir := false, false, false
+	guideNames := make(map[string]string)
 	for _, entry := range entries {
 		name := entry.Name()
+		if registration {
+			if name == "public" && entry.IsDir() {
+				publicDir = true
+			}
+			if !entry.Type().IsRegular() && !(name == "ProjectSettings" && entry.IsDir()) {
+				continue
+			}
+			if strings.EqualFold(filepath.Ext(name), ".php") {
+				hasPHP = true
+			}
+			// ReadDir is sorted. Prefer an exact spelling over the first variant.
+			key := strings.ToLower(name)
+			if _, exists := guideNames[key]; !exists {
+				guideNames[key] = name
+			}
+		}
 		names[name] = struct{}{}
 		if strings.HasSuffix(name, ".csproj") {
 			hasCsproj = true
 		}
 	}
-	signals := collectSignals(names, hasCsproj)
-	guides := collectGuides(names)
+	if !hasPHP && publicDir {
+		hasPHP = publicIndex(abs)
+	}
+	signals := collectSignals(names, hasCsproj, hasPHP)
+	guides := collectGuides(names, guideNames)
 	return RootInfo{Nome: filepath.Base(abs), Indicios: signals, Guias: guides}, nil
 }
 
-func collectSignals(names map[string]struct{}, hasCsproj bool) []string {
+// Probe one conventional entry point without listing nested directories or opening files.
+func publicIndex(folder string) bool {
+	root, err := os.OpenRoot(folder)
+	if err != nil {
+		return false
+	}
+	defer root.Close()
+	info, err := root.Lstat("public/index.php")
+	return err == nil && info.Mode().IsRegular()
+}
+
+func collectSignals(names map[string]struct{}, hasCsproj, hasPHP bool) []string {
 	signals := []string{}
 	seen := map[string]struct{}{}
 	for _, m := range rootMarkers {
-		if _, ok := names[m.file]; ok {
+		if _, ok := names[m.file]; ok || (hasPHP && m.label == "PHP") {
 			if _, dup := seen[m.label]; !dup {
 				seen[m.label] = struct{}{}
 				signals = append(signals, m.label)
@@ -98,11 +138,13 @@ func collectSignals(names map[string]struct{}, hasCsproj bool) []string {
 	return signals
 }
 
-func collectGuides(names map[string]struct{}) []string {
+func collectGuides(names map[string]struct{}, variants map[string]string) []string {
 	guides := []string{}
 	for _, g := range rootGuides {
 		if _, ok := names[g]; ok {
 			guides = append(guides, g)
+		} else if actual, ok := variants[strings.ToLower(g)]; ok {
+			guides = append(guides, actual)
 		}
 	}
 	return guides
