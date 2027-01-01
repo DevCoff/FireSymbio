@@ -63,7 +63,7 @@ firesymbio decide "Deduct only confirmed cart items" \
   --why "Preserve later cart additions" \
   --tags "cart,checkout" \
   --ref "src/cart.js"
-firesymbio alias cart "basket,carrinho"
+firesymbio alias cart "basket,carrinho,shopping bag"
 firesymbio list --tag cart
 firesymbio show DEC-001
 firesymbio context "Fix basket confirmation" --max-chars 600
@@ -71,6 +71,10 @@ firesymbio context "Audit checkout rules" --ids DEC-001 --compact
 firesymbio context "Audit checkout rules" --tag cart --compact
 firesymbio check
 ```
+
+For new registrations, `init` recognizes mixed-case guide names such as `Readme.md` and PHP via `composer.json`, a root PHP file or `public/index.php`. It checks metadata only. Existing records and legacy scans are unchanged.
+
+A local alias can be a phrase such as `shopping bag`. The words must occur together in order. Spaces and hyphens separate words. Expansion uses one hop. Re-register phrases saved as a single joined word by older versions. Use `--no-aliases` to disable expansion.
 
 ### When context is empty
 
@@ -90,6 +94,24 @@ Help is available globally and per command in English (default) or Brazilian Por
 ./dist/firesymbio context --help --lang pt-BR
 ```
 
+## Resume work in another assistant
+
+From the registered folder above, generate a summary for manual review.
+
+```bash
+firesymbio handoff "Resume checkout" --tag cart --pending "Test an empty cart"
+firesymbio handoff "Review the shopping bag" --compact
+```
+
+The command writes plain text compatible with Markdown to stdout. Copy the reviewed text or redirect it to a new private file **outside the project**. The CLI never sends the packet, reads chat history or saves pending items. Shell history can retain your arguments.
+
+- Selection works like `context`. Use the task alone for automatic matching, `--ids DEC-001,DEC-004` for explicit order or `--tag cart` for a single tag. Repeat `--pending` to include more open items.
+- By default, each included decision has its rationale and any existing relative paths. Only path metadata is checked. Unverified paths are counted without exposing names. Confirm the decision is still valid and remove sensitive text before sharing.
+- `--compact` omits rationales and verified paths. It keeps IDs, decision text, pending items and warnings. Prefer the full version when reasoning or evidence matters.
+- `--max-chars` defaults to 1500 Unicode code points excluding the final newline. The minimum accepted value is 120. The packet keeps whole decisions in order and reports omissions. If the task, pending items and required notices do not fit, increase the limit. No partial packet is printed on error.
+
+This is a reviewable summary of a registered v2 project. It cannot restore a project or import decisions.
+
 ## Privacy, Security, and Limitations
 
 - **Offline and zero-cost:** No external AI APIs, no cloud sync, no telemetry.
@@ -105,6 +127,8 @@ Help is available globally and per command in English (default) or Brazilian Por
 - [Go Maintainer Starter Guide](docs/go-guide.md)
 - [Safe Manual Testing Guide](docs/manual-testing.md)
 - [Experiment FS-001: Context Selection and Reduction](docs/experiments/FS-001-context-selection.md)
+- [FS-002 context handoff pilot](docs/experiments/FS-002-handoff.md)
+- [FS-003 local phrases and compact handoff](docs/experiments/FS-003-compact.md)
 - [Independent Evaluation & Evidence Package](docs/evaluation.md)
 - [Next-Stages Proposal](docs/roadmap-next-stages.md)
 - [Agent & Contributor Rules](AGENTS.md)
