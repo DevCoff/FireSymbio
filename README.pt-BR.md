@@ -110,6 +110,7 @@ Na pasta registrada de um projeto com a tag `carrinho`, defina um sinônimo e ge
 ```bash
 firesymbio alias carrinho "cesta,cart,sacola de compras"
 firesymbio handoff "Retomar o checkout" --tag carrinho --pending "Testar o carrinho vazio" --lang pt-BR
+firesymbio handoff "Revisar a sacola de compras" --no-paths --lang pt-BR
 firesymbio handoff "Revisar a sacola de compras" --compact --lang pt-BR
 ```
 
@@ -117,6 +118,7 @@ O comando exibe no terminal um texto compatível com Markdown. Copie o texto rev
 
 - A seleção segue o comando `context`. Use apenas a tarefa para seleção automática, `--ids DEC-001,DEC-004` para definir a ordem ou `--tag carrinho` para filtrar por uma tag. Repita `--pending` para incluir mais pendências.
 - Por padrão, cada decisão incluída traz a justificativa e os caminhos relativos existentes. A verificação consulta apenas metadados. O resumo informa quantos caminhos ficaram sem verificação e omite seus nomes. Confirme se a decisão continua válida e remova dados sensíveis antes de compartilhar.
+- Use `--no-paths` para manter os motivos e ocultar as linhas de caminhos verificados. A CLI ainda verifica as referências e informa quantas ficaram sem confirmação. Revise o texto livre, pois caminhos digitados ali continuam visíveis. Em conjunto com `--compact`, prevalece o formato compacto.
 - `--compact` omite justificativas e caminhos verificados. Mantém IDs, texto das decisões, pendências e avisos. Prefira o modo completo para revisar os motivos ou as referências.
 - O padrão de `--max-chars` é 1500 caracteres Unicode, sem contar a quebra de linha final. O mínimo aceito é 120. O resumo mantém as decisões inteiras, em ordem, e informa as omissões. Se a tarefa, as pendências e os avisos obrigatórios não couberem, aumente o limite. Em caso de erro, nenhum resumo parcial será exibido.
 
@@ -132,6 +134,7 @@ O resumo serve para revisar o contexto de um projeto v2 registrado. Ele não per
 - [Experimento FS-001: Seleção e Redução de Contexto](docs/experiments/FS-001-context-selection.pt-BR.md)
 - [Experimento FS-002 sobre transferência de contexto](docs/experiments/FS-002-handoff.pt-BR.md)
 - [FS-003 sobre expressões locais e resumo compacto](docs/experiments/FS-003-compact.pt-BR.md)
+- [FS-004 sobre motivos, caminhos e consumo de tokens](docs/experiments/FS-004-fields.pt-BR.md)
 - [Pacote de Avaliação Independente e Evidências](docs/evaluation.pt-BR.md)
 - [Proposta para Próximas Etapas](docs/roadmap-next-stages.pt-BR.md)
 - [Regras para Agentes e Contribuidores](AGENTS.md)
