@@ -15,9 +15,9 @@ HERE = Path(__file__).resolve().parent
 MODES = {"full": (), "no_paths": ("--no-paths",), "compact": ("--compact",), "empty": None}
 
 
-def inputs():
+def inputs(review=False):
     tables = []
-    for name in ("rules.tsv", "tasks.tsv"):
+    for name in ("rules.tsv", "review.tsv" if review else "tasks.tsv"):
         raw = (HERE / name).read_bytes().replace(b"\r\n", b"\n")
         entry = f"{hashlib.sha256(raw).hexdigest()}  {name}"
         if entry not in (HERE / "inputs.sha256").read_text().splitlines():
@@ -43,8 +43,8 @@ def register(cli, root, rules):
         cli("check", pid)
 
 
-def collect(binary):
-    rules, tasks = inputs()
+def collect(binary, review=False):
+    rules, tasks = inputs(review)
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         env = dict(os.environ, FIRESYMBIO_HOME=str(root / "store"), FIRESYMBIO_LANG="pt-BR")
@@ -65,18 +65,19 @@ def collect(binary):
                 yield dict(question=i, mode=mode, packet=packet)
 
 
-def prompt(question, packet):
+def prompt(question, packet, review=False):
+    instruction = ("Calcule o resultado solicitado e responda com um número inteiro. " if review else
+                   "Copie somente o valor, o motivo ou o caminho solicitado, sem explicações. ")
     return (
         "<|im_start|>system\nResponda apenas com base no contexto do projeto. "
-        "Copie somente o valor, o motivo ou o caminho solicitado, sem explicações. "
-        "Se faltar a informação, responda apenas AUSENTE.<|im_end|>\n"
+        f"{instruction}Se faltar a informação, responda apenas AUSENTE.<|im_end|>\n"
         f"<|im_start|>user\nContexto:\n{packet}\n\nPergunta: {question}<|im_end|>\n"
         "<|im_start|>assistant\n"
     )
 
 
-def generate(model, question, packet):
-    tokens = model.tokenize(prompt(question, packet).encode(), add_bos=False, special=True)
+def generate(model, question, packet, review=False):
+    tokens = model.tokenize(prompt(question, packet, review).encode(), add_bos=False, special=True)
     if len(tokens) + 48 > model.n_ctx():
         raise ValueError("Prompt too long")
     model.reset()
@@ -91,9 +92,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--model", type=Path)
+    parser.add_argument("--review", action="store_true", help="Run the separate rule application checks")
     args = parser.parse_args()
-    samples = list(collect(args.binary.resolve(strict=True)))
-    _, tasks = inputs()
+    samples = list(collect(args.binary.resolve(strict=True), args.review))
+    _, tasks = inputs(args.review)
     sys.path.insert(0, str(HERE.parent / "fs003"))
     from measure import scorer
     model, _ = scorer(args.model)
@@ -101,7 +103,7 @@ def main():
         for row in samples:
             if model:
                 question = tasks[row["question"]-1]["question"]
-                row.update(generate(model, question, row["packet"]))
+                row.update(generate(model, question, row["packet"], args.review))
             print(json.dumps(row, ensure_ascii=False, allow_nan=False), flush=True)
     finally:
         if model:
